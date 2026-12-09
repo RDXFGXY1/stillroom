@@ -4,7 +4,7 @@ A small Windows launcher that starts Stillroom on your computer and opens it in 
 
 ## Start
 
-1. Download **Stillroom-Windows-x64.zip** from the [latest Stillroom release](https://github.com/RDXFGXY1/stillroom/releases/latest).
+1. Download **Stillroom-Windows-x64.zip** from the [Stillroom website](https://rdxfgxy1.github.io/stillroom/).
 2. Extract the entire ZIP to a permanent folder, such as `Documents/Stillroom`.
 3. Double-click **Stillroom.exe**. Keep the **site** folder beside it.
 4. Stillroom opens automatically in your default browser. Use **Open Stillroom** in the small launcher window to open it again.
@@ -64,7 +64,7 @@ Choose **Discord** in the browser header, or right-click Stillroom's tray icon a
 
 Everyone uses the same Stillroom Discord application. Users only choose whether to share their timer; there is no ID field or developer setup. No bot, token, client secret, or Discord login is needed in Stillroom.
 
-Stillroom's shared application is already configured. Turn sharing on and save to connect. The presence includes a **Download Stillroom** button that opens the latest GitHub release and its downloads.
+Stillroom's shared application is already configured. Turn sharing on and save to connect. The presence includes a **Get Stillroom** button that opens the Stillroom website, with downloads, installation steps, and a link to the repo. Discord shows activity buttons to other users; they are hidden on your own profile preview.
 
 Keep the **Discord desktop app** open and enable activity sharing in Discord's **Activity Privacy** settings if it is off. The Discord panel shows connection status and a preview. The name shown on Discord comes from the registered application.
 

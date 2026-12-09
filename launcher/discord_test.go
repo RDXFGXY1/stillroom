@@ -28,8 +28,11 @@ func TestDiscordActivityPrivacyAndTiming(t *testing.T) {
 			t.Fatal(mode)
 		}
 		a := presenceFor(timer, now)
-		if len(a.Buttons) != 1 || a.Buttons[0].Label != "Download Stillroom" || a.Buttons[0].URL != "https://github.com/RDXFGXY1/stillroom/releases/latest" {
+		if len(a.Buttons) != 1 || a.Buttons[0].Label != "Get Stillroom" || a.Buttons[0].URL != "https://rdxfgxy1.github.io/stillroom/" {
 			t.Fatal("missing download button", a.Buttons)
+		}
+		if a.Assets.LargeImage != "https://rdxfgxy1.github.io/stillroom/assets/icon.png" || a.Assets.LargeText == "" {
+			t.Fatal("missing public Stillroom artwork", a.Assets)
 		}
 		key := "end"
 		if mode == "stopwatch" {
@@ -217,7 +220,7 @@ func TestDiscordIPCHandshakePresenceAndClear(t *testing.T) {
 	}
 	if b := <-activities; !bytes.Contains(b, []byte(`"details":"Focus session"`)) {
 		t.Fatal(string(b))
-	} else if !bytes.Contains(b, []byte(`"buttons":[{"label":"Download Stillroom","url":"https://github.com/RDXFGXY1/stillroom/releases/latest"}]`)) {
+	} else if !bytes.Contains(b, []byte(`"buttons":[{"label":"Get Stillroom","url":"https://rdxfgxy1.github.io/stillroom/"}]`)) {
 		t.Fatal("download button missing from Discord IPC", string(b))
 	}
 	c.close()

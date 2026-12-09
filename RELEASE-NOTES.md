@@ -1,4 +1,13 @@
-# Stillroom 2.4.0 — Updates that keep your space
+# Stillroom 2.4.1 — A little place to land
+
+- Visit [the new Stillroom website](https://rdxfgxy1.github.io/stillroom/) for a working timer preview, Windows and extension downloads, and clear installation steps.
+- The Discord activity **Get Stillroom** button now opens that website. It links to the repo and always points to the latest downloads.
+- Stillroom's clock artwork now appears on the activity card, with the same icon in the app's preview.
+- Discord only shows activity buttons to other users. Ask a friend to view your profile to see it; your own preview hides the button.
+
+**Already using the Windows app?** Open **Check for updates → Install and restart** to install this version, including the new EXE. Keep Discord desktop open and enable timer sharing in Stillroom's Discord panel.
+
+## Included from 2.4.0 — Updates that keep your space
 
 - A dedicated Updates window inside the EXE shows installed/latest versions, release notes, and download progress.
 - **Install and restart** installs both the website files and a new `Stillroom.exe` automatically, with verification and rollback.
@@ -17,7 +26,7 @@ Optional Discord Rich Presence is now built into the Windows app.
 - Running countdowns show time remaining; the stopwatch shows elapsed time. Paused timers have no moving timestamp.
 - A Discord panel in the workspace includes a live preview, connection status, and saved preferences. Open it from the tray too.
 - Sharing starts off. Task names, notes, and files stay private.
-- A **Download Stillroom** button on the Discord presence links to the latest GitHub release.
+- A **Get Stillroom** button on the Discord presence links to the Stillroom website.
 - Reconnects automatically, coalesces rapid changes, and clears activity when disabled, stopped, or the workspace is closed.
 
 **Setup:** all users share the preconfigured Stillroom Discord application. Users only turn timer sharing on or off. Keep the Discord desktop app open. No token or bot is required. This feature requires the Windows launcher; the extension alone cannot connect to Discord.

@@ -31,11 +31,11 @@ function showDiscord(){
       finally{save.disabled=!status.configured;}
     },'primary full',{disabled:!status.configured});
     node.append(h('p',{class:'muted'},'Let friends see when you’re finding your flow.'),
-      h('div',{class:'discord-preview'},h('div',{class:'discord-avatar','aria-hidden':'true'},'s'),h('div',{class:'discord-preview-copy'},h('small',{},'PLAYING'),h('b',{},'Stillroom'),previewDetails,previewState,previewTime,h('a',{class:'discord-download',href:'https://github.com/RDXFGXY1/stillroom/releases/latest',target:'_blank',rel:'noopener noreferrer'},'Download Stillroom ↗'))),
+      h('div',{class:'discord-preview'},h('img',{class:'discord-avatar',src:'icon-128.png',alt:'Stillroom clock'}),h('div',{class:'discord-preview-copy'},h('small',{},'PLAYING'),h('b',{},'Stillroom'),previewDetails,previewState,previewTime,h('a',{class:'discord-download',href:'https://rdxfgxy1.github.io/stillroom/',target:'_blank',rel:'noopener noreferrer'},'Get Stillroom'))),
       connection,h('label',{class:'discord-switch'},h('span',{},h('strong',{},'Share my timer on Discord'),h('small',{},'Focus, breaks, and stopwatch')),enabled),
       status.configured?null:h('p',{class:'muted small-text'},'Discord sharing will be available in an upcoming Stillroom update.'),save,
       h('p',{class:'discord-privacy'},'Only your timer mode and live time are shared. Your tasks, notes, and files stay private. Keep the Discord desktop app open.'),
-      h('p',{class:'muted small-text'},'Everyone shares the same Stillroom identity. Just turn sharing on when you want friends to see your focus.'));
+      h('p',{class:'muted small-text'},'Friends see the Get Stillroom button on your activity. Discord hides buttons on your own profile preview.'));
     paint=()=>{
       connection.textContent=status.message||'Ready to connect';connection.dataset.phase=status.phase;
       const p=discordPreview(timer);previewDetails.textContent=p.details;previewState.textContent=p.state;

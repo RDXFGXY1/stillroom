@@ -1,5 +1,7 @@
 # Stillroom 2.4 — a little space to focus
 
+[Visit the Stillroom website](https://rdxfgxy1.github.io/stillroom/) for a timer preview, downloads, and installation steps. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
+
 An unpacked Chrome/Brave extension with a calm focus timer and study workspace. It uses local HTML, CSS, ES modules, bundled fonts, and js-yaml. **There is no build step.**
 
 ## Download and install

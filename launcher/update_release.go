@@ -20,7 +20,7 @@ import (
 	"time"
 )
 
-var launcherVersion = "2.4.0" // Release builds set this from manifest.json.
+var launcherVersion = "2.4.1" // Release builds set this from manifest.json.
 var updateFeedURL = "https://raw.githubusercontent.com/RDXFGXY1/stillroom/main/update.json"
 
 const repositoryURL = "https://github.com/RDXFGXY1/stillroom"

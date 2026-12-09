@@ -29,6 +29,11 @@ type discordActivity struct {
 	State      string           `json:"state"`
 	Timestamps map[string]int64 `json:"timestamps,omitempty"`
 	Buttons    []discordButton  `json:"buttons"`
+	Assets     discordAssets    `json:"assets"`
+}
+type discordAssets struct {
+	LargeImage string `json:"large_image"`
+	LargeText  string `json:"large_text"`
 }
 type discordButton struct {
 	Label string `json:"label"`
@@ -56,7 +61,7 @@ var discordTabID = regexp.MustCompile(`^[a-zA-Z0-9-]{1,64}$`)
 // It is an identifier, never a Discord bot token or client secret.
 var discordApplicationID = "1580231939720486964"
 
-const discordDownloadURL = "https://github.com/RDXFGXY1/stillroom/releases/latest"
+const discordWebsiteURL = "https://rdxfgxy1.github.io/stillroom/"
 
 func validDiscordTimer(t discordTimer, now time.Time) bool {
 	if t.Mode != "focus" && t.Mode != "short" && t.Mode != "long" && t.Mode != "stopwatch" {
@@ -73,7 +78,11 @@ func validDiscordTimer(t discordTimer, now time.Time) bool {
 }
 func presenceFor(t discordTimer, now time.Time) *discordActivity {
 	details := map[string]string{"focus": "Focus session", "short": "Short break", "long": "Long break", "stopwatch": "Stopwatch"}[t.Mode]
-	a := &discordActivity{Details: details, State: "Paused", Buttons: []discordButton{{Label: "Download Stillroom", URL: discordDownloadURL}}}
+	a := &discordActivity{
+		Details: details, State: "Paused",
+		Buttons: []discordButton{{Label: "Get Stillroom", URL: discordWebsiteURL}},
+		Assets:  discordAssets{LargeImage: discordWebsiteURL + "assets/icon.png", LargeText: "Stillroom — a little space to focus"},
+	}
 	if !t.Running {
 		return a
 	}
