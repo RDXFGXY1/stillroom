@@ -1,5 +1,16 @@
 # Stillroom 2 validation
 
+## Discord Rich Presence (2.3.0)
+
+- 37 Go tests and 32 JavaScript tests pass; `go vet ./...` and 32-module syntax/import checks pass.
+- Discord coverage includes framing/handshake, ping/pong, acknowledgement, activity clearing, rejected IDs, oversized/truncated frames, timeout recovery, timer privacy, paused/resumed timestamps, settings persistence, multiple tabs, and stale-tab expiration. One shared application identity is built into releases; neither browser requests nor old per-user preferences can override it.
+- A private real Windows named pipe verifies cancellable reads and successful communication after a timeout. Fake Discord IPC verifies publication and clearing without changing the user's Discord profile.
+- Browser preview verified the settings panel, focus and stopwatch previews, and tray-entry URL handling. Preview settings use a separate test directory. The revised panel has only a sharing switch and no Application ID field.
+- The packaged Windows app starts on its own and reports both launcher and website version 2.3.0. Its Discord preview displays a live countdown. The automatic-update ZIP's byte size and SHA-256 match its generated metadata.
+- The maintainer's shared Application ID is configured. Every timer mode includes a Download Stillroom button pointing to the latest GitHub release; tests verify the button is serialized into the actual Discord IPC command.
+- The packaged launcher connected to the real Discord desktop client using Application ID 1580231939720486964. Discord acknowledged the focus activity with its download button; the isolated test then disabled sharing and stopped. This verifies IPC acceptance, not a click by a second Discord account.
+- GitHub's existing v2.2.0 release was confirmed stable. The live update feed remains at 2.2.0 until the next release is published.
+
 ## Automated
 
 - 30 JavaScript modules parse; local imports, manifest asset paths, fonts, and bundled YAML library resolve.

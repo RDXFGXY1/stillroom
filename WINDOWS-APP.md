@@ -17,6 +17,7 @@ Find the Stillroom icon beside the Windows clock. If Windows hides it, open the 
 
 - **Open Stillroom:** open the workspace in your default browser.
 - **Show launcher:** bring back the launcher window.
+- **Discord presence settings:** configure optional timer sharing in the browser.
 - **Stop app:** stop the local server, remove the tray icon, and exit completely.
 
 Clicking the tray icon also brings back the launcher. The window's **X** hides it; use **Stop app** in the window or tray menu to quit. Your workspace stays saved in the browser when you stop the app.
@@ -50,6 +51,25 @@ Your tasks, notes, files, and progress remain in that browser's local database. 
 The browser app has separate storage from the extension. To move your workspace, export a backup in the extension and import it in the browser app. Video uploads are excluded from backups; choose those original files again in Scenes.
 
 Keep a Stillroom browser tab open while a timer is running. The local server serves the app; extension-only timer alarms are not provided by this launcher. The launcher checks for Windows updates even when its window is hidden in the tray.
+
+## Discord Rich Presence
+
+Choose **Discord** in the browser header, or right-click Stillroom's tray icon and choose **Discord presence settings**. Turn on **Share my timer on Discord**, then save. Sharing is off by default.
+
+Everyone uses the same Stillroom Discord application. Users only choose whether to share their timer; there is no ID field or developer setup. No bot, token, client secret, or Discord login is needed in Stillroom.
+
+Stillroom's shared application is already configured. Turn sharing on and save to connect. The presence includes a **Download Stillroom** button that opens the latest GitHub release and its downloads.
+
+Keep the **Discord desktop app** open and enable activity sharing in Discord's **Activity Privacy** settings if it is off. The Discord panel shows connection status and a preview. The name shown on Discord comes from the registered application.
+
+- **Focus, short break, long break:** mode, status, and a live countdown while running.
+- **Stopwatch:** elapsed time, including earlier segments after resuming.
+- **Pause:** a Paused status without a moving timestamp.
+- **Turn sharing off or stop the app:** clears the presence. Normal tab closure clears it; crashed or frozen tabs expire after three minutes. Multiple tabs are supported, with the latest heartbeat determining the displayed timer.
+
+Your tasks, notes, files, and their names are never sent to Discord. Settings are stored per Windows user in `%LOCALAPPDATA%\Stillroom\discord.json` and survive updates. The connection retries automatically if Discord closes or restarts. The browser extension alone does not provide this feature.
+
+For maintainers: the shared public Application ID is **1580231939720486964**, configured as `discordApplicationID` in `launcher/discord.go`. Every installation uses this single identity, and local settings cannot override it. Manage the app at the [Discord Developer Portal](https://discord.com/developers/applications). The implementation follows [Discord's IPC protocol](https://docs.discord.com/developers/topics/rpc) and uses only the local desktop connection.
 
 ## Update
 

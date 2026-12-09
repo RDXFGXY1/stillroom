@@ -48,6 +48,7 @@ func (d *desktopUI) trayMenu(anchor uintptr) {
 	}
 	appendItem(0, commandOpen, "Open Stillroom")
 	appendItem(0, commandShow, "Show launcher")
+	appendItem(0, commandDiscord, "Discord presence settings")
 	checked := uintptr(0)
 	if enabled, err := d.startup.enabled(); err == nil && enabled {
 		checked = 8

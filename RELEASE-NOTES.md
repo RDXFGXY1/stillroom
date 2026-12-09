@@ -1,4 +1,17 @@
-# Stillroom 2.2.0 — Windows updates, built in
+# Stillroom 2.3.0 — Focus, together
+
+Optional Discord Rich Presence is now built into the Windows app.
+
+- Show focus sessions, short/long breaks, and stopwatch activity on Discord.
+- Running countdowns show time remaining; the stopwatch shows elapsed time. Paused timers have no moving timestamp.
+- A Discord panel in the workspace includes a live preview, connection status, and saved preferences. Open it from the tray too.
+- Sharing starts off. Task names, notes, and files stay private.
+- A **Download Stillroom** button on the Discord presence links to the latest GitHub release.
+- Reconnects automatically, coalesces rapid changes, and clears activity when disabled, stopped, or the workspace is closed.
+
+**Setup:** all users share the preconfigured Stillroom Discord application. Users only turn timer sharing on or off. Keep the Discord desktop app open. No token or bot is required. This feature requires the Windows launcher; the extension alone cannot connect to Discord.
+
+## Included from 2.2.0 — Windows updates, built in
 
 The Windows app can now install updates from GitHub without downloading and replacing files yourself.
 

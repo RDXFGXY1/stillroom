@@ -26,10 +26,11 @@ type health struct {
 }
 
 type localServer struct {
-	URL    string
-	server *http.Server
-	root   *os.Root
-	done   chan error
+	URL     string
+	server  *http.Server
+	root    *os.Root
+	done    chan error
+	discord *discordService
 }
 
 func findAssets(explicit, executable string) (string, error) {
@@ -94,7 +95,7 @@ func allowedAsset(name string) bool {
 	return false
 }
 
-func newHandler(root *os.Root, host, version string) http.Handler {
+func newHandler(root *os.Root, host, version string, discord ...*discordService) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// An exact Host check prevents a public hostname from being rebound to this
 		// loopback server. The launcher never listens on a LAN interface.
@@ -106,15 +107,19 @@ func newHandler(root *os.Root, host, version string) http.Handler {
 			http.Error(w, "Cross-origin requests are not supported.", http.StatusForbidden)
 			return
 		}
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+		w.Header().Set("Cache-Control", "no-cache")
+		if r.URL.Path == "/_stillroom/discord" && len(discord) > 0 && discord[0] != nil {
+			discord[0].serve(w, r)
+			return
+		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
 			http.Error(w, "This server is read-only.", http.StatusMethodNotAllowed)
 			return
 		}
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
-		w.Header().Set("Cache-Control", "no-cache")
 		if r.URL.Path == "/_stillroom/health" {
 			w.Header().Set("Content-Type", "application/json")
 			if r.Method != http.MethodHead {
@@ -175,8 +180,10 @@ func startServer(folder string, port int) (*localServer, error) {
 		return nil, err
 	}
 	host := listener.Addr().String()
-	server := &http.Server{Handler: newHandler(root, host, meta.Version), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
-	local := &localServer{URL: "http://" + host, server: server, root: root, done: make(chan error, 1)}
+	discord := newDiscordService(discordConfigPath())
+	go discord.run()
+	server := &http.Server{Handler: newHandler(root, host, meta.Version, discord), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	local := &localServer{URL: "http://" + host, server: server, root: root, done: make(chan error, 1), discord: discord}
 	go func() {
 		err := server.Serve(listener)
 		if errors.Is(err, http.ErrServerClosed) {
@@ -193,6 +200,7 @@ func (s *localServer) close() {
 	if s.server.Shutdown(ctx) != nil {
 		_ = s.server.Close()
 	}
+	s.discord.close()
 	_ = s.root.Close()
 }
 

@@ -64,6 +64,7 @@ Copy-Item -LiteralPath (Join-Path $projectFolder 'WINDOWS-APP.md') -Destination 
 $goRootPath = (& go env GOROOT).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Could not locate the Go runtime license.' }
 Copy-Item -LiteralPath (Join-Path $goRootPath 'LICENSE') -Destination (Join-Path $outputFolder 'GO-LICENSE.txt') -Force
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zipPath = Join-Path $projectFolder 'dist/Stillroom-Windows-x64.zip'
 # Zip only this build's explicit file list, so previous development packages cannot

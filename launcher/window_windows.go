@@ -40,6 +40,7 @@ const (
 	commandHide    = 103
 	commandStartup = 104
 	commandUpdate  = 105
+	commandDiscord = 106
 	trayCallback   = 0x8001
 	restoreMessage = 0x8002
 	updateMessage  = 0x8003
@@ -74,6 +75,7 @@ type desktopUI struct {
 	textStyles                   map[uintptr]staticStyle
 	buttonFont                   uintptr
 	open                         func()
+	address                      string
 	session                      *desktopSession
 	tray                         notifyIconData
 	taskbarCreated               uint32
@@ -147,6 +149,10 @@ func (d *desktopUI) command(command uintptr) {
 		d.setStartup(!enabled)
 	case commandUpdate:
 		d.checkUpdates()
+	case commandDiscord:
+		if err := openBrowser(d.address + "/?discord=1#timer"); err != nil {
+			showError(err.Error())
+		}
 	}
 }
 func windowProcedure(window uintptr, message uint32, wparam, lparam uintptr) uintptr {
@@ -238,7 +244,7 @@ func runWindow(address, assets string, open func(), options windowOptions) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	user32.NewProc("SetProcessDPIAware").Call()
-	d := &desktopUI{scale: 1, textStyles: map[uintptr]staticStyle{}, open: open}
+	d := &desktopUI{scale: 1, textStyles: map[uintptr]staticStyle{}, open: open, address: address}
 	d.startup = startupManager{store: registryStartupStore{key: startupKey, name: startupName}, options: options}
 	ui = d
 	defer func() { ui = nil }()

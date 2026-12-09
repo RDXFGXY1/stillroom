@@ -1,5 +1,6 @@
 $ErrorActionPreference='Stop'
 $projectFolder=Split-Path -Parent $PSScriptRoot
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $stream=[System.IO.File]::Open((Join-Path $projectFolder 'stillroom.zip'),[System.IO.FileMode]::Create)
 $zip=[System.IO.Compression.ZipArchive]::new($stream,[System.IO.Compression.ZipArchiveMode]::Create)
