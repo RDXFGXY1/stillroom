@@ -8,6 +8,7 @@
 - Importing the chapter template into a selected chapter created nested chapters, tasks, and steps there. Reload retained them. The example YAML loaded through the real file chooser and previewed four tasks and three chapters before confirmation.
 - The updated Files & notes view renders linked task checkboxes instead of stringified HTML elements. Final code was checked on a fresh local origin to avoid the development server's cached modules.
 - Desktop, 390 px, and 320 px layouts fit the workspace without horizontal overflow. Browser console checks found no application errors.
+- In the native launcher browser workspace with isolated settings, deadlines appeared correctly in both Modules and Planner. Moving a chapter folder from module A to module B moved its linked task too; both module counts updated correctly and no application errors appeared.
 - Existing IndexedDB stores and IDs are reused; this change requires no database migration or replacement of user data.
 
 ## Public website and Discord website button (2.4.1)

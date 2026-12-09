@@ -40,7 +40,7 @@ export function moduleScreen(moduleId,view=''){
   function branch(chapter){
     if(visited.has(chapter.id))return null;visited.add(chapter.id);
     const count=moduleProgress(state,moduleId,chapter.id),children=folders.filter(n=>n.parentId===chapter.id);
-    return h('details',{class:'module-chapter',open:true},h('summary',{},button([h('span',{'aria-hidden':'true'},'▾'),h('span',{},chapter.name),h('small',{class:'muted'},`${count.done}/${count.tasks}`)],()=>choose(chapter.id),'file-row'+(selection.folderId===chapter.id&&!selection.taskId?' selected':''))),h('div',{class:'tree-children'},children.map(branch),moduleTasks(state,moduleId).filter(t=>t.folderId===chapter.id).map(taskEntry)));
+    return h('details',{class:'module-chapter',open:true},h('summary',{},button([h('span',{'aria-hidden':'true'},'▾'),h('span',{},chapter.name),h('small',{class:'muted'},count.tasks?`${count.done}/${count.tasks}`:'Empty')],()=>choose(chapter.id),'file-row'+(selection.folderId===chapter.id&&!selection.taskId?' selected':''))),h('div',{class:'tree-children'},children.map(branch),moduleTasks(state,moduleId).filter(t=>t.folderId===chapter.id).map(taskEntry)));
   }
   folders.filter(n=>!folders.some(p=>p.id===n.parentId)).forEach(n=>list.append(branch(n)));
   folders.filter(n=>!visited.has(n.id)).forEach(n=>{const node=branch(n);if(node)list.append(node);});
@@ -52,7 +52,7 @@ export function moduleScreen(moduleId,view=''){
   const shown=chosen?[chosen]:tasks;
   if(shown.length)shown.forEach(task=>content.append(taskCard(task)));
   else content.append(empty(folder?'This chapter is ready.':'Start with one small task.','Add tasks here or link them from the Tasks tab. Import YAML to bring in a whole study plan.',button('Add a task',()=>editTask(null,{moduleId,folderId:selection.folderId}),'primary',{disabled:running()})));
-  const side=panel('Your module',h('div',{class:'module-totals'},h('strong',{},`${progress.done} / ${progress.tasks}`),h('span',{class:'muted'},'tasks complete')),h('p',{class:'muted'},'Chapter progress follows the tasks inside it, including nested chapters.'),button('Edit module',()=>editModule(module),'full'),button('Add chapter',addChapter,'full',{disabled:running()}),link('Manage files & notes','#module/'+moduleId+'/files','module-import'));
-  side.append(h('h3',{},'Deadlines'),state.deadlines.filter(d=>d.moduleId===moduleId).sort((a,b)=>a.date.localeCompare(b.date)).map(d=>h('div',{class:'deadline-item'},h('strong',{},d.title),h('span',{class:'muted'},d.date))),button('Add deadline',()=>deadlineForm(moduleId),'full'));
+  const side=panel('Your module',h('div',{class:'module-totals'},h('strong',{},progress.tasks?`${progress.done} / ${progress.tasks}`:'0'),h('span',{class:'muted'},'tasks complete')),h('p',{class:'muted'},'Chapter progress follows the tasks inside it, including nested chapters.'),button('Edit module',()=>editModule(module),'full'),button('Add chapter',addChapter,'full',{disabled:running()}),link('Manage files & notes','#module/'+moduleId+'/files','module-import'));
+  side.append(h('h3',{},'Deadlines'),...state.deadlines.filter(d=>d.moduleId===moduleId).sort((a,b)=>a.date.localeCompare(b.date)).map(d=>h('div',{class:'deadline-item'},h('strong',{},d.title),h('span',{class:'muted'},d.date))),button('Add deadline',()=>deadlineForm(moduleId),'full'));
   return h('div',{class:'module-workspace'},heading,h('div',{class:'screen-grid module-study-grid'},tree,content,side));
 }
