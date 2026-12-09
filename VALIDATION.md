@@ -1,5 +1,14 @@
 # Stillroom 2 validation
 
+## Public website and Discord website button (2.4.1)
+
+- The static landing page is published by GitHub Pages from `main /docs`, with HTTPS and local fonts. Its public HTML, CSS, JavaScript, clock icon, font, and scene illustration returned HTTP 200.
+- The working timer preview supports start/pause, reset, focus/break modes, and stopwatch. The installation selector changes instructions and the guide link; FAQ disclosures open correctly.
+- Browser layout was checked at 1366, 729, 390, and 320 pixels wide without horizontal page overflow. The live public page rendered with no browser console errors.
+- All 35 JavaScript tests, Go tests, Go vet, and the 34-module source check pass. Discord tests verify the website URL is serialized into IPC and the same public artwork accompanies every timer mode.
+- The packaged 2.4.1 EXE ran with isolated settings and reported both website and launcher version 2.4.1. The real Discord desktop client acknowledged the presence with its website button and artwork; test sharing was disabled afterward and its process stopped.
+- This verifies Discord IPC acceptance. Discord hides activity buttons from the account publishing the presence; a second user's click was not tested.
+
 ## Native Updates window and workspace recovery (2.4.0)
 
 - 39 Go tests and 35 JavaScript tests pass; Go vet and the 34-module syntax/import check pass. Coverage includes backup authentication, persistence across restarts, stale browser conflict rejection, invalid/corrupt backup preservation, task/note merges, and safely paused recovery timers.
