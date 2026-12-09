@@ -4,6 +4,8 @@ An unpacked Chrome/Brave extension with a calm focus timer and study workspace. 
 
 ## Download and install
 
+See [INSTALL.md](INSTALL.md) for the full manual browser installation guide, update steps, and troubleshooting.
+
 Download **stillroom.zip** from the [latest release](https://github.com/RDXFGXY1/stillroom/releases/latest). The ZIP includes all 15 video backgrounds (about 530 MB); GitHub's automatically generated source archives do not include those videos.
 
 1. Extract the ZIP to a permanent folder. Keep `manifest.json` at the top of that folder.
