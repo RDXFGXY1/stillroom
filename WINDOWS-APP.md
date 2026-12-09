@@ -13,6 +13,12 @@ Minimize the launcher while studying. **Stop and exit**, or closing its window, 
 
 This package is for Windows 10/11 on x64 computers. It includes all 15 video backgrounds and is approximately 530 MB.
 
+## Already have Stillroom's extension files?
+
+Download the smaller **Stillroom-Launcher-x64.zip** from the same release. Extract it, then copy `Stillroom.exe`, `favicon.ico`, and `GO-LICENSE.txt` into your existing Stillroom folder, next to `manifest.json`. Double-click `Stillroom.exe` there. This uses your existing website files and video backgrounds, so you do not need to download the full Windows ZIP again.
+
+It still opens the browser app with separate storage from the extension. Use Backup to transfer your workspace as described below.
+
 ## Your saved workspace
 
 The app always uses **http://127.0.0.1:4174/**. Use the same browser profile and address to return to your saved workspace. The server listens only on your own computer.
@@ -42,7 +48,7 @@ Building requires Go 1.25 or later. From the project folder in PowerShell:
 .\scripts\build-launcher.ps1
 ```
 
-The build produces `dist/Stillroom-Windows-x64/Stillroom.exe` and `dist/Stillroom-Windows-x64.zip`. Use `-WithoutVideos` for a smaller development package. The launcher uses Go's standard library with native Windows controls; no extra Go modules are downloaded.
+The build produces `dist/Stillroom-Windows-x64/Stillroom.exe`, the complete `dist/Stillroom-Windows-x64.zip`, and the smaller `dist/Stillroom-Launcher-x64.zip` for existing installations. Use `-WithoutVideos` for a smaller development package. The launcher uses Go's standard library with native Windows controls; no extra Go modules are downloaded.
 
 Run backend checks separately from the website tests:
 

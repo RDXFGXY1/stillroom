@@ -74,3 +74,14 @@ try {
     }
 } finally { $zip.Dispose(); $zipStream.Dispose() }
 Write-Output "Built $zipPath"
+
+$smallZipPath = Join-Path $projectFolder 'dist/Stillroom-Launcher-x64.zip'
+$smallStream = [System.IO.File]::Open($smallZipPath, [System.IO.FileMode]::Create)
+$smallZip = [System.IO.Compression.ZipArchive]::new($smallStream, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($name in @('Stillroom.exe','README.md','GO-LICENSE.txt')) {
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($smallZip,(Join-Path $outputFolder $name),$name,[System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($smallZip,(Join-Path $siteFolder 'favicon.ico'),'favicon.ico',[System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+} finally { $smallZip.Dispose(); $smallStream.Dispose() }
+Write-Output "Built $smallZipPath"

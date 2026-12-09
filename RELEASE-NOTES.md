@@ -27,6 +27,8 @@ Choose **stillroom.zip**, rather than GitHub's automatic source archives, for th
 
 For Windows 10/11 x64, download **Stillroom-Windows-x64.zip** (about 528 MB). Extract the entire ZIP and run **Stillroom.exe** next to its **site** folder. It starts a local server and opens Stillroom in your default browser. Python, Node.js, Go, and an installed browser extension are not needed to use it.
 
+Already have Stillroom's extension files? Use the smaller **Stillroom-Launcher-x64.zip** instead. Copy its `Stillroom.exe`, `favicon.ico`, and `GO-LICENSE.txt` next to your existing `manifest.json`, then run the EXE.
+
 Keep the launcher running while studying; minimize it if desired. **Open Stillroom** opens the workspace again, and **Stop and exit** stops the server. The address stays at `http://127.0.0.1:4174/`.
 
 The browser app has separate storage from the extension. Use Backup to export/import your workspace when switching. Keep a browser tab open for timers; extension-only alarms and desktop notifications are not supplied by the launcher.
