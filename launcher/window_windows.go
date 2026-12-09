@@ -335,7 +335,9 @@ func runWindow(address, assets string, open func(), options windowOptions) {
 				d.session.restore()
 			}
 		} else {
-			showWindow.Call(d.window, 1)
+			// The update helper uses a hidden STARTUPINFO to avoid a console.
+			// A normal-mode restart must still explicitly show the launcher.
+			restoreLauncher(d.window)
 			user32.NewProc("UpdateWindow").Call(d.window)
 		}
 	}

@@ -18,7 +18,7 @@ Install version 2.2.0 once to get the updater. A launcher-only bootstrap with ol
 2. Run `npm run check`, `npm test`, and the Go checks in `launcher/`.
 3. Run `scripts/build-launcher.ps1`. It embeds the manifest version in the native executable and generates three ZIPs: the complete Windows app, the launcher-only bootstrap, and `Stillroom-Update-x64.zip`. `dist/windows-update.json` contains the automatic package's exact metadata.
 4. Run `scripts/build-extension.ps1` for the unpacked-extension ZIP.
-5. Publish a GitHub release tagged `vVERSION` with the generated ZIPs. Keep `Stillroom-Update-x64.zip` unchanged after publication; publish a new version to change its contents.
+5. Publish a GitHub release tagged `vVERSION` with the generated ZIPs. Keep `Stillroom-Update-x64.zip` unchanged after stable publication; publish a new version to change its contents.
 6. Only after the release/downloads work, update the repository's `update.json`. Copy the exact `windows` object from `dist/windows-update.json`, and write concise release notes.
 
 Example for a future version (the checksum/size below are placeholders):

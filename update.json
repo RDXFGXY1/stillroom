@@ -11,10 +11,10 @@
     "Verified downloads, automatic restart, and rollback protect the installation."
   ],
   "windows": {
-    "size": 3368455,
+    "version": "2.2.0",
     "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.2.0/Stillroom-Update-x64.zip",
+    "sha256": "925497cf8b03110ed7bddaf933dd3755c7a07b60d250498f60b24b5a8dd62669",
     "format": 1,
-    "sha256": "b8fe0a40eb950be8dc4c2ce2010acb231d21d32305d673030a243fc652d7d9df",
-    "version": "2.2.0"
+    "size": 3368401
   }
 }
