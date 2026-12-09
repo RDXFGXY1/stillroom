@@ -1,5 +1,6 @@
 export const STORES = ['modules','nodes','tasks','subtasks','deadlines','blocks','inbox','sessions','blobs','settings'];
 let opening;
+export const databaseEvents = new EventTarget();
 export function database() {
   if (!opening) opening = new Promise((resolve, reject) => {
     const request = indexedDB.open('stillroom', 2);
@@ -18,7 +19,7 @@ export async function transact(stores, mode, callback) {
     const tx = db.transaction(stores, mode);
     let result;
     try { result = callback(tx); } catch (error) { tx.abort(); reject(error); return; }
-    tx.oncomplete = () => resolve(result);
+    tx.oncomplete = () => {if(mode==='readwrite')databaseEvents.dispatchEvent(new Event('write'));resolve(result);};
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('The change could not be saved.'));
   });

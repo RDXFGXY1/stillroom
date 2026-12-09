@@ -96,6 +96,13 @@ func allowedAsset(name string) bool {
 }
 
 func newHandler(root *os.Root, host, version string, discord ...*discordService) http.Handler {
+	var presence *discordService
+	if len(discord) > 0 {
+		presence = discord[0]
+	}
+	return newApplicationHandler(root, host, version, presence, nil)
+}
+func newApplicationHandler(root *os.Root, host, version string, discord *discordService, workspace *workspaceService) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// An exact Host check prevents a public hostname from being rebound to this
 		// loopback server. The launcher never listens on a LAN interface.
@@ -111,8 +118,12 @@ func newHandler(root *os.Root, host, version string, discord ...*discordService)
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
 		w.Header().Set("Cache-Control", "no-cache")
-		if r.URL.Path == "/_stillroom/discord" && len(discord) > 0 && discord[0] != nil {
-			discord[0].serve(w, r)
+		if workspace != nil && (r.URL.Path == "/_stillroom/workspace" || r.URL.Path == "/_stillroom/workspace/snapshot") {
+			workspace.serve(w, r)
+			return
+		}
+		if r.URL.Path == "/_stillroom/discord" && discord != nil {
+			discord.serve(w, r)
 			return
 		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -182,7 +193,7 @@ func startServer(folder string, port int) (*localServer, error) {
 	host := listener.Addr().String()
 	discord := newDiscordService(discordConfigPath())
 	go discord.run()
-	server := &http.Server{Handler: newHandler(root, host, meta.Version, discord), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	server := &http.Server{Handler: newApplicationHandler(root, host, meta.Version, discord, newWorkspaceService(workspaceFolder())), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 60 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	local := &localServer{URL: "http://" + host, server: server, root: root, done: make(chan error, 1), discord: discord}
 	go func() {
 		err := server.Serve(listener)

@@ -28,10 +28,11 @@ func (d *desktopUI) font(face string, size, weight int) uintptr {
 	d.fonts = append(d.fonts, f)
 	return f
 }
-func (d *desktopUI) label(text string, x, y, w, h int, font uintptr, color uint32, brush uintptr) {
+func (d *desktopUI) label(text string, x, y, w, h int, font uintptr, color uint32, brush uintptr) uintptr {
 	handle, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(utf16("STATIC"))), uintptr(unsafe.Pointer(utf16(text))), 0x50000000, d.px(x), d.px(y), d.px(w), d.px(h), d.window, 0, d.instance, 0)
 	d.textStyles[handle] = staticStyle{color, brush}
 	sendMessage.Call(handle, 0x30, font, 1)
+	return handle
 }
 func (d *desktopUI) button(text string, x, y, w, h int, id uintptr) uintptr {
 	handle, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(utf16("BUTTON"))), uintptr(unsafe.Pointer(utf16(text))), 0x5001000b, d.px(x), d.px(y), d.px(w), d.px(h), d.window, id, d.instance, 0)
@@ -110,6 +111,15 @@ func (d *desktopUI) drawButton(item *drawItem) {
 		label = "Stop app"
 	case commandUpdate:
 		label = d.updateText
+	default:
+		var caption [256]uint16
+		user32.NewProc("GetWindowTextW").Call(item.Window, uintptr(unsafe.Pointer(&caption[0])), uintptr(len(caption)))
+		label = syscall.UTF16ToString(caption[:])
+		if item.ID == commandInstall {
+			fill = peach
+			border = peach
+			text = background
+		}
 	}
 	if item.State&1 != 0 {
 		if item.ID == commandOpen {
@@ -120,6 +130,11 @@ func (d *desktopUI) drawButton(item *drawItem) {
 	}
 	if item.State&0x10 != 0 {
 		border = foreground
+	}
+	if item.State&4 != 0 {
+		text = muted
+		fill = card
+		border = card
 	}
 	bounds.Right--
 	bounds.Bottom--

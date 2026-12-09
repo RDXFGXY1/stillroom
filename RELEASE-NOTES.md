@@ -1,4 +1,15 @@
-# Stillroom 2.3.0 — Focus, together
+# Stillroom 2.4.0 — Updates that keep your space
+
+- A dedicated Updates window inside the EXE shows installed/latest versions, release notes, and download progress.
+- **Install and restart** installs both the website files and a new `Stillroom.exe` automatically, with verification and rollback.
+- Windows recovery copies live outside the app folder under `%LOCALAPPDATA%\Stillroom\workspace`.
+- Empty browser workspaces offer to restore saved data; they cannot silently replace a recovery copy. Conflicting browser saves are blocked.
+- Tasks, notes, documents, settings, and focus history are included. Original videos remain separate; automatic copies have a 128 MB limit.
+- Browser tabs refresh after an update when you finish editing, while recovered timers start paused to avoid phantom focus sessions.
+
+**Already running 2.3.0?** Open **Check for updates** in your Windows launcher, approve the update, then reload the browser once. Future installs use the new **Install and restart** window.
+
+## Included from 2.3.0 — Focus, together
 
 Optional Discord Rich Presence is now built into the Windows app.
 

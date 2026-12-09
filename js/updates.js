@@ -1,12 +1,24 @@
 import {h,button,dialog,toast} from './dom.js';
 import {createUpdateChecker} from './updates-core.js';
 import {setting,setSetting} from './db.js';
+import {flushWorkspace} from './workspace.js';
 
 let latestStatus=null,previewChecker,refreshDialog=null;
 let desktopLauncher=false,desktopVersion='',reloadNotice=false;
+let pendingVersion='',reloadTimer,lastInput=0;
+document.addEventListener('input',()=>{lastInput=Date.now()},{capture:true});
+const safeToReload=()=>Date.now()-lastInput>2000&&!document.querySelector('dialog[open]')&&!document.activeElement?.closest('input,textarea,select,[contenteditable]');
+async function reloadUpdatedWorkspace(){await flushWorkspace();location.reload();}
 async function checkNativeVersion(){
   if(globalThis.chrome?.runtime?.id||location.hostname!=='127.0.0.1')return;
-  try{const response=await fetch('/_stillroom/health',{cache:'no-store',signal:AbortSignal.timeout(1500)});if(!response.ok)return;const health=await response.json();if(health.app!=='stillroom-local-launcher')return;desktopLauncher=true;const version=health.version;if(desktopVersion&&version!==desktopVersion&&!reloadNotice){reloadNotice=true;const notice=h('div',{class:'toast',role:'status'},h('span',{},`Stillroom updated to ${version}. Reload to use the new workspace.`),button('Reload now',()=>location.reload(),'small primary'));document.getElementById('toasts').append(notice);}desktopVersion=version;}catch{/* A server restart or offline check must not interrupt the workspace. */}
+  try{
+    const response=await fetch('/_stillroom/health',{cache:'no-store',signal:AbortSignal.timeout(1500)});if(!response.ok)return;
+    const health=await response.json();if(health.app!=='stillroom-local-launcher')return;desktopLauncher=true;
+    const version=health.version;
+    if(desktopVersion&&version!==desktopVersion){pendingVersion=version;if(!reloadNotice){reloadNotice=true;document.getElementById('toasts').append(h('div',{class:'toast',role:'status'},h('span',{},`Stillroom updated to ${version}. Your workspace will refresh when you finish editing.`),button('Reload now',reloadUpdatedWorkspace,'small primary')));}}
+    desktopVersion=version;
+    if(pendingVersion&&!reloadTimer&&safeToReload())reloadTimer=setTimeout(async()=>{reloadTimer=null;if(safeToReload())await reloadUpdatedWorkspace();},2000);
+  }catch{/* A server restart or offline check must not interrupt the workspace. */}
 }
 async function request(type,extra={}){
   if(globalThis.chrome?.runtime?.id){const response=await chrome.runtime.sendMessage({type,...extra});if(!response?.ok)throw new Error(response?.error||'Reload the extension to finish enabling Updates.');return response.status;}

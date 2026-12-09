@@ -3,46 +3,17 @@
 package main
 
 import (
-	"fmt"
 	"strings"
 	"unsafe"
 )
 
 func (d *desktopUI) checkUpdates() {
-	status := d.updates.snapshot(false)
-	if status.Phase != "idle" {
-		return
-	}
-	if status.Error != "" {
-		d.updates.check(true)
-		return
-	}
-	if d.updates.available(status) {
-		d.offerUpdate(status)
-		return
-	}
-	d.updates.check(true)
+	d.showUpdatesWindow()
+	d.updates.check(false)
 }
 func (d *desktopUI) offerUpdate(status nativeUpdateStatus) {
-	if status.Error != "" {
-		messageBox.Call(d.window, uintptr(unsafe.Pointer(utf16(status.Error+"\n\nUse Check for updates to try again."))), uintptr(unsafe.Pointer(utf16("Stillroom updates"))), 0x40)
-		return
-	}
-	if !d.updates.available(status) {
-		messageBox.Call(d.window, uintptr(unsafe.Pointer(utf16("You’re up to date.\n\nInstalled version: "+launcherVersion))), uintptr(unsafe.Pointer(utf16("Stillroom updates"))), 0x40)
-		return
-	}
-	release := status.Release
-	text := fmt.Sprintf("Stillroom %s is available\n%s\n\nWhat’s new:\n", release.Windows.Version, release.Title)
-	for _, line := range release.Changes {
-		text += "• " + line + "\n"
-	}
-	text += "\nDownload, install, and restart Stillroom now?\n\nYour saved workspace, backgrounds, and Windows startup setting will be kept. Existing browser tabs stay open."
-	answer, _, _ := messageBox.Call(d.window, uintptr(unsafe.Pointer(utf16(text))), uintptr(unsafe.Pointer(utf16("Update Stillroom"))), 0x124)
-	if answer == 6 {
-		visible, _, _ := user32.NewProc("IsWindowVisible").Call(d.window)
-		d.updates.install(visible == 0)
-	}
+	d.showUpdatesWindow()
+	d.paintUpdateWindow(status)
 }
 func (d *desktopUI) updateChanged() {
 	status := d.updates.snapshot(true)
@@ -60,6 +31,9 @@ func (d *desktopUI) updateChanged() {
 	if status.ReadyToRestart {
 		d.session.stop()
 		return
+	}
+	if d.updateWindow != 0 {
+		d.paintUpdateWindow(status)
 	}
 	if available && d.announcedVersion != status.Release.Windows.Version {
 		d.announcedVersion = status.Release.Windows.Version

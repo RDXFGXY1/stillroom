@@ -1,13 +1,16 @@
-import {STORES,all,transact} from './db.js';
+import {STORES,transact} from './db.js';
 import {h,button,dialog,toast,confirmAction} from './dom.js';
 import {refresh,changed} from './store.js';
 import {running} from './timer.js';
 function blobData(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});}
-export async function exportBackup(){
-  const stores={};await Promise.all(STORES.filter(s=>s!=='blobs').map(async name=>stores[name]=await all(name)));
-  const blobs=await all('blobs');stores.blobs=[];let excluded=0;
+export async function createBackup(){
+  const stores={};await transact(STORES,'readonly',tx=>{for(const name of STORES){const request=tx.objectStore(name).getAll();request.onsuccess=()=>stores[name]=request.result;}});
+  const blobs=stores.blobs;stores.blobs=[];let excluded=0;
   for(const record of blobs){if(record.blob.type.startsWith('video/')){excluded++;continue;}stores.blobs.push({id:record.id,data:await blobData(record.blob)});}
-  const payload={format:'stillroom-backup',version:2,createdAt:new Date().toISOString(),excludedVideos:excluded,stores};
+  return {format:'stillroom-backup',version:2,createdAt:new Date().toISOString(),excludedVideos:excluded,stores};
+}
+export async function exportBackup(){
+  const payload=await createBackup(),excluded=payload.excludedVideos;
   const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'})),anchor=h('a',{href:url,download:`stillroom-backup-${new Date().toISOString().slice(0,10)}.json`});anchor.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(`Backup exported. ${excluded} video${excluded===1?'':'s'} excluded; keep the original video files.`);
 }
 export function validateBackup(data){
@@ -38,5 +41,6 @@ export function backupDialog(){
       catch(error){toast(error.message,true);}
     }});
     box.append(h('p',{class:'muted'},'Backups include tasks, notes, documents, planner blocks, settings, and focus history. Videos are excluded to keep exports manageable; keep your original videos.'),input,button('Export backup',exportBackup,'primary full'),button('Import backup',()=>input.click(),'full'));
+    window.dispatchEvent(new CustomEvent('desktop-backup-dialog',{detail:{box}}));
   });
 }

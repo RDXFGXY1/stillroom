@@ -1,5 +1,12 @@
 # Stillroom 2 validation
 
+## Native Updates window and workspace recovery (2.4.0)
+
+- 39 Go tests and 35 JavaScript tests pass; Go vet and the 34-module syntax/import check pass. Coverage includes backup authentication, persistence across restarts, stale browser conflict rejection, invalid/corrupt backup preservation, task/note merges, and safely paused recovery timers.
+- The native Updates window was opened and inspected: installed/latest versions, release notes, disabled Install when no newer release exists, and Check again are visible.
+- An isolated browser created a task; its recovery copy appeared on disk. A different, empty local browser origin offered Restore my data, restored that task, and retained it after reload. Both test origins used a separate Windows data directory.
+- The reported data-loss investigation found an older workspace on port 4173 and a separate existing backup. No browser databases or installed-user files were deleted or replaced during this investigation.
+
 ## Discord Rich Presence (2.3.0)
 
 - 37 Go tests and 32 JavaScript tests pass; `go vet ./...` and 32-module syntax/import checks pass.

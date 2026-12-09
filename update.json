@@ -1,21 +1,22 @@
 {
   "schema_version": 1,
-  "version": "2.3.0",
-  "title": "Focus, together - Discord Rich Presence",
+  "version": "2.4.0",
+  "title": "Updates that keep your space",
   "published_at": "2026-12-09",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.3.0",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.3.0/stillroom.zip",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.4.0",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.4.0/stillroom.zip",
   "changes": [
-    "Share focus, breaks, and stopwatch activity on Discord with live timing.",
-    "Everyone uses the same Stillroom identity: simply turn sharing on or off.",
-    "A Download Stillroom button links friends to the latest GitHub release.",
-    "Your task names, notes, and files stay private."
+    "The EXE has an Updates window with release notes, progress, and Install and restart.",
+    "Updates replace both Stillroom.exe and the website files automatically.",
+    "Windows recovery copies keep tasks, notes, documents, and settings outside the app folder.",
+    "Empty browser workspaces offer to restore saved data instead of overwriting it.",
+    "Browser tabs refresh after updates when you finish editing."
   ],
   "windows": {
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.3.0/Stillroom-Update-x64.zip",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.4.0/Stillroom-Update-x64.zip",
     "format": 1,
-    "version": "2.3.0",
-    "size": 3424408,
-    "sha256": "f8aed4c1ce9a67475e8cf87c5a2746043ead80bf4ccfb586dbfb5e57bb08e8aa"
+    "version": "2.4.0",
+    "size": 3439844,
+    "sha256": "f1833a1a4f123a648e293d243a61d4d407f6e82dae3af13569a8041888746e7b"
   }
 }

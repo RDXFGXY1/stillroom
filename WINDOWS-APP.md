@@ -48,6 +48,12 @@ The app always uses **http://127.0.0.1:4174/**. Use the same browser profile and
 
 Your tasks, notes, files, and progress remain in that browser's local database. Closing the launcher does not delete them. Avoid clearing site data; export regular backups using **Backup** in Stillroom.
 
+From 2.4.0, the Windows app also saves a recovery copy under **`%LOCALAPPDATA%\Stillroom\workspace`**, outside the downloaded app folder. It includes tasks, notes, documents, settings, and focus history. Backups are taken after saved changes, with a periodic retry. Videos are excluded; automatic recovery copies have a 128 MB limit. Keep original video files and continue exporting manual backups for safekeeping.
+
+Open **Backup → Windows recovery** to save a copy now or restore it. If a new browser profile or address opens an empty workspace, Stillroom offers **Restore my data** and pauses automatic backup so that empty workspace cannot erase your saved copy. Restoring merges records, keeps unrelated browser records, and starts recovered timers paused. A stale browser is blocked from overwriting a newer saved copy. The preceding successful copy is kept as `previous.json` in the same folder.
+
+**Data seems missing after an old download:** check the exact browser profile and address you previously used. The old preview used `http://127.0.0.1:4173/`; the Windows app uses `http://127.0.0.1:4174/`. These are separate browser workspaces. Export Backup from the old address, then import it in the Windows app. A browser-extension workspace is also separate. The app cannot recover data that was deleted before a backup existed.
+
 The browser app has separate storage from the extension. To move your workspace, export a backup in the extension and import it in the browser app. Video uploads are excluded from backups; choose those original files again in Scenes.
 
 Keep a Stillroom browser tab open while a timer is running. The local server serves the app; extension-only timer alarms are not provided by this launcher. The launcher checks for Windows updates even when its window is hidden in the tray.
@@ -73,7 +79,9 @@ For maintainers: the shared public Application ID is **1580231939720486964**, co
 
 ## Update
 
-From version **2.2.0**, the Windows app checks for updates on launch and every six hours. New versions appear in the launcher and tray; you can also choose **Check for updates** at any time.
+The Windows app checks for updates on launch and every six hours. Open **Check for updates** in the EXE or tray to see the installed/latest version and release notes.
+
+In version **2.4.0** and later, click **Install and restart** in the Updates window. It downloads the verified package, shows progress, replaces the website files **and `Stillroom.exe`**, and restarts itself in the same folder and at the same local address. Existing browser tabs refresh automatically when you finish editing; open dialogs and text entry postpone that refresh. If you are upgrading from 2.3.0, use its existing **Check for updates** confirmation, then reload the browser once to load these improvements.
 
 1. Choose **Check for updates** in the launcher or tray menu.
 2. Review the release notes and approve **Update and restart**.

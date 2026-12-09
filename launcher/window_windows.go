@@ -41,6 +41,8 @@ const (
 	commandStartup = 104
 	commandUpdate  = 105
 	commandDiscord = 106
+	commandInstall = 200
+	commandRecheck = 201
 	trayCallback   = 0x8001
 	restoreMessage = 0x8002
 	updateMessage  = 0x8003
@@ -68,25 +70,27 @@ type staticStyle struct {
 	brush uintptr
 }
 type desktopUI struct {
-	window, instance, icon       uintptr
-	scale                        float64
-	background, cardBrush        uintptr
-	fonts, brushes               []uintptr
-	textStyles                   map[uintptr]staticStyle
-	buttonFont                   uintptr
-	open                         func()
-	address                      string
-	session                      *desktopSession
-	tray                         notifyIconData
-	taskbarCreated               uint32
-	startup                      startupManager
-	startupCheckbox              uintptr
-	quietTrayRetry               bool
-	trayAttempts                 int
-	restoreGate                  restoreGate
-	updates                      *nativeUpdater
-	updateButton                 uintptr
-	updateText, announcedVersion string
+	window, instance, icon                                                                               uintptr
+	scale                                                                                                float64
+	background, cardBrush                                                                                uintptr
+	fonts, brushes                                                                                       []uintptr
+	textStyles                                                                                           map[uintptr]staticStyle
+	buttonFont                                                                                           uintptr
+	open                                                                                                 func()
+	address                                                                                              string
+	session                                                                                              *desktopSession
+	tray                                                                                                 notifyIconData
+	taskbarCreated                                                                                       uint32
+	startup                                                                                              startupManager
+	startupCheckbox                                                                                      uintptr
+	quietTrayRetry                                                                                       bool
+	trayAttempts                                                                                         int
+	restoreGate                                                                                          restoreGate
+	updates                                                                                              *nativeUpdater
+	updateButton                                                                                         uintptr
+	updateText, announcedVersion                                                                         string
+	updateWindow, updateHeading, updateVersions, updateNotes, updateInstall, updateCheck, updateProgress uintptr
+	face                                                                                                 string
 }
 
 func utf16(text string) *uint16 { return syscall.StringToUTF16Ptr(text) }
@@ -301,6 +305,7 @@ func runWindow(address, assets string, open func(), options windowOptions) {
 		face = "Manrope"
 		defer gdi32.NewProc("RemoveFontResourceExW").Call(uintptr(unsafe.Pointer(utf16(fontPath))), 0x10, 0)
 	}
+	d.face = face
 	brandFont, heroFont := d.font(face, 25, 600), d.font(face, 32, 550)
 	bodyFont, smallFont := d.font(face, 14, 400), d.font(face, 12, 400)
 	d.buttonFont = d.font(face, 14, 600)
@@ -357,6 +362,11 @@ func runWindow(address, assets string, open func(), options windowOptions) {
 		result, _, _ := getMessage.Call(uintptr(unsafe.Pointer(&message)), 0, 0, 0)
 		if result == 0 || int32(result) == -1 {
 			break
+		}
+		if d.updateWindow != 0 {
+			if handled, _, _ := user32.NewProc("IsDialogMessageW").Call(d.updateWindow, uintptr(unsafe.Pointer(&message))); handled != 0 {
+				continue
+			}
 		}
 		if handled, _, _ := user32.NewProc("IsDialogMessageW").Call(d.window, uintptr(unsafe.Pointer(&message))); handled == 0 {
 			user32.NewProc("TranslateMessage").Call(uintptr(unsafe.Pointer(&message)))
