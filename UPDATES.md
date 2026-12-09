@@ -42,7 +42,7 @@ Use a stable numeric version with up to four parts, such as `2.1.1` or `2.1.1.2`
 
 `changes` must contain 1–30 plain-text notes of up to 500 characters each. Keep the complete JSON under 64 KB. Release and download links must be HTTPS links inside the configured GitHub repository.
 
-The initial feed advertises **2.1.0**, matching this build, so it does not invent a newer release. The repository currently contains the update feed; this task does not publish the extension’s source or create a downloadable release.
+The feed advertises **2.1.0**, matching this build. Its release and download links point to [Stillroom 2.1.0](https://github.com/RDXFGXY1/stillroom/releases/tag/v2.1.0). The release ZIP includes the video backgrounds; the repository contains the source, tests, and publishing guide.
 
 ## Applying an update
 

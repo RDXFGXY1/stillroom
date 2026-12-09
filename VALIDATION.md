@@ -28,7 +28,7 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - A mocked Chrome service worker test verifies the six-hour alarm, notification content/button, sender checks, disabling checks, and notification-click routing.
 - Browser preview read the live feed, showed installed version 2.1.0 as up to date, and displayed all release notes. Manual checking and the automatic-check toggle worked.
 - At 320×700 the header fit without document scrolling. The viewport was restored afterward; no console errors were captured during these checks.
-- Real operating-system notification delivery and alarms with all extension tabs closed still require an installed-extension check. No downloadable GitHub release was published.
+- Real operating-system notification delivery and alarms with all extension tabs closed still require an installed-extension check.
 
 ## Timer refinements
 
