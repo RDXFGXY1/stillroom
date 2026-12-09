@@ -9,6 +9,7 @@
 - The updated Files & notes view renders linked task checkboxes instead of stringified HTML elements. Final code was checked on a fresh local origin to avoid the development server's cached modules.
 - Desktop, 390 px, and 320 px layouts fit the workspace without horizontal overflow. Browser console checks found no application errors.
 - In the native launcher browser workspace with isolated settings, deadlines appeared correctly in both Modules and Planner. Moving a chapter folder from module A to module B moved its linked task too; both module counts updated correctly and no application errors appeared.
+- All four public v2.4.2 ZIPs match GitHub asset SHA-256 digests. The updater ZIP downloaded from the public release matches its feed size/hash and starts independently, reporting both launcher and website version 2.4.2; its new module view and stylesheet return HTTP 200.
 - Existing IndexedDB stores and IDs are reused; this change requires no database migration or replacement of user data.
 
 ## Public website and Discord website button (2.4.1)

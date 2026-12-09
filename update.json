@@ -1,21 +1,22 @@
 {
   "schema_version": 1,
-  "version": "2.4.1",
-  "title": "A little place to land",
+  "version": "2.4.2",
+  "title": "Connected study plans",
   "published_at": "2026-12-09",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.4.1",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.4.1/stillroom.zip",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.4.2",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.4.2/stillroom.zip",
   "changes": [
-    "Visit the new Stillroom website for a timer preview, downloads, and installation steps.",
-    "The Discord Get Stillroom button opens the website and its download links.",
-    "Stillroom clock artwork now appears on the Discord activity card.",
-    "Install this update from the EXE to get the new launcher and workspace files."
+    "Modules now show chapters, tasks, and steps linked to the Tasks tab.",
+    "Task and chapter progress stays connected, including the final timed step.",
+    "Create tasks directly and choose their module and chapter.",
+    "Import YAML with nested chapters, tasks, and steps into the selected module.",
+    "Existing files and notes remain available; moving a folder keeps linked tasks together."
   ],
   "windows": {
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.4.1/Stillroom-Update-x64.zip",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.4.2/Stillroom-Update-x64.zip",
     "format": 1,
-    "version": "2.4.1",
-    "size": 3440117,
-    "sha256": "19993de02ff4f0000c09a39979869443571048a649e81f4bea169f7c2d52e99f"
+    "version": "2.4.2",
+    "size": 3447711,
+    "sha256": "20565146671371e590d7b56656dafa50e181832defe8e6c34860f58c9d9dd5c4"
   }
 }
