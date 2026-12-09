@@ -9,7 +9,8 @@
 - The packaged Windows app starts on its own and reports both launcher and website version 2.3.0. Its Discord preview displays a live countdown. The automatic-update ZIP's byte size and SHA-256 match its generated metadata.
 - The maintainer's shared Application ID is configured. Every timer mode includes a Download Stillroom button pointing to the latest GitHub release; tests verify the button is serialized into the actual Discord IPC command.
 - The packaged launcher connected to the real Discord desktop client using Application ID 1580231939720486964. Discord acknowledged the focus activity with its download button; the isolated test then disabled sharing and stopped. This verifies IPC acceptance, not a click by a second Discord account.
-- GitHub's existing v2.2.0 release was confirmed stable. The live update feed remains at 2.2.0 until the next release is published.
+- The matching source was pushed before publishing v2.3.0. GitHub's recorded asset checksums match all four local ZIPs, and the downloaded update package starts independently with both website and launcher version 2.3.0 and the shared Discord identity configured.
+- The update feed was held at 2.2.0 during staging and advanced to 2.3.0 after the release downloads became available.
 
 ## Automated
 
