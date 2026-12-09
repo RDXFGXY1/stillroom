@@ -2,8 +2,9 @@
   "schema_version": 1,
   "version": "2.1.0",
   "title": "GitHub update notifications",
-  "published_at": "2026-12-08",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases",
+  "published_at": "2026-12-09",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.1.0",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.1.0/stillroom.zip",
   "changes": [
     "Stillroom checks GitHub for new versions on startup and every six hours.",
     "New versions show a desktop notification with a summary of what changed.",
