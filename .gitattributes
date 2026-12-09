@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
+# Normalize text files. Large videos are distributed in the release ZIP.
 * text=auto

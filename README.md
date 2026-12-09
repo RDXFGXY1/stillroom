@@ -52,7 +52,9 @@ Open http://127.0.0.1:4173/index.html#timer. Preview data is separate from exten
 
 ## Development
 
-Runtime code is in `js/`, styling in `css/`, and local third-party assets/licenses in `vendor/` and `fonts/`. Root-level v1 scripts/styles are retained for reference and are not loaded by v2. Large MP4 backgrounds are distributed in the release ZIP; copy its `wallpapers/` folder into a source checkout to use them there. You can also choose a video from your computer in Scenes.
+Runtime code is in `js/`, styling in `css/`, and local third-party assets/licenses in `vendor/` and `fonts/`. The supplied design mockups and build guide are in `design-reference/`. Root-level v1 scripts/styles are retained for reference and are not loaded by v2.
+
+The 15 video backgrounds are distributed in the [release ZIP](https://github.com/RDXFGXY1/stillroom/releases/download/v2.1.0/stillroom.zip). After cloning, extract that ZIP and copy its `wallpapers/` folder into your checkout. The videos are excluded from Git because one exceeds the regular file-size limit and the account's Git LFS budget is exhausted. You can also choose a video from your computer in Scenes. Generated ZIPs are distributed as release assets; dependencies can be restored with `npm install --ignore-scripts`.
 
 Optional development checks:
 
