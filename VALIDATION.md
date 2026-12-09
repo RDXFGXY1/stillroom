@@ -1,0 +1,48 @@
+# Stillroom 2 validation
+
+## Automated
+
+- 30 JavaScript modules parse; local imports, manifest asset paths, fonts, and bundled YAML library resolve.
+- Twenty-eight isolated tests pass, including migration, timer completion races/recovery, YAML/backup validation, scene/fullscreen regressions, and GitHub update checks.
+
+## Browser preview
+
+- Compared timer, immersive mode, tasks, module/file workspace, stats, planner, scenes, and sounds with supplied PNG references.
+- Legacy task and Quick notes migrated; notes persisted through reload.
+- Created a module and chapter folder, wrote/pinned a note, uploaded/previewed a Markdown document, and moved it into the chapter folder.
+- Invalid YAML showed a field-specific error with import disabled. A valid template imported two tasks and three subtasks after confirmation.
+- A custom one-minute timer survived reload, locked task editing while active, completed, advanced to a break, incremented its linked subtask, and updated streak/time statistics.
+- Captured an inbox item, created a linked week block, and moved its day.
+- Selected a local MP4; it returned from IndexedDB after reload and reached media readyState 4 with playback active.
+- Exported a backup containing three tasks, four file/note records, one module, the document blob, and focus history. The excluded-video count was shown. Merging the export restored records without duplicating their IDs.
+- All eight dock routes checked at 390 px without document-level horizontal overflow; timer, tasks, inventory, and scenes also checked at 320 px.
+
+## Installed-extension checks still needed
+
+The preview is a normal localhost tab. Browser-level alarms/notifications after the extension tab is closed, the scoped YouTube header rule, live YouTube/radio playback, and PDF viewer behavior need a check in the reloaded Chrome/Brave extension. Their code paths are implemented; this report does not treat a localhost check as proof of extension-runtime behavior.
+
+## GitHub update notices
+
+- The repository is public. An anonymous request to its raw `update.json` returned HTTP 200, version 2.1.0, and three release notes.
+- Version comparison, feed/link validation, size limits, throttling, concurrent requests, offline recovery, dismissal, disabled checks, and notification deduplication pass isolated tests.
+- A mocked Chrome service worker test verifies the six-hour alarm, notification content/button, sender checks, disabling checks, and notification-click routing.
+- Browser preview read the live feed, showed installed version 2.1.0 as up to date, and displayed all release notes. Manual checking and the automatic-check toggle worked.
+- At 320×700 the header fit without document scrolling. The viewport was restored afterward; no console errors were captured during these checks.
+- Real operating-system notification delivery and alarms with all extension tabs closed still require an installed-extension check. No downloadable GitHub release was published.
+
+## Timer refinements
+
+- No document scrolling at 1920×1080, 1366×768, 1280×720, 1280×600, 390×844, and 320×700; timer controls stayed above the dock.
+- Empty next-step panels disappear. Pinned notes with empty content are omitted.
+- Scene colors are sampled locally from the video. The lantern scene produced a warm 19-degree hue; isolated tests also cover cool scenes, neutral frames, and invalid palette inputs.
+- Timer numerals use locally bundled Manrope at weight 550. Task/session captions use lighter Manrope without borders or filled boxes.
+- Immersive entry/exit animates live elements without page snapshot transitions or waiting on native fullscreen. Resize retargeting, rapid reversal, and reduced-motion support are included. Escape returns to the normal view.
+- Browser preview verified the immersive layout and caption styling. Native OS fullscreen remains dependent on the installed browser, as noted above.
+
+## Fullscreen freeze and refresh-flash regression
+
+- A pending native fullscreen promise no longer delays application of the immersive layout or a rapid exit; the regression test also covers the incoming caption fade.
+- Fullscreen entry/exit no longer calls `document.startViewTransition` or awaits requestAnimationFrame inside a blocked snapshot update.
+- A synchronous head script restores the selected scene thumbnail, blur, and dimming before first paint. The old illustration is only shown when it is the selected scene.
+- The startup browser fixture contains no application module or playable video. It displayed the cached lantern scene with video readyState 0, an empty video source, and no default SVG background.
+- Normal startup initializes independent services in parallel. Browser checks cover enter, Escape, saved-poster restoration, and continued video playback.

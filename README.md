@@ -1,2 +1,71 @@
-# stillroom
+# Stillroom 2.1 — a little space to focus
 
+An unpacked Chrome/Brave extension with a calm focus timer and study workspace. It uses local HTML, CSS, ES modules, bundled fonts, and js-yaml. **There is no build step.**
+
+## Download and install
+
+Download **stillroom.zip** from the [latest release](https://github.com/RDXFGXY1/stillroom/releases/latest). The ZIP includes all 15 video backgrounds (about 530 MB); GitHub's automatically generated source archives do not include those videos.
+
+1. Extract the ZIP to a permanent folder. Keep `manifest.json` at the top of that folder.
+2. Open `chrome://extensions` or `brave://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the extracted folder.
+4. Open Stillroom using its toolbar icon. Pin it from your browser's Extensions menu if needed.
+
+For an existing installation, replace the files in its current folder and click **Reload**. Do not uninstall it; keeping the same installation preserves your saved workspace.
+
+## Update the existing extension
+
+1. Keep this folder at its current path: `C:\Users\ayoub\Documents\pomodoro`.
+2. Open `chrome://extensions` (or `brave://extensions`).
+3. Reload Stillroom, then close the old Stillroom tab and open the extension again.
+4. Review any new browser permission prompt for alarms, notifications, local storage, and YouTube playback.
+
+Updating the same unpacked folder preserves its extension ID and data. On its first run, v2 migrates the old `stillroom-v1` tasks, quick notes, activity log, starting focus total, volume, blur, and saved media URL into IndexedDB. The original localStorage data is kept as a backup. Do not uninstall the extension to update it.
+
+## Your workspace
+
+- **Timer:** focus, short/long breaks, stopwatch, 25/5 and 50/10 presets, custom 1–600 minutes, pinned notes, linked subtask, immersive fullscreen.
+- **Tasks:** task/subtask trees, module and completion filters, priorities, due dates, session counts, and an estimated evening timeline including breaks.
+- **Import YAML:** file drop or editor, templates, validation, duplicate handling, preview, confirmation, and a copyable AI planning prompt. It does not send your data to an AI provider.
+- **Modules:** subjects, chapter progress, exam countdowns, chapter folders, notes, files, deadlines, and linked study tasks.
+- **Notes / inventory:** autosaved Markdown source, file previews, search, tags, pinning, moves, archive/restore, and turning a file into a task.
+- **Planner:** quick-capture inbox, sorting into notes/tasks, deadlines, week blocks, drag between days, and a keyboard-accessible Move action.
+- **Stats:** completed-session streak, daily goal, 7-day focus chart, hourly dial, session constellation, and time by module. Values come from your activity; the app does not seed mock statistics.
+- **Sounds:** editable radio stations, editable YouTube list with a visible player, local media, direct streams, and volume.
+- **Scenes:** the dusk illustration from the design, 15 bundled videos, saved videos from your computer, blur, dimming, and pause. Videos pause when the tab is hidden.
+
+**Space** starts/pauses; **T** toggles stopwatch; **Ctrl/Cmd+K** opens search; **Esc** exits immersive mode. Timer shortcuts ignore form fields. Apply a custom timer duration with **Apply** or Enter.
+
+## Files, backups, and privacy
+
+Your workspace and uploaded files stay in IndexedDB on this device. Radio and YouTube connect to their respective services only when played. YouTube's Referer header rule is limited to YouTube frames initiated by this extension; it does not modify ordinary browsing requests.
+
+Use **Backup** in the header to export or merge a JSON backup. It includes tasks, subtasks, notes, uploaded documents, local audio, modules, planner blocks, session history, and settings. **Videos are excluded**; keep the original video files. A restore merges records by ID and preserves the current timer. A reload applies restored media settings.
+
+## Local preview
+
+```powershell
+python -m http.server 4173 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:4173/index.html#timer. Preview data is separate from extension data. Chrome alarms and browser notifications are available only in the installed extension.
+
+## Development
+
+Runtime code is in `js/`, styling in `css/`, and local third-party assets/licenses in `vendor/` and `fonts/`. Root-level v1 scripts/styles are retained for reference and are not loaded by v2. Large MP4 backgrounds are distributed in the release ZIP; copy its `wallpapers/` folder into a source checkout to use them there. You can also choose a video from your computer in Scenes.
+
+Optional development checks:
+
+```powershell
+npm install --ignore-scripts
+npm run check
+npm test
+```
+
+The isolated tests cover migration, competing alarm/tab completion, focus logging, long breaks, custom durations, subtask totals, YAML validation, and backup validation. See `VALIDATION.md` for browser checks and remaining runtime verification.
+
+## GitHub update notices
+
+Open **Updates** in the header to check for new versions, read release notes, or turn automatic checks on/off. Stillroom checks the public `RDXFGXY1/stillroom` repository on startup and every six hours. New versions produce a desktop notification and an Updates indicator. See [UPDATES.md](UPDATES.md) for the JSON format and publishing steps.
+
+The first manual reload installs this checker and its permission to read the public GitHub JSON. Updates are announced, then installed manually by replacing the unpacked extension’s files in the same folder and reloading it.

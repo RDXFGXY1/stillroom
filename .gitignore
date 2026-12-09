@@ -1,0 +1,7 @@
+node_modules/
+test-results/
+*.log
+*.zip
+wallpapers/*.mp4
+stillroom/
+design-reference/

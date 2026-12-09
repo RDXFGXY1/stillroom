@@ -1,0 +1,7 @@
+{
+  "repository": "RDXFGXY1/stillroom",
+  "branch": "main",
+  "path": "update.json",
+  "enabled": true,
+  "checkIntervalHours": 6
+}
