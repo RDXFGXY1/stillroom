@@ -30,6 +30,14 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - At 320×700 the header fit without document scrolling. The viewport was restored afterward; no console errors were captured during these checks.
 - Real operating-system notification delivery and alarms with all extension tabs closed still require an installed-extension check.
 
+## Windows local launcher
+
+- `go test ./...` and `go vet ./...` pass for the native launcher. Backend checks cover asset discovery, invalid manifests, allowed files, traversal/private-file rejection, Host/Origin checks, read-only methods, video byte ranges, HEAD/revalidation, instance detection, and shutdown. The symlink-escape check is conditional on Windows allowing symlink creation.
+- The Windows x64 package builds without third-party Go modules and includes the website, fonts/licenses, icons, and all 15 video backgrounds.
+- Native window inspection showed Open Stillroom and Stop and exit controls. Open Stillroom opened the default Brave browser at `http://127.0.0.1:4174/#timer` with the full workspace rendered.
+- A second launcher process reused the running server and exited successfully. The actual packaged backend returned HTTP 200 for the page and HTTP 206 with exactly 1,024 requested bytes from the lantern video.
+- Browser storage remains on the fixed local origin. This is separate from extension storage; the guide explains backup/import and the requirement to keep a timer tab open.
+
 ## Timer refinements
 
 - No document scrolling at 1920×1080, 1366×768, 1280×720, 1280×600, 390×844, and 320×700; timer controls stayed above the dock.

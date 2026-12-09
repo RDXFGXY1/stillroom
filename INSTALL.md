@@ -1,5 +1,7 @@
 # Install Stillroom manually
 
+For the Windows launcher that opens Stillroom directly in your browser, follow [WINDOWS-APP.md](WINDOWS-APP.md). The steps below install the browser extension.
+
 Use desktop **Google Chrome** or **Brave**. Stillroom loads directly from its folder; no build command or installer is needed.
 
 ## 1. Download and extract

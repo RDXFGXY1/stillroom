@@ -22,3 +22,13 @@ Choose **stillroom.zip**, rather than GitHub's automatic source archives, for th
 ## Validation
 
 28 automated tests pass, and all 30 JavaScript modules pass syntax/import/asset checks. The live GitHub feed and Updates panel were verified in a browser preview. Operating-system notification delivery and background alarms still need verification in an installed extension.
+
+## Windows launcher
+
+For Windows 10/11 x64, download **Stillroom-Windows-x64.zip** (about 528 MB). Extract the entire ZIP and run **Stillroom.exe** next to its **site** folder. It starts a local server and opens Stillroom in your default browser. Python, Node.js, Go, and an installed browser extension are not needed to use it.
+
+Keep the launcher running while studying; minimize it if desired. **Open Stillroom** opens the workspace again, and **Stop and exit** stops the server. The address stays at `http://127.0.0.1:4174/`.
+
+The browser app has separate storage from the extension. Use Backup to export/import your workspace when switching. Keep a browser tab open for timers; extension-only alarms and desktop notifications are not supplied by the launcher.
+
+See the [Windows app guide](https://github.com/RDXFGXY1/stillroom/blob/main/WINDOWS-APP.md). Launcher backend tests and `go vet` pass; the packaged page and video streaming were checked, and the native Open Stillroom button opened the default browser successfully.

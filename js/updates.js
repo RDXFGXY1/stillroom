@@ -40,7 +40,7 @@ export async function showUpdates(){
         if(available)content.append(h('div',{class:'actions wrap'},link(release.download_url?'Download update':'View release',release.download_url||release.release_url,'primary'),button('Remind me next version',async()=>applyStatus(await request('updates:dismiss')),'small')));
         else content.append(link('View release on GitHub ↗',release.release_url,'update-source'));
       }
-      if(available)content.append(h('p',{class:'muted small-text'},'For an unpacked extension, replace its files in the same folder and click Reload in your browser’s extensions page. Your saved workspace stays on this device.'));
+      if(available)content.append(h('p',{class:'muted small-text'},'Windows app: stop the launcher, replace its files, then reopen Stillroom.exe. Browser extension: replace its files in the same folder and click Reload on the extensions page. Keep the same browser profile to return to your saved workspace.'));
       content.append(check,h('label',{class:'update-automatic'},automatic,h('span',{},`Check automatically every ${status.config.checkIntervalHours} hours`)),h('p',{class:'muted small-text update-last-check'},status.lastCheckedAt?`Last checked ${new Date(status.lastCheckedAt).toLocaleString()}`:'No successful checks yet'),link(status.config.repository,status.config.repositoryUrl,'update-source'));
     }
     refreshDialog=paint;paint(latestStatus);
