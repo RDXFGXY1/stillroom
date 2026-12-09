@@ -39,8 +39,10 @@ const (
 	commandShow    = 102
 	commandHide    = 103
 	commandStartup = 104
+	commandUpdate  = 105
 	trayCallback   = 0x8001
 	restoreMessage = 0x8002
+	updateMessage  = 0x8003
 )
 
 type windowClass struct {
@@ -65,21 +67,24 @@ type staticStyle struct {
 	brush uintptr
 }
 type desktopUI struct {
-	window, instance, icon uintptr
-	scale                  float64
-	background, cardBrush  uintptr
-	fonts, brushes         []uintptr
-	textStyles             map[uintptr]staticStyle
-	buttonFont             uintptr
-	open                   func()
-	session                *desktopSession
-	tray                   notifyIconData
-	taskbarCreated         uint32
-	startup                startupManager
-	startupCheckbox        uintptr
-	quietTrayRetry         bool
-	trayAttempts           int
-	restoreGate            restoreGate
+	window, instance, icon       uintptr
+	scale                        float64
+	background, cardBrush        uintptr
+	fonts, brushes               []uintptr
+	textStyles                   map[uintptr]staticStyle
+	buttonFont                   uintptr
+	open                         func()
+	session                      *desktopSession
+	tray                         notifyIconData
+	taskbarCreated               uint32
+	startup                      startupManager
+	startupCheckbox              uintptr
+	quietTrayRetry               bool
+	trayAttempts                 int
+	restoreGate                  restoreGate
+	updates                      *nativeUpdater
+	updateButton                 uintptr
+	updateText, announcedVersion string
 }
 
 func utf16(text string) *uint16 { return syscall.StringToUTF16Ptr(text) }
@@ -140,6 +145,8 @@ func (d *desktopUI) command(command uintptr) {
 			return
 		}
 		d.setStartup(!enabled)
+	case commandUpdate:
+		d.checkUpdates()
 	}
 }
 func windowProcedure(window uintptr, message uint32, wparam, lparam uintptr) uintptr {
@@ -153,6 +160,11 @@ func windowProcedure(window uintptr, message uint32, wparam, lparam uintptr) uin
 			return 0
 		}
 		switch message {
+		case updateMessage:
+			if ui.updates != nil && ui.restoreGate.ready {
+				ui.updateChanged()
+			}
+			return 0
 		case restoreMessage:
 			ui.restoreGate.request(func() { ui.refreshStartup(); ui.session.restore() })
 			return 1
@@ -190,6 +202,8 @@ func windowProcedure(window uintptr, message uint32, wparam, lparam uintptr) uin
 				ui.trayMenu(wparam)
 			case 0x400, 0x401, 0x202:
 				ui.session.restore()
+			case 0x405:
+				ui.checkUpdates()
 			case 0x203:
 				ui.open()
 			}
@@ -285,7 +299,7 @@ func runWindow(address, assets string, open func(), options windowOptions) {
 	bodyFont, smallFont := d.font(face, 14, 400), d.font(face, 12, 400)
 	d.buttonFont = d.font(face, 14, 600)
 	d.label("stillroom", 86, 28, 260, 37, brandFont, foreground, d.background)
-	d.label("a little space to focus", 88, 66, 300, 22, smallFont, muted, d.background)
+	d.label("a little space to focus · v"+launcherVersion, 88, 66, 245, 22, smallFont, muted, d.background)
 	d.label("Less noise.", 32, 116, 500, 46, heroFont, foreground, d.background)
 	d.label("More focus.", 32, 157, 500, 46, heroFont, foreground, d.background)
 	d.label("Your workspace is ready in your browser.", 34, 216, 500, 27, bodyFont, muted, d.background)
@@ -309,6 +323,10 @@ func runWindow(address, assets string, open func(), options windowOptions) {
 	d.label(address, 310, 566, 240, 20, smallFont, muted, d.background)
 	created, _, _ := user32.NewProc("RegisterWindowMessageW").Call(uintptr(unsafe.Pointer(utf16("TaskbarCreated"))))
 	d.taskbarCreated = uint32(created)
+	d.updateText = "Check for updates"
+	d.updateButton = d.button("Check for updates", 354, 38, 178, 36, commandUpdate)
+	d.updates = newNativeUpdater(options, assets, func() { user32.NewProc("PostMessageW").Call(d.window, updateMessage, 0, 0) })
+	defer d.updates.close()
 	if !d.restoreGate.initialized(d.session.restore) && (!options.StartHidden || !d.session.trayPresent) {
 		if options.StartHidden {
 			d.quietTrayRetry = true
@@ -324,6 +342,8 @@ func runWindow(address, assets string, open func(), options windowOptions) {
 	if options.AutoOpen && !options.StartHidden {
 		open()
 	}
+	d.updateChanged()
+	d.updates.start()
 	var message windowMessage
 	for {
 		result, _, _ := getMessage.Call(uintptr(unsafe.Pointer(&message)), 0, 0, 0)

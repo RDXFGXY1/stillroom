@@ -53,6 +53,16 @@ func (d *desktopUI) trayMenu(anchor uintptr) {
 		checked = 8
 	}
 	appendItem(checked, commandStartup, "Start with Windows")
+	updateFlags := uintptr(0)
+	updateLabel := "Check for updates"
+	if d.updates != nil {
+		status := d.updates.snapshot(false)
+		updateLabel = status.caption(d.updates.available(status))
+		if status.Phase != "idle" {
+			updateFlags = 1
+		}
+	}
+	appendItem(updateFlags, commandUpdate, updateLabel)
 	appendItem(0x800, 0, "")
 	appendItem(0, commandStop, "Stop app")
 	user32.NewProc("SetMenuDefaultItem").Call(menu, commandOpen, 0)

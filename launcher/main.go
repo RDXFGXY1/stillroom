@@ -13,7 +13,14 @@ func main() {
 	headless := flag.Bool("headless", false, "run without the launcher window")
 	noBrowser := flag.Bool("no-browser", false, "do not automatically open the browser")
 	startHidden := flag.Bool("start-hidden", false, "start quietly in the tray without opening the browser")
+	applyUpdate := flag.String("apply-update", "", "internal update installer plan")
 	flag.Parse()
+	if *applyUpdate != "" {
+		if runUpdateHelper(*applyUpdate) != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	if *port < 1 || *port > 65535 {
 		showError("Choose a port between 1 and 65535.")
 		os.Exit(1)
@@ -22,6 +29,12 @@ func main() {
 	if err != nil {
 		showError(err.Error())
 		os.Exit(1)
+	}
+	if updateInProgress(executable) {
+		if !*startHidden {
+			showError("Stillroom is installing an update. It will reopen shortly.")
+		}
+		return
 	}
 	folder, err := findAssets(*assets, executable)
 	if err != nil {

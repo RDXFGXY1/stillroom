@@ -1,4 +1,4 @@
-# Stillroom 2.1 — a little space to focus
+# Stillroom 2.2 — a little space to focus
 
 An unpacked Chrome/Brave extension with a calm focus timer and study workspace. It uses local HTML, CSS, ES modules, bundled fonts, and js-yaml. **There is no build step.**
 
@@ -9,6 +9,8 @@ An unpacked Chrome/Brave extension with a calm focus timer and study workspace. 
 Closing the launcher keeps it running in the system tray. Right-click its icon to open Stillroom, show the launcher, or stop the app.
 
 Enable **Start with Windows** in the launcher or tray menu to launch quietly in the tray at sign-in, without opening your browser.
+
+The Windows app checks GitHub automatically. Use **Check for updates → Update and restart** to install new versions without downloading or replacing files yourself. See [WINDOWS-APP.md](WINDOWS-APP.md).
 
 See [INSTALL.md](INSTALL.md) for the full manual browser installation guide, update steps, and troubleshooting.
 

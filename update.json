@@ -1,13 +1,20 @@
 {
   "schema_version": 1,
-  "version": "2.1.0",
-  "title": "GitHub update notifications",
+  "version": "2.2.0",
+  "title": "Windows updates, built in",
   "published_at": "2026-12-09",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.1.0",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.1.0/stillroom.zip",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.2.0",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.2.0/stillroom.zip",
   "changes": [
-    "Stillroom checks GitHub for new versions on startup and every six hours.",
-    "New versions show a desktop notification with a summary of what changed.",
-    "Open Updates to read the full release notes or check for updates manually."
-  ]
+    "The Windows app checks GitHub and installs new versions with Update and restart.",
+    "Updates preserve your saved workspace, startup preference, and existing backgrounds.",
+    "Verified downloads, automatic restart, and rollback protect the installation."
+  ],
+  "windows": {
+    "size": 3368455,
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.2.0/Stillroom-Update-x64.zip",
+    "format": 1,
+    "sha256": "b8fe0a40eb950be8dc4c2ce2010acb231d21d32305d673030a243fc652d7d9df",
+    "version": "2.2.0"
+  }
 }

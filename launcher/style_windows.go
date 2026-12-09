@@ -33,9 +33,10 @@ func (d *desktopUI) label(text string, x, y, w, h int, font uintptr, color uint3
 	d.textStyles[handle] = staticStyle{color, brush}
 	sendMessage.Call(handle, 0x30, font, 1)
 }
-func (d *desktopUI) button(text string, x, y, w, h int, id uintptr) {
+func (d *desktopUI) button(text string, x, y, w, h int, id uintptr) uintptr {
 	handle, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(utf16("BUTTON"))), uintptr(unsafe.Pointer(utf16(text))), 0x5001000b, d.px(x), d.px(y), d.px(w), d.px(h), d.window, id, d.instance, 0)
 	sendMessage.Call(handle, 0x30, d.buttonFont, 1)
+	return handle
 }
 func (d *desktopUI) applyWindowTheme() {
 	dwm := syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
@@ -107,6 +108,8 @@ func (d *desktopUI) drawButton(item *drawItem) {
 		label = "Hide to tray"
 	case commandStop:
 		label = "Stop app"
+	case commandUpdate:
+		label = d.updateText
 	}
 	if item.State&1 != 0 {
 		if item.ID == commandOpen {

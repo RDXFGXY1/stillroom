@@ -20,8 +20,9 @@ const defaultPort = 4174
 const applicationID = "stillroom-local-launcher"
 
 type health struct {
-	App     string `json:"app"`
-	Version string `json:"version"`
+	App             string `json:"app"`
+	Version         string `json:"version"`
+	LauncherVersion string `json:"launcher_version"`
 }
 
 type localServer struct {
@@ -117,7 +118,7 @@ func newHandler(root *os.Root, host, version string) http.Handler {
 		if r.URL.Path == "/_stillroom/health" {
 			w.Header().Set("Content-Type", "application/json")
 			if r.Method != http.MethodHead {
-				_ = json.NewEncoder(w).Encode(health{App: applicationID, Version: version})
+				_ = json.NewEncoder(w).Encode(health{App: applicationID, Version: version, LauncherVersion: launcherVersion})
 			}
 			return
 		}

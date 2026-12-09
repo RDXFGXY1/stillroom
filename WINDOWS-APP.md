@@ -4,7 +4,7 @@ A small Windows launcher that starts Stillroom on your computer and opens it in 
 
 ## Start
 
-1. Download **Stillroom-Windows-x64.zip** from the [Stillroom release](https://github.com/RDXFGXY1/stillroom/releases/tag/v2.1.0).
+1. Download **Stillroom-Windows-x64.zip** from the [latest Stillroom release](https://github.com/RDXFGXY1/stillroom/releases/latest).
 2. Extract the entire ZIP to a permanent folder, such as `Documents/Stillroom`.
 3. Double-click **Stillroom.exe**. Keep the **site** folder beside it.
 4. Stillroom opens automatically in your default browser. Use **Open Stillroom** in the small launcher window to open it again.
@@ -49,11 +49,23 @@ Your tasks, notes, files, and progress remain in that browser's local database. 
 
 The browser app has separate storage from the extension. To move your workspace, export a backup in the extension and import it in the browser app. Video uploads are excluded from backups; choose those original files again in Scenes.
 
-Keep a Stillroom browser tab open while a timer is running. The local server serves the app; extension-only background alarms and desktop update notifications are not provided by this launcher. The Updates panel still checks the GitHub feed and shows release notes while the page is open.
+Keep a Stillroom browser tab open while a timer is running. The local server serves the app; extension-only timer alarms are not provided by this launcher. The launcher checks for Windows updates even when its window is hidden in the tray.
 
 ## Update
 
-Export a backup, close Stillroom tabs, and choose **Stop app** from the tray menu or launcher. Closing the window alone keeps the app running. Extract the new Windows ZIP and replace the app files in the same folder, including `site/`. Run `Stillroom.exe` again and use the same browser profile and address.
+From version **2.2.0**, the Windows app checks for updates on launch and every six hours. New versions appear in the launcher and tray; you can also choose **Check for updates** at any time.
+
+1. Choose **Check for updates** in the launcher or tray menu.
+2. Review the release notes and approve **Update and restart**.
+3. Stillroom downloads and verifies the small update package, installs it, and restarts at the same local address. It returns to the tray if it was hidden, or brings back the launcher if it was visible. It does not open extra browser tabs.
+
+Your browser workspace, original backgrounds, custom website folder/port, and Windows startup preference are preserved. Keep the same browser profile. Browser tabs stay open; a **Reload now** notice appears when a newer workspace is ready.
+
+The app verifies the GitHub package's SHA-256 checksum, Windows architecture, release version, and every staged file. A temporary installer waits for the app to exit before replacing files. Installation errors trigger restoration of the previous files; the new version is checked after restart.
+
+**Installing the updater for the first time:** versions older than 2.2.0 need one final manual installation of this build. Use the complete Windows ZIP, or copy the small launcher package into your existing folder as described above. If those website files are older, the new launcher offers to finish that update automatically. Future updates use the built-in updater.
+
+If you are upgrading an older browser workspace for the first time, reload its tab once after installation. Later workspace updates show the Reload now notice.
 
 ## Troubleshooting
 
@@ -71,6 +83,8 @@ Building requires Go 1.25 or later. From the project folder in PowerShell:
 ```
 
 The build produces `dist/Stillroom-Windows-x64/Stillroom.exe`, the complete `dist/Stillroom-Windows-x64.zip`, and the smaller `dist/Stillroom-Launcher-x64.zip` for existing installations. Use `-WithoutVideos` for a smaller development package. The launcher uses Go's standard library with native Windows controls; no extra Go modules are downloaded.
+
+It also creates `dist/Stillroom-Update-x64.zip` for automatic installation and `dist/windows-update.json` with its version, URL, byte size, and checksum. Publish the ZIP as a release asset before adding that metadata under `windows` in the repository's `update.json`. The automatic package contains current launcher/website files and omits videos. See [UPDATES.md](UPDATES.md).
 
 Startup uses the current user's `Software\Microsoft\Windows\CurrentVersion\Run` key, with a single value named `Stillroom`. Its quoted command includes `--start-hidden --no-browser`. Explicit website paths and custom ports are preserved. The app does not alter other startup entries or override Windows' own Startup settings. See [Microsoft's Run key documentation](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys).
 

@@ -3,6 +3,11 @@ import {createUpdateChecker} from './updates-core.js';
 import {setting,setSetting} from './db.js';
 
 let latestStatus=null,previewChecker,refreshDialog=null;
+let desktopLauncher=false,desktopVersion='',reloadNotice=false;
+async function checkNativeVersion(){
+  if(globalThis.chrome?.runtime?.id||location.hostname!=='127.0.0.1')return;
+  try{const response=await fetch('/_stillroom/health',{cache:'no-store',signal:AbortSignal.timeout(1500)});if(!response.ok)return;const health=await response.json();if(health.app!=='stillroom-local-launcher')return;desktopLauncher=true;const version=health.version;if(desktopVersion&&version!==desktopVersion&&!reloadNotice){reloadNotice=true;const notice=h('div',{class:'toast',role:'status'},h('span',{},`Stillroom updated to ${version}. Reload to use the new workspace.`),button('Reload now',()=>location.reload(),'small primary'));document.getElementById('toasts').append(notice);}desktopVersion=version;}catch{/* A server restart or offline check must not interrupt the workspace. */}
+}
 async function request(type,extra={}){
   if(globalThis.chrome?.runtime?.id){const response=await chrome.runtime.sendMessage({type,...extra});if(!response?.ok)throw new Error(response?.error||'Reload the extension to finish enabling Updates.');return response.status;}
   if(!previewChecker){
@@ -37,17 +42,18 @@ export async function showUpdates(){
       else if(!status.lastCheckedAt)content.append(h('p',{class:'muted'},'Check GitHub to see the latest release.'));
       if(release){
         content.append(h('div',{class:'release-notes'},h('span',{class:'eyebrow'},available?'WHAT’S NEW':'LATEST RELEASE'),h('h3',{},release.title),release.published_at?h('time',{class:'muted small-text',datetime:release.published_at},release.published_at.slice(0,10)):null,h('ul',{},release.changes.map(note=>h('li',{},note)))));
-        if(available)content.append(h('div',{class:'actions wrap'},link(release.download_url?'Download update':'View release',release.download_url||release.release_url,'primary'),button('Remind me next version',async()=>applyStatus(await request('updates:dismiss')),'small')));
+        if(available)content.append(h('div',{class:'actions wrap'},link(desktopLauncher?'View release':release.download_url?'Download update':'View release',desktopLauncher?release.release_url:release.download_url||release.release_url,'primary'),button('Remind me next version',async()=>applyStatus(await request('updates:dismiss')),'small')));
         else content.append(link('View release on GitHub ↗',release.release_url,'update-source'));
       }
-      if(available)content.append(h('p',{class:'muted small-text'},'Windows app: stop the launcher, replace its files, then reopen Stillroom.exe. Browser extension: replace its files in the same folder and click Reload on the extensions page. Keep the same browser profile to return to your saved workspace.'));
-      content.append(check,h('label',{class:'update-automatic'},automatic,h('span',{},`Check automatically every ${status.config.checkIntervalHours} hours`)),h('p',{class:'muted small-text update-last-check'},status.lastCheckedAt?`Last checked ${new Date(status.lastCheckedAt).toLocaleString()}`:'No successful checks yet'),link(status.config.repository,status.config.repositoryUrl,'update-source'));
+      if(available)content.append(h('p',{class:'muted small-text'},desktopLauncher?'To install automatically, choose Check for updates in the Windows launcher or its tray menu, then approve Update and restart. Your browser workspace stays saved.':'For a browser extension, replace its files in the same folder and click Reload on the extensions page. Windows app users can install with Check for updates in the launcher. Keep the same browser profile to return to your saved workspace.'));
+      content.append(check,desktopLauncher?h('p',{class:'muted small-text'},'The Windows launcher also checks automatically every six hours, including while hidden in the tray.'):h('label',{class:'update-automatic'},automatic,h('span',{},`Check automatically every ${status.config.checkIntervalHours} hours`)),h('p',{class:'muted small-text update-last-check'},status.lastCheckedAt?`Last checked ${new Date(status.lastCheckedAt).toLocaleString()}`:'No successful checks yet'),link(status.config.repository,status.config.repositoryUrl,'update-source'));
     }
     refreshDialog=paint;paint(latestStatus);
   });
   box.addEventListener('close',()=>{refreshDialog=null;});box.addEventListener('cancel',()=>{refreshDialog=null;});
 }
 export async function initUpdates(){
+  await checkNativeVersion();setInterval(checkNativeVersion,15000);
   document.getElementById('updates-toggle').addEventListener('click',showUpdates);
   globalThis.chrome?.runtime?.onMessage?.addListener((message,sender,respond)=>{if(message.type==='updates:changed')applyStatus(message.status);if(message.type==='updates:open'){showUpdates();respond({opened:true});}});
   try{

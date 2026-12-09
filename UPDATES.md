@@ -1,53 +1,55 @@
-# Publishing Stillroom update notices
+# Publishing Stillroom updates
 
-Stillroom is connected to the public repository [RDXFGXY1/stillroom](https://github.com/RDXFGXY1/stillroom).
+The public repository is [RDXFGXY1/stillroom](https://github.com/RDXFGXY1/stillroom). Apps read [update.json](https://github.com/RDXFGXY1/stillroom/blob/main/update.json) from its raw GitHub URL. No user files or credentials are sent with these requests.
 
-The live feed is [update.json](https://github.com/RDXFGXY1/stillroom/blob/main/update.json). Its public raw URL is `https://raw.githubusercontent.com/RDXFGXY1/stillroom/main/update.json`.
+## Windows app
 
-## How it works
+Version **2.2.0** introduces built-in Windows updates. The launcher checks at startup and every six hours. **Check for updates** in the launcher/tray shows release notes and offers **Update and restart**. Downloads and installation run outside the UI thread.
 
-- Installed version: `manifest.json` (currently **2.1.0**).
-- Feed location and check interval: `update-config.json`.
-- Checks run on browser startup, when the workspace opens, and every **6 hours** while the browser is running.
-- **Updates → Check now** performs a manual check. Users can disable automatic checks there.
-- A newer version produces one desktop notification with a summary, plus an Updates indicator. Opening Updates shows all changes.
-- Clicking the desktop notification or **What’s new** opens the release notes inside Stillroom.
-- Dismissing a version silences its indicator; later versions can notify again.
-- Offline checks keep the last valid release notes and show the connection error in Updates. They do not interrupt a focus session.
+The updater uses a separate package without backgrounds. It checks the repository URL, format, numeric version, byte size, SHA-256, safe archive paths, file hashes, matching website version, and x64 Windows executable. A temporary helper waits for the old process to exit, replaces only app files, and restarts at the same address. A failed replacement or failed new-version health check rolls back previous files.
 
-## Publish the next version
+The original browser data stays in IndexedDB, videos are left in place, and the existing Windows startup entry is retained. Custom ports, explicit website paths, and visible/hidden state are carried across the restart. Browser tabs stay open and can use the Reload now notice for new workspace code.
 
-1. Update `manifest.json`, `package.json`, and the root package versions in `package-lock.json` to the new version.
-2. Test and publish the downloadable extension ZIP as a GitHub release, or publish your updated source with installation instructions.
-3. Edit the repository’s `update.json` **after the release is ready**. For example:
+Install version 2.2.0 once to get the updater. A launcher-only bootstrap with older website files also offers to complete the installation automatically.
+
+## Publish a release
+
+1. Set the numeric version in `manifest.json`, `package.json`, and both root package version entries in `package-lock.json`.
+2. Run `npm run check`, `npm test`, and the Go checks in `launcher/`.
+3. Run `scripts/build-launcher.ps1`. It embeds the manifest version in the native executable and generates three ZIPs: the complete Windows app, the launcher-only bootstrap, and `Stillroom-Update-x64.zip`. `dist/windows-update.json` contains the automatic package's exact metadata.
+4. Run `scripts/build-extension.ps1` for the unpacked-extension ZIP.
+5. Publish a GitHub release tagged `vVERSION` with the generated ZIPs. Keep `Stillroom-Update-x64.zip` unchanged after publication; publish a new version to change its contents.
+6. Only after the release/downloads work, update the repository's `update.json`. Copy the exact `windows` object from `dist/windows-update.json`, and write concise release notes.
+
+Example for a future version (the checksum/size below are placeholders):
 
 ```json
 {
   "schema_version": 1,
-  "version": "2.1.1",
+  "version": "2.2.1",
   "title": "A smoother focus space",
   "published_at": "2026-12-09",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.1.1",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.1.1/stillroom.zip",
-  "changes": [
-    "Describe the first improvement here.",
-    "Describe another improvement or fix here."
-  ]
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.2.1",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.2.1/stillroom.zip",
+  "changes": ["Describe an improvement or fix here."],
+  "windows": {
+    "format": 1,
+    "version": "2.2.1",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.2.1/Stillroom-Update-x64.zip",
+    "sha256": "REPLACE_WITH_THE_GENERATED_SHA256",
+    "size": 1234567
+  }
 }
 ```
 
-The sample release/download links above are examples; publish the corresponding release before using them. `download_url` is optional. Without it, users get **View release** instead of **Download update**.
+Windows metadata must use the same version as the release and an HTTPS asset URL inside this repository. Use up to four numeric parts, each 0–65535; `2.10.0` compares newer than `2.9.0`. Prerelease labels are rejected. Keep the feed under 64 KB, notes to 1–30 short plain-text entries, the compressed Windows update under 64 MB, and unpacked contents under 128 MB. Package format 1 accepts the existing launcher and HTML/CSS/JS/font/image assets. It excludes video replacements and unrelated user files.
 
-Use a stable numeric version with up to four parts, such as `2.1.1` or `2.1.1.2`. Versions compare numerically, so `2.10.0` is newer than `2.9.0`. Pre-release labels such as `-beta` are rejected.
+## Browser extension notices
 
-`changes` must contain 1–30 plain-text notes of up to 500 characters each. Keep the complete JSON under 64 KB. Release and download links must be HTTPS links inside the configured GitHub repository.
+The unpacked extension continues to show release notes and desktop update notices. Its installed version comes from `manifest.json`; feed location and the six-hour check interval come from `update-config.json`. Users can check manually or disable automatic checks from Updates. Offline checks preserve the last valid notes.
 
-The feed advertises **2.1.0**, matching this build. Its release and download links point to [Stillroom 2.1.0](https://github.com/RDXFGXY1/stillroom/releases/tag/v2.1.0). The release ZIP includes the video backgrounds; the repository contains the source, tests, and publishing guide.
+Unpacked browser extensions use the browser's manual Reload workflow: replace extension files in the same folder and click Reload on the extensions page. Do not uninstall to update; the same installation preserves local data. Windows users use the native updater described above.
 
-## Applying an update
+## Updater files
 
-This system announces updates and displays release notes. An unpacked extension is updated by replacing its files in the **same folder** and clicking **Reload** in `chrome://extensions` or `brave://extensions`. Keeping the same installation preserves the workspace’s local database.
-
-The checker reads JSON metadata only. It does not fetch or execute remote JavaScript, install software, or send your tasks, notes, files, or credentials to GitHub. Its feed requests omit credentials. The extension includes a host permission for `raw.githubusercontent.com` so its service worker can read the public JSON.
-
-For local development, the browser preview reads the same public feed and displays the same Updates dialog. Desktop notifications and the six-hour alarm run only in the installed extension.
+Temporary downloads, a copied installer, plans, and result messages live under `%LOCALAPPDATA%\Stillroom\updates`. Per-file backups are created inside an app-owned `.stillroom-update-*` directory during installation. Successful installation removes the backups. If restoration itself fails, backups are retained and the error is reported instead of silently deleting them. No administrator elevation is requested.
