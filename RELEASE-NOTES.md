@@ -29,7 +29,7 @@ For Windows 10/11 x64, download **Stillroom-Windows-x64.zip** (about 528 MB). Ex
 
 Already have Stillroom's extension files? Use the smaller **Stillroom-Launcher-x64.zip** instead. Copy its `Stillroom.exe`, `favicon.ico`, and `GO-LICENSE.txt` next to your existing `manifest.json`, then run the EXE.
 
-Keep the launcher running while studying; minimize it if desired. **Open Stillroom** opens the workspace again, and **Stop and exit** stops the server. The address stays at `http://127.0.0.1:4174/`.
+The launcher now has a charcoal interface, Manrope typography, warm rounded buttons, and a system tray icon. Closing the window or clicking **Hide to tray** keeps the server running. Right-click the tray icon for **Open Stillroom**, **Show launcher**, or **Stop app**. Only **Stop app** exits completely. The address stays at `http://127.0.0.1:4174/`.
 
 The browser app has separate storage from the extension. Use Backup to export/import your workspace when switching. Keep a browser tab open for timers; extension-only alarms and desktop notifications are not supplied by the launcher.
 

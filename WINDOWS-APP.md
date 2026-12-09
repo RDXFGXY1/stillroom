@@ -9,7 +9,17 @@ A small Windows launcher that starts Stillroom on your computer and opens it in 
 3. Double-click **Stillroom.exe**. Keep the **site** folder beside it.
 4. Stillroom opens automatically in your default browser. Use **Open Stillroom** in the small launcher window to open it again.
 
-Minimize the launcher while studying. **Stop and exit**, or closing its window, stops the local server. Open `Stillroom.exe` again when you want to return. Opening it twice reuses the running app.
+Close the launcher window or choose **Hide to tray** to keep Stillroom running in the background. Opening `Stillroom.exe` again reuses the running app and brings the launcher back.
+
+## System tray controls
+
+Find the Stillroom icon beside the Windows clock. If Windows hides it, open the tray's **Show hidden icons** arrow. Right-click the icon for:
+
+- **Open Stillroom:** open the workspace in your default browser.
+- **Show launcher:** bring back the launcher window.
+- **Stop app:** stop the local server, remove the tray icon, and exit completely.
+
+Clicking the tray icon also brings back the launcher. The window's **X** hides it; use **Stop app** in the window or tray menu to quit. Your workspace stays saved in the browser when you stop the app.
 
 This package is for Windows 10/11 on x64 computers. It includes all 15 video backgrounds and is approximately 530 MB.
 
@@ -31,7 +41,7 @@ Keep a Stillroom browser tab open while a timer is running. The local server ser
 
 ## Update
 
-Export a backup, close Stillroom tabs, and click **Stop and exit**. Extract the new Windows ZIP and replace the app files in the same folder, including `site/`. Run `Stillroom.exe` again and use the same browser profile and address.
+Export a backup, close Stillroom tabs, and choose **Stop app** from the tray menu or launcher. Closing the window alone keeps the app running. Extract the new Windows ZIP and replace the app files in the same folder, including `site/`. Run `Stillroom.exe` again and use the same browser profile and address.
 
 ## Troubleshooting
 

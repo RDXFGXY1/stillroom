@@ -11,40 +11,34 @@ import (
 )
 
 var (
-	user32           = syscall.NewLazyDLL("user32.dll")
-	gdi32            = syscall.NewLazyDLL("gdi32.dll")
-	kernel32         = syscall.NewLazyDLL("kernel32.dll")
-	shell32          = syscall.NewLazyDLL("shell32.dll")
-	registerClass    = user32.NewProc("RegisterClassExW")
-	createWindow     = user32.NewProc("CreateWindowExW")
-	defWindowProc    = user32.NewProc("DefWindowProcW")
-	showWindow       = user32.NewProc("ShowWindow")
-	updateWindow     = user32.NewProc("UpdateWindow")
-	destroyWindow    = user32.NewProc("DestroyWindow")
-	getMessage       = user32.NewProc("GetMessageW")
-	translateMessage = user32.NewProc("TranslateMessage")
-	dispatchMessage  = user32.NewProc("DispatchMessageW")
-	postQuit         = user32.NewProc("PostQuitMessage")
-	sendMessage      = user32.NewProc("SendMessageW")
-	messageBox       = user32.NewProc("MessageBoxW")
-	loadIcon         = user32.NewProc("LoadIconW")
-	loadImage        = user32.NewProc("LoadImageW")
-	loadCursor       = user32.NewProc("LoadCursorW")
-	getMetrics       = user32.NewProc("GetSystemMetrics")
-	findWindow       = user32.NewProc("FindWindowW")
-	setForeground    = user32.NewProc("SetForegroundWindow")
-	getInstance      = kernel32.NewProc("GetModuleHandleW")
-	createBrush      = gdi32.NewProc("CreateSolidBrush")
-	deleteObject     = gdi32.NewProc("DeleteObject")
-	createFont       = gdi32.NewProc("CreateFontW")
-	setTextColor     = gdi32.NewProc("SetTextColor")
-	setBkMode        = gdi32.NewProc("SetBkMode")
-	shellExecute     = shell32.NewProc("ShellExecuteW")
-	openAction       func()
-	windowBrush      uintptr
+	user32        = syscall.NewLazyDLL("user32.dll")
+	gdi32         = syscall.NewLazyDLL("gdi32.dll")
+	kernel32      = syscall.NewLazyDLL("kernel32.dll")
+	shell32       = syscall.NewLazyDLL("shell32.dll")
+	registerClass = user32.NewProc("RegisterClassExW")
+	createWindow  = user32.NewProc("CreateWindowExW")
+	defWindowProc = user32.NewProc("DefWindowProcW")
+	showWindow    = user32.NewProc("ShowWindow")
+	destroyWindow = user32.NewProc("DestroyWindow")
+	getMessage    = user32.NewProc("GetMessageW")
+	sendMessage   = user32.NewProc("SendMessageW")
+	messageBox    = user32.NewProc("MessageBoxW")
+	setForeground = user32.NewProc("SetForegroundWindow")
+	createBrush   = gdi32.NewProc("CreateSolidBrush")
+	deleteObject  = gdi32.NewProc("DeleteObject")
+	setTextColor  = gdi32.NewProc("SetTextColor")
+	setBkMode     = gdi32.NewProc("SetBkMode")
+	ui            *desktopUI
 )
 
 const windowClassName = "StillroomLocalLauncherWindow"
+const (
+	commandOpen  = 100
+	commandStop  = 101
+	commandShow  = 102
+	commandHide  = 103
+	trayCallback = 0x8001
+)
 
 type windowClass struct {
 	Size, Style                        uint32
@@ -54,7 +48,6 @@ type windowClass struct {
 	Menu, Name                         *uint16
 	SmallIcon                          uintptr
 }
-
 type windowMessage struct {
 	Window         uintptr
 	Message        uint32
@@ -63,86 +56,156 @@ type windowMessage struct {
 	Point          struct{ X, Y int32 }
 	Private        uint32
 }
+type rect struct{ Left, Top, Right, Bottom int32 }
+type staticStyle struct {
+	text  uint32
+	brush uintptr
+}
+type desktopUI struct {
+	window, instance, icon uintptr
+	scale                  float64
+	background, cardBrush  uintptr
+	fonts, brushes         []uintptr
+	textStyles             map[uintptr]staticStyle
+	buttonFont             uintptr
+	open                   func()
+	session                *desktopSession
+	tray                   notifyIconData
+	taskbarCreated         uint32
+}
 
 func utf16(text string) *uint16 { return syscall.StringToUTF16Ptr(text) }
-
 func showError(text string) {
 	messageBox.Call(0, uintptr(unsafe.Pointer(utf16(text))), uintptr(unsafe.Pointer(utf16("Stillroom"))), 0x10)
 }
-
 func openBrowser(address string) error {
-	result, _, _ := shellExecute.Call(0, uintptr(unsafe.Pointer(utf16("open"))), uintptr(unsafe.Pointer(utf16(address))), 0, 0, 1)
+	result, _, _ := shell32.NewProc("ShellExecuteW").Call(0, uintptr(unsafe.Pointer(utf16("open"))), uintptr(unsafe.Pointer(utf16(address))), 0, 0, 1)
 	if result <= 32 {
 		return errors.New("Windows could not open your default browser")
 	}
 	return nil
 }
-
 func activateWindow() {
-	window, _, _ := findWindow.Call(uintptr(unsafe.Pointer(utf16(windowClassName))), 0)
+	window, _, _ := user32.NewProc("FindWindowW").Call(uintptr(unsafe.Pointer(utf16(windowClassName))), 0)
 	if window != 0 {
 		showWindow.Call(window, 9)
 		setForeground.Call(window)
 	}
 }
-
+func (d *desktopUI) px(n int) uintptr { return uintptr(float64(n) * d.scale) }
+func (d *desktopUI) command(command uintptr) {
+	switch command {
+	case commandOpen:
+		d.open()
+	case commandStop:
+		d.session.stop()
+	case commandShow:
+		d.session.restore()
+	case commandHide:
+		d.session.closeWindow()
+	}
+}
 func windowProcedure(window uintptr, message uint32, wparam, lparam uintptr) uintptr {
-	switch message {
-	case 0x111: // WM_COMMAND
-		switch wparam & 0xffff {
-		case 100:
-			if openAction != nil {
-				openAction()
-			}
-			return 0
-		case 101:
-			destroyWindow.Call(window)
+	if ui != nil {
+		if ui.taskbarCreated != 0 && message == ui.taskbarCreated && ui.session != nil {
+			ui.session.shellRestarted()
 			return 0
 		}
-	case 0x138: // WM_CTLCOLORSTATIC
-		setTextColor.Call(wparam, 0x00463A37)
-		setBkMode.Call(wparam, 1)
-		return windowBrush
-	case 0x10: // WM_CLOSE
-		destroyWindow.Call(window)
-		return 0
-	case 0x02: // WM_DESTROY
-		postQuit.Call(0)
-		return 0
+		switch message {
+		case 0x111:
+			if ui.session != nil {
+				ui.command(wparam & 0xffff)
+			}
+			return 0
+		case 0x10:
+			if ui.session != nil {
+				ui.session.closeWindow()
+			}
+			return 0 // WM_CLOSE hides; only Stop quits.
+		case 0x02:
+			if ui.session != nil {
+				ui.session.destroyed()
+			}
+			user32.NewProc("PostQuitMessage").Call(0)
+			return 0
+		case 0x11:
+			return 1 // Allow Windows shutdown/sign-out.
+		case 0x16:
+			if wparam != 0 && ui.session != nil {
+				ui.session.stop()
+			}
+			return 0
+		case trayCallback:
+			switch uint32(lparam) & 0xffff {
+			case 0x7b, 0x205:
+				ui.trayMenu(wparam)
+			case 0x400, 0x401, 0x202:
+				ui.session.restore()
+			case 0x203:
+				ui.open()
+			}
+			return 0
+		case 0x138:
+			style, ok := ui.textStyles[lparam]
+			if !ok {
+				style = staticStyle{foreground, ui.background}
+			}
+			setTextColor.Call(wparam, uintptr(style.text))
+			setBkMode.Call(wparam, 1)
+			return style.brush
+		case 0x0f:
+			ui.paint(window)
+			return 0
+		case 0x2b:
+			// WM_DRAWITEM's LPARAM is a native DRAWITEMSTRUCT pointer whose
+			// storage remains valid for this callback. Reinterpret its ABI slot.
+			ui.drawButton(*(**drawItem)(unsafe.Pointer(&lparam)))
+			return 1
+		}
 	}
 	result, _, _ := defWindowProc.Call(window, uintptr(message), wparam, lparam)
 	return result
 }
-
 func runWindow(address, assets string, open func(), autoOpen bool) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	user32.NewProc("SetProcessDPIAware").Call()
-	scale := 1.0
+	d := &desktopUI{scale: 1, textStyles: map[uintptr]staticStyle{}, open: open}
+	ui = d
+	defer func() { ui = nil }()
 	if dpi := user32.NewProc("GetDpiForSystem"); dpi.Find() == nil {
 		value, _, _ := dpi.Call()
 		if value > 0 {
-			scale = float64(value) / 96
+			d.scale = float64(value) / 96
 		}
 	}
-	px := func(value int) uintptr { return uintptr(float64(value) * scale) }
-	instance, _, _ := getInstance.Call(0)
-	icon, _, _ := loadImage.Call(0, uintptr(unsafe.Pointer(utf16(filepath.Join(assets, "favicon.ico")))), 1, 0, 0, 0x50)
-	if icon == 0 {
-		icon, _, _ = loadIcon.Call(0, 32512)
+	d.instance, _, _ = kernel32.NewProc("GetModuleHandleW").Call(0)
+	d.icon, _, _ = user32.NewProc("LoadImageW").Call(0, uintptr(unsafe.Pointer(utf16(filepath.Join(assets, "favicon.ico")))), 1, 0, 0, 0x50)
+	if d.icon == 0 {
+		d.icon, _, _ = user32.NewProc("LoadIconW").Call(0, 32512)
+	} else {
+		defer user32.NewProc("DestroyIcon").Call(d.icon)
 	}
-	cursor, _, _ := loadCursor.Call(0, 32512)
-	windowBrush, _, _ = createBrush.Call(0x00F8FAFC)
-	defer deleteObject.Call(windowBrush)
-	class := windowClass{Procedure: syscall.NewCallback(windowProcedure), Instance: instance, Icon: icon, SmallIcon: icon, Cursor: cursor, Background: windowBrush, Name: utf16(windowClassName)}
+	cursor, _, _ := user32.NewProc("LoadCursorW").Call(0, 32512)
+	d.background = d.brush(background)
+	d.cardBrush = d.brush(card)
+	defer func() {
+		for _, f := range d.fonts {
+			deleteObject.Call(f)
+		}
+		for _, b := range d.brushes {
+			deleteObject.Call(b)
+		}
+	}()
+	class := windowClass{Procedure: syscall.NewCallback(windowProcedure), Instance: d.instance, Icon: d.icon, SmallIcon: d.icon, Cursor: cursor, Background: d.background, Name: utf16(windowClassName)}
 	class.Size = uint32(unsafe.Sizeof(class))
 	if result, _, _ := registerClass.Call(uintptr(unsafe.Pointer(&class))); result == 0 {
 		showError("The Stillroom window could not be created.")
 		return
 	}
-	width, height := px(540), px(360)
-	screenW, _, _ := getMetrics.Call(0)
-	screenH, _, _ := getMetrics.Call(1)
+	width, height := d.px(580), d.px(556)
+	screenW, _, _ := user32.NewProc("GetSystemMetrics").Call(0)
+	screenH, _, _ := user32.NewProc("GetSystemMetrics").Call(1)
 	x, y := uintptr(0), uintptr(0)
 	if screenW > width {
 		x = (screenW - width) / 2
@@ -150,38 +213,44 @@ func runWindow(address, assets string, open func(), autoOpen bool) {
 	if screenH > height {
 		y = (screenH - height) / 2
 	}
-	window, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(class.Name)), uintptr(unsafe.Pointer(utf16("Stillroom"))), 0x00CA0000, x, y, width, height, 0, 0, instance, 0)
-	if window == 0 {
+	d.window, _, _ = createWindow.Call(0, uintptr(unsafe.Pointer(class.Name)), uintptr(unsafe.Pointer(utf16("Stillroom"))), 0x00CA0000, x, y, width, height, 0, 0, d.instance, 0)
+	if d.window == 0 {
 		showError("The Stillroom window could not be opened.")
 		return
 	}
-	openAction = open
-	defer func() { openAction = nil }()
-	var fonts []uintptr
-	font := func(size, weight int) uintptr {
-		value, _, _ := createFont.Call(uintptr(-int(float64(size)*scale)), 0, 0, 0, uintptr(weight), 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(utf16("Segoe UI"))))
-		fonts = append(fonts, value)
-		return value
+	d.applyWindowTheme()
+	fontPath := filepath.Join(assets, "fonts", "Manrope.ttf")
+	fontAdded, _, _ := gdi32.NewProc("AddFontResourceExW").Call(uintptr(unsafe.Pointer(utf16(fontPath))), 0x10, 0)
+	face := "Segoe UI"
+	if fontAdded != 0 {
+		face = "Manrope"
+		defer gdi32.NewProc("RemoveFontResourceExW").Call(uintptr(unsafe.Pointer(utf16(fontPath))), 0x10, 0)
 	}
-	defer func() {
-		for _, value := range fonts {
-			deleteObject.Call(value)
-		}
-	}()
-	headingFont, bodyFont, smallFont := font(32, 600), font(16, 400), font(13, 400)
-	control := func(kind, text string, x, y, w, h int, id uintptr, style uintptr, f uintptr) {
-		handle, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(utf16(kind))), uintptr(unsafe.Pointer(utf16(text))), 0x50000000|style, px(x), px(y), px(w), px(h), window, id, instance, 0)
-		sendMessage.Call(handle, 0x30, f, 1)
+	brandFont, heroFont := d.font(face, 25, 600), d.font(face, 32, 550)
+	bodyFont, smallFont := d.font(face, 14, 400), d.font(face, 12, 400)
+	d.buttonFont = d.font(face, 14, 600)
+	d.label("stillroom", 86, 28, 260, 37, brandFont, foreground, d.background)
+	d.label("a little space to focus", 88, 66, 300, 22, smallFont, muted, d.background)
+	d.label("Less noise.", 32, 116, 500, 46, heroFont, foreground, d.background)
+	d.label("More focus.", 32, 157, 500, 46, heroFont, foreground, d.background)
+	d.label("Your workspace is ready in your browser.", 34, 216, 500, 27, bodyFont, muted, d.background)
+	d.label("RUNNING", 68, 270, 430, 22, smallFont, sage, d.cardBrush)
+	d.session = &desktopSession{actions: desktopActions{installTray: d.installTray, removeTray: d.removeTray, hide: func() { showWindow.Call(d.window, 0) }, minimize: func() { showWindow.Call(d.window, 6) }, show: func() { showWindow.Call(d.window, 9); setForeground.Call(d.window) }, destroy: func() { destroyWindow.Call(d.window) }}}
+	d.session.start()
+	hint := "Close this window. Stillroom stays in your system tray."
+	if !d.session.trayPresent {
+		hint = "Tray unavailable. Minimize this window to keep running."
 	}
-	control("STATIC", "stillroom", 30, 22, 460, 45, 0, 0, headingFont)
-	control("STATIC", "A little space to focus.", 32, 72, 460, 26, 0, 0, bodyFont)
-	control("STATIC", "Ready in your browser", 32, 120, 460, 25, 0, 0, bodyFont)
-	control("STATIC", "Minimize this window to keep Stillroom running.", 32, 150, 460, 24, 0, 0, smallFont)
-	control("BUTTON", "Open Stillroom", 32, 196, 218, 44, 100, 0x10001, bodyFont)
-	control("BUTTON", "Stop and exit", 266, 196, 218, 44, 101, 0x10000, bodyFont)
-	control("STATIC", "Running locally  |  "+address, 32, 263, 470, 23, 0, 0, smallFont)
-	showWindow.Call(window, 1)
-	updateWindow.Call(window)
+	d.label(hint, 50, 300, 470, 24, smallFont, muted, d.cardBrush)
+	d.button("Open Stillroom", 32, 354, 500, 48, commandOpen)
+	d.button("Hide to tray", 32, 418, 242, 42, commandHide)
+	d.button("Stop app", 290, 418, 242, 42, commandStop)
+	d.label("Private, on this computer", 32, 486, 270, 20, smallFont, muted, d.background)
+	d.label(address, 310, 486, 240, 20, smallFont, muted, d.background)
+	created, _, _ := user32.NewProc("RegisterWindowMessageW").Call(uintptr(unsafe.Pointer(utf16("TaskbarCreated"))))
+	d.taskbarCreated = uint32(created)
+	showWindow.Call(d.window, 1)
+	user32.NewProc("UpdateWindow").Call(d.window)
 	if autoOpen {
 		open()
 	}
@@ -191,10 +260,9 @@ func runWindow(address, assets string, open func(), autoOpen bool) {
 		if result == 0 || int32(result) == -1 {
 			break
 		}
-		// IsDialogMessage provides keyboard tab navigation for the native buttons.
-		if handled, _, _ := user32.NewProc("IsDialogMessageW").Call(window, uintptr(unsafe.Pointer(&message))); handled == 0 {
-			translateMessage.Call(uintptr(unsafe.Pointer(&message)))
-			dispatchMessage.Call(uintptr(unsafe.Pointer(&message)))
+		if handled, _, _ := user32.NewProc("IsDialogMessageW").Call(d.window, uintptr(unsafe.Pointer(&message))); handled == 0 {
+			user32.NewProc("TranslateMessage").Call(uintptr(unsafe.Pointer(&message)))
+			user32.NewProc("DispatchMessageW").Call(uintptr(unsafe.Pointer(&message)))
 		}
 	}
 }

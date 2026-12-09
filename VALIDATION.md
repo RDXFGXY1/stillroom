@@ -38,6 +38,14 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - A second launcher process reused the running server and exited successfully. The actual packaged backend returned HTTP 200 for the page and HTTP 206 with exactly 1,024 requested bytes from the lantern video.
 - Browser storage remains on the fixed local origin. This is separate from extension storage; the guide explains backup/import and the requirement to keep a timer tab open.
 
+## Tray app and native styling
+
+- All 10 Go tests pass, including the symlink-escape check, close/restore/stop lifetime rules, missing-tray recovery, Explorer restart recovery, and Windows ABI sizes. `go vet ./...` passes.
+- The native launcher uses a charcoal surface, privately loaded Manrope, warm rounded buttons, a status card, and a dark Windows title bar. Native text/buttons remain accessible and keyboard navigable.
+- Clicking the native Close button removed the window from the visible-window inventory while the packaged server continued answering health requests. Reopening the EXE restored the same launcher.
+- Clicking Stop app exited the process and made the local health endpoint unavailable. Tray creation succeeded in the running app; the menu provides Open Stillroom, Show launcher, and Stop app.
+- Explorer restart recovery is covered by isolated lifecycle tests; the user's Windows Explorer process was not restarted for testing.
+
 ## Timer refinements
 
 - No document scrolling at 1920×1080, 1366×768, 1280×720, 1280×600, 390×844, and 320×700; timer controls stayed above the dock.
