@@ -5,6 +5,8 @@
 - 39 Go tests and 35 JavaScript tests pass; Go vet and the 34-module syntax/import check pass. Coverage includes backup authentication, persistence across restarts, stale browser conflict rejection, invalid/corrupt backup preservation, task/note merges, and safely paused recovery timers.
 - The native Updates window was opened and inspected: installed/latest versions, release notes, disabled Install when no newer release exists, and Check again are visible.
 - An isolated browser created a task; its recovery copy appeared on disk. A different, empty local browser origin offered Restore my data, restored that task, and retained it after reload. Both test origins used a separate Windows data directory.
+- A private 2.3.9 baseline used the real Install and restart button to fetch the GitHub 2.4.0 package, verify it, replace the running EXE and site, and restart on the same port. Both health versions became 2.4.0, and the installed EXE hash matched the release build while differing from the baseline.
+- Its task, note text, module, Windows recovery file, unrelated local file, and existing background survived. An open browser dialog postponed refresh; after closing it, the browser automatically reloaded and showed installed version 2.4.0 and the preserved note.
 - The reported data-loss investigation found an older workspace on port 4173 and a separate existing backup. No browser databases or installed-user files were deleted or replaced during this investigation.
 
 ## Discord Rich Presence (2.3.0)
