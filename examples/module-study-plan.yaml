@@ -1,0 +1,31 @@
+goal: Prepare for my mathematics exam
+chapters:
+  - title: Sequences
+    tasks:
+      - title: Understand arithmetic sequences
+        priority: high
+        subtasks:
+          - title: Review the lesson
+            sessions: 1
+          - title: Solve practice exercises
+            sessions: 2
+    chapters:
+      - title: Geometric sequences
+        tasks:
+          - title: Practice common ratios
+            subtasks:
+              - title: Work through five examples
+                sessions: 2
+  - title: Functions
+    tasks:
+      - title: Revise derivatives
+        priority: medium
+        subtasks:
+          - title: Summarize the rules
+            sessions: 1
+tasks:
+  - title: Try a past exam
+    priority: high
+    subtasks:
+      - title: Complete a timed attempt
+        sessions: 3

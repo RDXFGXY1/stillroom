@@ -1,5 +1,15 @@
 # Stillroom 2 validation
 
+## Linked modules and YAML chapter trees (2.4.2)
+
+- All 46 JavaScript tests and launcher Go tests pass; Go vet and the 37-module syntax/import check pass. New coverage includes task totals without chapters, nested chapter completion, cross-module destination rejection, YAML structure limits, scoped duplicate handling, matching-step progress retention, atomic imports, invalid-destination preservation, folder/file task relocation, and final timed-step completion races.
+- In an isolated browser, a task created in Tasks and assigned to a module appeared in the module immediately. Completing it changed the module card to 100%; removing its module assignment removed it from that module's count.
+- Adding a chapter and task used the correct module/chapter defaults. Completing its steps completed its chapter. Renaming the chapter kept task links intact; adding an unfinished step reopened the completed task in both views.
+- Importing the chapter template into a selected chapter created nested chapters, tasks, and steps there. Reload retained them. The example YAML loaded through the real file chooser and previewed four tasks and three chapters before confirmation.
+- The updated Files & notes view renders linked task checkboxes instead of stringified HTML elements. Final code was checked on a fresh local origin to avoid the development server's cached modules.
+- Desktop, 390 px, and 320 px layouts fit the workspace without horizontal overflow. Browser console checks found no application errors.
+- Existing IndexedDB stores and IDs are reused; this change requires no database migration or replacement of user data.
+
 ## Public website and Discord website button (2.4.1)
 
 - The static landing page is published by GitHub Pages from `main /docs`, with HTTPS and local fonts. Its public HTML, CSS, JavaScript, clock icon, font, and scene illustration returned HTTP 200.

@@ -8,6 +8,7 @@ import {h,toast} from './dom.js';
 import {timerScreen,updateClocks} from './screens/timer.js';
 import {tasksScreen} from './screens/tasks.js';
 import {modulesScreen} from './screens/modules.js';
+import {moduleScreen} from './screens/module.js';
 import {filesScreen,cleanupFiles} from './screens/files.js';
 import {importScreen} from './screens/import.js';
 import {plannerScreen} from './screens/planner.js';
@@ -29,7 +30,7 @@ async function render(){
     const [goal,startingSeconds,legacyHistory,blur,dim]=await Promise.all([setting('daily-goal',120),setting('starting-seconds',0),setting('legacy-history',[]),setting('blur',0),setting('dim',15)]);
     if(ticket!==renderId)return;
     cleanupFiles();syncDock();
-    const screens={timer:timerScreen,tasks:tasksScreen,modules:modulesScreen,module:()=>filesScreen(route.id),notes:()=>filesScreen(),inventory:()=>filesScreen(),import:importScreen,planner:plannerScreen,stats:()=>statsScreen({goal,startingSeconds,legacyHistory}),sounds:soundsScreen,scenes:()=>scenesScreen({blur,dim})};
+    const screens={timer:timerScreen,tasks:tasksScreen,modules:modulesScreen,module:()=>moduleScreen(route.id,route.detail),notes:()=>filesScreen(),inventory:()=>filesScreen(),import:()=>importScreen({moduleId:route.id,folderId:route.detail}),planner:plannerScreen,stats:()=>statsScreen({goal,startingSeconds,legacyHistory}),sounds:soundsScreen,scenes:()=>scenesScreen({blur,dim})};
     screen.replaceChildren(screens[route.name]());
     positionYoutube();
     updateClocks(screen);

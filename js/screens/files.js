@@ -1,7 +1,8 @@
 import {h,button,link,panel,empty,field,inputDialog,toast,confirmAction} from '../dom.js';
 import {state,refresh,changed} from '../store.js';
 import {put,read,remove,transact,uid} from '../db.js';
-import {selectTask,setMode,setPlan,running} from '../timer.js';
+import {selectTask,setMode,setPlan,running,timer} from '../timer.js';
+import {tasksAfterNodeMove} from '../module-core.js';
 import {moduleOptions,folderOptions,afterChange,deadlineForm,toggleTask} from './shared.js';
 let selected='',query='',showArchive=false;
 let previewUrl=null;
@@ -65,12 +66,15 @@ function moveNode(node){
     let parent=state.nodes.find(n=>n.id===values.parentId),guard=0;while(parent&&guard++<100){if(parent.id===node.id)throw new Error('A folder cannot be moved inside itself.');parent=state.nodes.find(n=>n.id===parent.parentId);}
     const target=state.nodes.find(n=>n.id===values.parentId);const moduleId=target?target.moduleId:values.moduleId;
     const ids=new Set([node.id]);let added=true;while(added){added=false;state.nodes.forEach(n=>{if(ids.has(n.parentId)&&!ids.has(n.id)){ids.add(n.id);added=true;}});}
-    await transact(['nodes'],'readwrite',tx=>{state.nodes.filter(n=>ids.has(n.id)).forEach(n=>tx.objectStore('nodes').put({...n,moduleId,parentId:n.id===node.id?values.parentId:n.parentId,updatedAt:Date.now()}));});await afterChange();
+    const linkedTasks=tasksAfterNodeMove(state,ids,moduleId,node.id,values.parentId);
+    if(linkedTasks.length&&running())throw new Error('Pause the timer before moving a folder or file with linked tasks.');
+    await transact(['nodes','tasks'],'readwrite',tx=>{state.nodes.filter(n=>ids.has(n.id)).forEach(n=>tx.objectStore('nodes').put({...n,moduleId,parentId:n.id===node.id?values.parentId:n.parentId,updatedAt:Date.now()}));linkedTasks.forEach(t=>tx.objectStore('tasks').put(t));});await afterChange();
+    if(linkedTasks.some(t=>t.id===timer?.taskId))await selectTask(timer.taskId,timer.subtaskId);
   });
 }
 function details(node,moduleId){
   const side=panel(moduleId?'Deadlines':'Details');
-  if(moduleId){const deadlines=state.deadlines.filter(d=>d.moduleId===moduleId).sort((a,b)=>a.date.localeCompare(b.date));side.append(deadlines.length?deadlines.map(d=>h('div',{class:'deadline-item'},h('strong',{},d.title),h('span',{class:'muted'},d.date),button('×',async()=>{await remove('deadlines',d.id);await afterChange();},'small',{'aria-label':`Delete deadline ${d.title}`}))):h('p',{class:'muted'},'No deadlines yet.'),button('Add deadline',()=>deadlineForm(moduleId),'full'));side.append(h('h3',{},'Tasks here'),state.tasks.filter(t=>t.moduleId===moduleId).slice(0,8).map(t=>h('label',{class:'step-row'},h('input',{type:'checkbox',checked:t.status==='done',onchange:e=>toggleTask(t,e.target.checked)}),t.title)));}
+  if(moduleId){const deadlines=state.deadlines.filter(d=>d.moduleId===moduleId).sort((a,b)=>a.date.localeCompare(b.date));side.append(h('div',{},deadlines.length?deadlines.map(d=>h('div',{class:'deadline-item'},h('strong',{},d.title),h('span',{class:'muted'},d.date),button('×',async()=>{await remove('deadlines',d.id);await afterChange();},'small',{'aria-label':`Delete deadline ${d.title}`}))):h('p',{class:'muted'},'No deadlines yet.')),button('Add deadline',()=>deadlineForm(moduleId),'full'));side.append(h('h3',{},'Tasks here'),...state.tasks.filter(t=>t.moduleId===moduleId).slice(0,8).map(t=>h('label',{class:'step-row'},h('input',{type:'checkbox',checked:t.status==='done',onchange:e=>toggleTask(t,e.target.checked)}),t.title)));}
   if(!node)return side;
   const tags=h('input',{placeholder:'Add tags, separated by commas',value:(node.tags||[]).join(', '),'aria-label':'File tags',onchange:async e=>{await put('nodes',{...node,tags:e.target.value.split(',').map(v=>v.trim()).filter(Boolean)});await afterChange();}});
   side.append(h('h3',{},'File details'),tags,h('div',{class:'tag-list'},(node.tags||[]).map(t=>h('span',{class:'tag'},t))),h('p',{class:'muted small-text'},'Last edited '+new Date(node.updatedAt).toLocaleString()),button(node.pinned?'Unpin from timer':'Pin to timer screen',async()=>{if(node.type!=='note')throw new Error('Only notes can be pinned to the timer.');await transact(['nodes'],'readwrite',tx=>{state.nodes.filter(n=>n.pinned&&n.id!==node.id).forEach(n=>tx.objectStore('nodes').put({...n,pinned:false}));tx.objectStore('nodes').put({...node,pinned:!node.pinned});});await afterChange();},'primary full',{disabled:node.type!=='note'}),button('Turn into task',async()=>{await put('tasks',{id:uid(),title:node.name,moduleId:node.moduleId||'',folderId:node.parentId||'',nodeId:node.id,priority:'medium',status:'todo',due:'',order:state.tasks.length});await afterChange();toast('Added to Tasks.');},'full',{disabled:running()}),button('Rename',()=>inputDialog('Rename file',[{name:'name',label:'Name',value:node.name,required:true}],async values=>{await put('nodes',{...node,name:values.name,updatedAt:Date.now()});await afterChange();}),'full'),button('Move to folder',()=>moveNode(node),'full'),button(node.archived?'Restore from archive':'Archive',async()=>{const ids=new Set([node.id]);let added=true;while(added){added=false;state.nodes.forEach(n=>{if(ids.has(n.parentId)&&!ids.has(n.id)){ids.add(n.id);added=true;}});}await transact(['nodes'],'readwrite',tx=>state.nodes.filter(n=>ids.has(n.id)).forEach(n=>tx.objectStore('nodes').put({...n,archived:!node.archived})));selected='';await afterChange();},'full'));

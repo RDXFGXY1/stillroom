@@ -1,3 +1,3 @@
 export const routes=['planner','modules','timer','tasks','stats','notes','sounds','scenes'];
-export function currentRoute(){const [name,id]=location.hash.slice(1).split('/');return{name:[...routes,'import','module','inventory'].includes(name)?name:'timer',id:id||''};}
+export function currentRoute(){const [name,id,detail]=location.hash.slice(1).split('/');return{name:[...routes,'import','module','inventory'].includes(name)?name:'timer',id:id||'',detail:detail||''};}
 export function syncDock(){const route=currentRoute().name;document.querySelectorAll('.dock a').forEach(link=>{const target=link.hash.slice(1),active=target===route||(route==='module'&&target==='modules')||(route==='import'&&target==='tasks')||(route==='inventory'&&target==='notes');link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});document.body.dataset.route=route;}

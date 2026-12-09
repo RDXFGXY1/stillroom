@@ -23,7 +23,13 @@ export async function finishDue(expectedEnd) {
       logSegment(tx,t,focused,t.endAt);
       if(focused){
         t.completed=(t.completed||0)+1;
-        if(t.subtaskId){const step=tx.objectStore('subtasks').get(t.subtaskId);step.onsuccess=()=>{if(step.result){const s=step.result;s.sessionsDone=Math.min(s.sessions,(s.sessionsDone||0)+1);s.done=s.sessionsDone>=s.sessions;tx.objectStore('subtasks').put(s);}};}
+        if(t.subtaskId){const step=tx.objectStore('subtasks').get(t.subtaskId);step.onsuccess=()=>{if(step.result){
+          const s=step.result;s.sessionsDone=Math.min(s.sessions,(s.sessionsDone||0)+1);s.done=s.sessionsDone>=s.sessions;tx.objectStore('subtasks').put(s);
+          const siblings=tx.objectStore('subtasks').getAll();siblings.onsuccess=()=>{
+            const steps=siblings.result.filter(item=>item.taskId===s.taskId);
+            if(steps.length&&steps.every(item=>item.done)){const parent=tx.objectStore('tasks').get(s.taskId);parent.onsuccess=()=>{if(parent.result)tx.objectStore('tasks').put({...parent.result,status:'done'});};}
+          };
+        }};}
       }
       t.mode=focused?(t.completed%4===0?'long':'short'):'focus';t.endAt=null;t.remaining=duration(t);t.segmentStart=null;
       tx.objectStore('settings').put({key:'timer',value:t});

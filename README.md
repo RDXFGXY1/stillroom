@@ -4,6 +4,8 @@
 
 An unpacked Chrome/Brave extension with a calm focus timer and study workspace. It uses local HTML, CSS, ES modules, bundled fonts, and js-yaml. **There is no build step.**
 
+**Connected study plans:** modules have chapters, tasks, and steps backed by the same tasks as the Tasks tab. Add work directly, assign a chapter when editing a task, or import a whole chapter tree from YAML. Existing files and notes remain available. See [STUDY-PLANS.md](STUDY-PLANS.md) and the [example YAML](examples/module-study-plan.yaml).
+
 ## Download and install
 
 **Windows app:** Prefer opening Stillroom without installing an extension? See [WINDOWS-APP.md](WINDOWS-APP.md). Extract the Windows ZIP and double-click `Stillroom.exe` to start the local server and open your browser.

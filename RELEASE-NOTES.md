@@ -1,4 +1,17 @@
-# Stillroom 2.4.1 — A little place to land
+# Stillroom 2.4.2 — Connected study plans
+
+- Modules now have a chapter-and-task tree. Add tasks and steps directly without creating files.
+- Tasks assigned from the Tasks tab appear in their module and chapter, using the same completion and editing controls.
+- Module cards show task totals, and chapter progress follows its tasks and nested chapters.
+- The final timed step completes its parent task. Adding a new unfinished step reopens a completed task.
+- Import YAML with chapters, nested chapters, tasks, and steps. Module/chapter destinations are preselected, existing chapters are reused, and duplicate tasks are handled within their chapter.
+- Existing notes, files, links, and folders remain available under Files & notes. The old file sidebar now renders its linked tasks and deadlines correctly.
+
+[Study-plan guide](https://github.com/RDXFGXY1/stillroom/blob/main/STUDY-PLANS.md) · [Example YAML](https://github.com/RDXFGXY1/stillroom/blob/main/examples/module-study-plan.yaml)
+
+**Windows:** use **Check for updates → Install and restart**. Existing tasks, chapters, documents, and settings stay in place; no database migration is required.
+
+## Included from 2.4.1 — A little place to land
 
 - Visit [the new Stillroom website](https://rdxfgxy1.github.io/stillroom/) for a working timer preview, Windows and extension downloads, and clear installation steps.
 - The Discord activity **Get Stillroom** button now opens that website. It links to the repo and always points to the latest downloads.

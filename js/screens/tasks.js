@@ -1,7 +1,7 @@
 import {h,button,link,panel,empty,ring} from '../dom.js';
 import {state,sortedTasks,stepsFor,remainingSessions} from '../store.js';
 import {timer,running,seconds,duration,formatTime,selectTask} from '../timer.js';
-import {editTask,editStep,deleteTask,toggleTask,stepRow} from './shared.js';
+import {editTask,toggleTask,stepRow,taskCard} from './shared.js';
 import {timerActions} from './timer.js';
 let filter='all',moduleFilter='';
 export function tasksScreen(){
@@ -10,11 +10,7 @@ export function tasksScreen(){
   list.querySelector('.panel-heading').append(h('span',{class:'muted small-text'},`${steps.filter(s=>s.done).length} of ${steps.length} steps done`));
   const tasks=sortedTasks().filter(t=>(filter==='all'||(t.status==='done'?'done':'todo')===filter)&&(!moduleFilter||t.moduleId===moduleFilter));
   if(!tasks.length)list.append(empty('Make a little plan','Add one thing to work on, or bring in a study plan.',button('Add your first task',()=>editTask(),'primary',{disabled:running()})));
-  tasks.forEach(t=>{
-    const checkbox=h('input',{type:'checkbox',checked:t.status==='done','aria-label':`Complete ${t.title}`,onchange:e=>toggleTask(t,e.target.checked)});
-    const node=h('details',{class:'task-tree',open:true},h('summary',{},checkbox,h('span',{class:'task-title'},t.title),h('span',{class:`priority ${t.priority}`},t.priority)),h('div',{class:'task-meta muted'},t.due?`Due ${t.due}`:'No due date',t.moduleId?` · ${state.modules.find(m=>m.id===t.moduleId)?.name||''}`:''),stepsFor(t.id).map(s=>stepRow(s,{select:true})),h('div',{class:'actions task-tools'},button(timer.taskId===t.id?'Focusing':'Focus',()=>selectTask(t.id,stepsFor(t.id).find(s=>!s.done)?.id||''),'small',{disabled:running()}),button('+ Step',()=>editStep(t.id),'small',{disabled:running()}),button('Edit',()=>editTask(t),'small',{disabled:running()}),button('Delete',()=>deleteTask(t),'small danger',{disabled:running()})));
-    list.append(node);
-  });
+  tasks.forEach(t=>list.append(taskCard(t)));
   const liveRing=ring(timer.mode==='stopwatch'?0:1-seconds()/duration(timer),formatTime(seconds(),timer.mode==='stopwatch'),'left');liveRing.setAttribute('data-live-ring','');liveRing.querySelector('strong').setAttribute('data-clock','');
   const active=panel('Now focusing',liveRing,h('h2',{class:'center'},task?.title||'A moment of focus'),task?stepsFor(task.id).map(s=>stepRow(s,{select:true})):empty('Your next small step','Pick Focus on a task to connect it to the timer.'),timerActions(),task?button('Complete task',()=>toggleTask(task,true),'full'):null);
   active.classList.add('active-session');

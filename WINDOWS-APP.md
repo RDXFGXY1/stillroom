@@ -123,3 +123,7 @@ cd launcher
 go test ./...
 go vet ./...
 ```
+
+## Connected study plans
+
+Modules now contain chapters, tasks, and steps linked to the Tasks tab. Add work directly or import a chapter tree from YAML. See the [study-plan guide](https://github.com/RDXFGXY1/stillroom/blob/main/STUDY-PLANS.md).
