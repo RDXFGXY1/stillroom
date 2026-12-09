@@ -8,6 +8,8 @@ An unpacked Chrome/Brave extension with a calm focus timer and study workspace. 
 
 Closing the launcher keeps it running in the system tray. Right-click its icon to open Stillroom, show the launcher, or stop the app.
 
+Enable **Start with Windows** in the launcher or tray menu to launch quietly in the tray at sign-in, without opening your browser.
+
 See [INSTALL.md](INSTALL.md) for the full manual browser installation guide, update steps, and troubleshooting.
 
 Download **stillroom.zip** from the [latest release](https://github.com/RDXFGXY1/stillroom/releases/latest). The ZIP includes all 15 video backgrounds (about 530 MB); GitHub's automatically generated source archives do not include those videos.

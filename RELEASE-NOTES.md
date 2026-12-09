@@ -31,6 +31,10 @@ Already have Stillroom's extension files? Use the smaller **Stillroom-Launcher-x
 
 The launcher now has a charcoal interface, Manrope typography, warm rounded buttons, and a system tray icon. Closing the window or clicking **Hide to tray** keeps the server running. Right-click the tray icon for **Open Stillroom**, **Show launcher**, or **Stop app**. Only **Stop app** exits completely. The address stays at `http://127.0.0.1:4174/`.
 
+Optional **Start with Windows** is available in the launcher and tray menu. When enabled, Stillroom launches at sign-in hidden in the tray, without opening the launcher window or browser. It applies only to your Windows user and can be turned off at any time.
+
+Reopening the EXE restores a running hidden launcher on its existing UI thread, including during startup. Repeated automatic launches stay hidden and reuse the existing server.
+
 The browser app has separate storage from the extension. Use Backup to export/import your workspace when switching. Keep a browser tab open for timers; extension-only alarms and desktop notifications are not supplied by the launcher.
 
 See the [Windows app guide](https://github.com/RDXFGXY1/stillroom/blob/main/WINDOWS-APP.md). Launcher backend tests and `go vet` pass; the packaged page and video streaming were checked, and the native Open Stillroom button opened the default browser successfully.

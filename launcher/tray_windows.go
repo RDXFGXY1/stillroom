@@ -48,6 +48,11 @@ func (d *desktopUI) trayMenu(anchor uintptr) {
 	}
 	appendItem(0, commandOpen, "Open Stillroom")
 	appendItem(0, commandShow, "Show launcher")
+	checked := uintptr(0)
+	if enabled, err := d.startup.enabled(); err == nil && enabled {
+		checked = 8
+	}
+	appendItem(checked, commandStartup, "Start with Windows")
 	appendItem(0x800, 0, "")
 	appendItem(0, commandStop, "Stop app")
 	user32.NewProc("SetMenuDefaultItem").Call(menu, commandOpen, 0)
@@ -60,5 +65,22 @@ func (d *desktopUI) trayMenu(anchor uintptr) {
 	user32.NewProc("PostMessageW").Call(d.window, 0, 0, 0)
 	if command != 0 {
 		d.command(command)
+	}
+}
+
+// The shell may not be ready when a Run entry starts. Wait quietly for it before
+// falling back to a visible window, rather than leaving an unreachable process.
+func (d *desktopUI) retryQuietTray() {
+	if d.session.stopping {
+		return
+	}
+	d.trayAttempts++
+	d.session.trayPresent = d.installTray()
+	if d.session.trayPresent || d.trayAttempts >= 30 {
+		d.quietTrayRetry = false
+		user32.NewProc("KillTimer").Call(d.window, 1)
+		if !d.session.trayPresent {
+			d.session.restore()
+		}
 	}
 }

@@ -46,6 +46,14 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - Clicking Stop app exited the process and made the local health endpoint unavailable. Tray creation succeeded in the running app; the menu provides Open Stillroom, Show launcher, and Stop app.
 - Explorer restart recovery is covered by isolated lifecycle tests; the user's Windows Explorer process was not restarted for testing.
 
+## Optional Windows startup and hidden restoration
+
+- All 17 launcher tests and `go vet ./...` pass. Added coverage includes Windows command-line parsing with spaces/Unicode, startup opt-in and disable/error handling, installation path capitalization/moves, preserving unrelated registry values in an isolated real Windows test key, and queuing early manual-open requests until the native controls are ready.
+- The native Start with Windows checkbox was checked and unchecked. Enabling saved the quoted current EXE with `--start-hidden --no-browser`; disabling removed Stillroom's entry. The preference was returned to off after testing.
+- Running the sign-in command from a different working folder started the server with no visible launcher. A second hidden launch reused the server and kept the window hidden.
+- On the normal interactive Windows desktop, reopening the EXE restored the existing hidden window with the startup checkbox and all controls visible. Restoration is requested on the owning UI thread and waits for a window that is still being initialized; it requires an acknowledgement instead of silently succeeding.
+- Testing did not restart or sign out of Windows. The sign-in command and registry persistence were exercised directly. Initial command-launched UI tests were isolated on the sandbox desktop; final native verification used the interactive desktop.
+
 ## Timer refinements
 
 - No document scrolling at 1920×1080, 1366×768, 1280×720, 1280×600, 390×844, and 320×700; timer controls stayed above the dock.

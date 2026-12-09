@@ -23,6 +23,18 @@ Clicking the tray icon also brings back the launcher. The window's **X** hides i
 
 This package is for Windows 10/11 on x64 computers. It includes all 15 video backgrounds and is approximately 530 MB.
 
+## Start automatically with Windows
+
+Enable **Start with Windows** in the launcher, or use the checked option in its tray menu. This is optional and starts off for a new installation.
+
+At your next Windows sign-in, Stillroom starts quietly in the system tray. The launcher window and browser stay closed. Right-click the tray icon and choose **Open Stillroom** whenever you want to study.
+
+Turn the same option off to stop future automatic launches. **Stop app** quits the current session; it does not change your startup preference.
+
+The setting applies to your Windows user and needs no administrator rights. Keep the app in its permanent folder. If you move it, open it from the new location and enable the option there again. Turn startup off before deleting the app.
+
+If Windows does not launch it, check **Settings → Apps → Startup**, confirm Stillroom is enabled, and check that its folder still exists. Windows may delay startup apps after sign-in.
+
 ## Already have Stillroom's extension files?
 
 Download the smaller **Stillroom-Launcher-x64.zip** from the same release. Extract it, then copy `Stillroom.exe`, `favicon.ico`, and `GO-LICENSE.txt` into your existing Stillroom folder, next to `manifest.json`. Double-click `Stillroom.exe` there. This uses your existing website files and video backgrounds, so you do not need to download the full Windows ZIP again.
@@ -59,6 +71,8 @@ Building requires Go 1.25 or later. From the project folder in PowerShell:
 ```
 
 The build produces `dist/Stillroom-Windows-x64/Stillroom.exe`, the complete `dist/Stillroom-Windows-x64.zip`, and the smaller `dist/Stillroom-Launcher-x64.zip` for existing installations. Use `-WithoutVideos` for a smaller development package. The launcher uses Go's standard library with native Windows controls; no extra Go modules are downloaded.
+
+Startup uses the current user's `Software\Microsoft\Windows\CurrentVersion\Run` key, with a single value named `Stillroom`. Its quoted command includes `--start-hidden --no-browser`. Explicit website paths and custom ports are preserved. The app does not alter other startup entries or override Windows' own Startup settings. See [Microsoft's Run key documentation](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys).
 
 Run backend checks separately from the website tests:
 

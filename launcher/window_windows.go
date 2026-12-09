@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -33,11 +34,13 @@ var (
 
 const windowClassName = "StillroomLocalLauncherWindow"
 const (
-	commandOpen  = 100
-	commandStop  = 101
-	commandShow  = 102
-	commandHide  = 103
-	trayCallback = 0x8001
+	commandOpen    = 100
+	commandStop    = 101
+	commandShow    = 102
+	commandHide    = 103
+	commandStartup = 104
+	trayCallback   = 0x8001
+	restoreMessage = 0x8002
 )
 
 type windowClass struct {
@@ -72,6 +75,11 @@ type desktopUI struct {
 	session                *desktopSession
 	tray                   notifyIconData
 	taskbarCreated         uint32
+	startup                startupManager
+	startupCheckbox        uintptr
+	quietTrayRetry         bool
+	trayAttempts           int
+	restoreGate            restoreGate
 }
 
 func utf16(text string) *uint16 { return syscall.StringToUTF16Ptr(text) }
@@ -85,12 +93,34 @@ func openBrowser(address string) error {
 	}
 	return nil
 }
-func activateWindow() {
-	window, _, _ := user32.NewProc("FindWindowW").Call(uintptr(unsafe.Pointer(utf16(windowClassName))), 0)
-	if window != 0 {
-		showWindow.Call(window, 9)
-		setForeground.Call(window)
-	}
+func activateWindow() error {
+	return restoreWhenReady(func() uintptr {
+		window, _, _ := user32.NewProc("FindWindowW").Call(uintptr(unsafe.Pointer(utf16(windowClassName))), 0)
+		return window
+	}, func(window uintptr) error {
+		var owner uint32
+		user32.NewProc("GetWindowThreadProcessId").Call(window, uintptr(unsafe.Pointer(&owner)))
+		if owner != 0 {
+			user32.NewProc("AllowSetForegroundWindow").Call(uintptr(owner))
+		}
+		var acknowledged uintptr
+		result, _, err := user32.NewProc("SendMessageTimeoutW").Call(window, restoreMessage, 0, 0, 2, 5000, uintptr(unsafe.Pointer(&acknowledged)))
+		if result == 0 {
+			return errors.New("The running Stillroom launcher did not respond. Try again, or stop it from the tray before reopening. " + err.Error())
+		}
+		if acknowledged != 1 {
+			return errors.New("A different Stillroom launcher version is running. Stop it from the tray, then open the updated app")
+		}
+		return nil
+	}, func() { time.Sleep(50 * time.Millisecond) }, 40)
+}
+
+func restoreLauncher(window uintptr) {
+	// STARTF_USESHOWWINDOW can override the first ShowWindow call after a
+	// hidden process launch. Consume it, then explicitly restore the window.
+	showWindow.Call(window, 9)
+	showWindow.Call(window, 9)
+	setForeground.Call(window)
 }
 func (d *desktopUI) px(n int) uintptr { return uintptr(float64(n) * d.scale) }
 func (d *desktopUI) command(command uintptr) {
@@ -103,18 +133,37 @@ func (d *desktopUI) command(command uintptr) {
 		d.session.restore()
 	case commandHide:
 		d.session.closeWindow()
+	case commandStartup:
+		enabled, err := d.startup.enabled()
+		if err != nil {
+			showError(err.Error())
+			return
+		}
+		d.setStartup(!enabled)
 	}
 }
 func windowProcedure(window uintptr, message uint32, wparam, lparam uintptr) uintptr {
 	if ui != nil {
 		if ui.taskbarCreated != 0 && message == ui.taskbarCreated && ui.session != nil {
-			ui.session.shellRestarted()
+			if ui.quietTrayRetry {
+				ui.retryQuietTray()
+			} else {
+				ui.session.shellRestarted()
+			}
 			return 0
 		}
 		switch message {
+		case restoreMessage:
+			ui.restoreGate.request(func() { ui.refreshStartup(); ui.session.restore() })
+			return 1
 		case 0x111:
 			if ui.session != nil {
-				ui.command(wparam & 0xffff)
+				if wparam&0xffff == commandStartup && lparam != 0 {
+					checked, _, _ := sendMessage.Call(ui.startupCheckbox, 0xf0, 0, 0)
+					ui.setStartup(checked == 1)
+				} else {
+					ui.command(wparam & 0xffff)
+				}
 			}
 			return 0
 		case 0x10:
@@ -145,7 +194,12 @@ func windowProcedure(window uintptr, message uint32, wparam, lparam uintptr) uin
 				ui.open()
 			}
 			return 0
-		case 0x138:
+		case 0x113:
+			if wparam == 1 && ui.quietTrayRetry {
+				ui.retryQuietTray()
+			}
+			return 0
+		case 0x135, 0x138:
 			style, ok := ui.textStyles[lparam]
 			if !ok {
 				style = staticStyle{foreground, ui.background}
@@ -166,11 +220,12 @@ func windowProcedure(window uintptr, message uint32, wparam, lparam uintptr) uin
 	result, _, _ := defWindowProc.Call(window, uintptr(message), wparam, lparam)
 	return result
 }
-func runWindow(address, assets string, open func(), autoOpen bool) {
+func runWindow(address, assets string, open func(), options windowOptions) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	user32.NewProc("SetProcessDPIAware").Call()
 	d := &desktopUI{scale: 1, textStyles: map[uintptr]staticStyle{}, open: open}
+	d.startup = startupManager{store: registryStartupStore{key: startupKey, name: startupName}, options: options}
 	ui = d
 	defer func() { ui = nil }()
 	if dpi := user32.NewProc("GetDpiForSystem"); dpi.Find() == nil {
@@ -203,7 +258,7 @@ func runWindow(address, assets string, open func(), autoOpen bool) {
 		showError("The Stillroom window could not be created.")
 		return
 	}
-	width, height := d.px(580), d.px(556)
+	width, height := d.px(580), d.px(636)
 	screenW, _, _ := user32.NewProc("GetSystemMetrics").Call(0)
 	screenH, _, _ := user32.NewProc("GetSystemMetrics").Call(1)
 	x, y := uintptr(0), uintptr(0)
@@ -235,7 +290,7 @@ func runWindow(address, assets string, open func(), autoOpen bool) {
 	d.label("More focus.", 32, 157, 500, 46, heroFont, foreground, d.background)
 	d.label("Your workspace is ready in your browser.", 34, 216, 500, 27, bodyFont, muted, d.background)
 	d.label("RUNNING", 68, 270, 430, 22, smallFont, sage, d.cardBrush)
-	d.session = &desktopSession{actions: desktopActions{installTray: d.installTray, removeTray: d.removeTray, hide: func() { showWindow.Call(d.window, 0) }, minimize: func() { showWindow.Call(d.window, 6) }, show: func() { showWindow.Call(d.window, 9); setForeground.Call(d.window) }, destroy: func() { destroyWindow.Call(d.window) }}}
+	d.session = &desktopSession{actions: desktopActions{installTray: d.installTray, removeTray: d.removeTray, hide: func() { showWindow.Call(d.window, 0) }, minimize: func() { showWindow.Call(d.window, 6) }, show: func() { restoreLauncher(d.window) }, destroy: func() { destroyWindow.Call(d.window) }}}
 	d.session.start()
 	hint := "Close this window. Stillroom stays in your system tray."
 	if !d.session.trayPresent {
@@ -245,13 +300,28 @@ func runWindow(address, assets string, open func(), autoOpen bool) {
 	d.button("Open Stillroom", 32, 354, 500, 48, commandOpen)
 	d.button("Hide to tray", 32, 418, 242, 42, commandHide)
 	d.button("Stop app", 290, 418, 242, 42, commandStop)
-	d.label("Private, on this computer", 32, 486, 270, 20, smallFont, muted, d.background)
-	d.label(address, 310, 486, 240, 20, smallFont, muted, d.background)
+	d.startupCheckbox, _, _ = createWindow.Call(0, uintptr(unsafe.Pointer(utf16("BUTTON"))), uintptr(unsafe.Pointer(utf16("Start with Windows"))), 0x50010003, d.px(32), d.px(488), d.px(500), d.px(24), d.window, commandStartup, d.instance, 0)
+	d.textStyles[d.startupCheckbox] = staticStyle{foreground, d.background}
+	sendMessage.Call(d.startupCheckbox, 0x30, bodyFont, 1)
+	d.refreshStartup()
+	d.label("Start quietly in the tray when you sign in.", 54, 519, 475, 22, smallFont, muted, d.background)
+	d.label("Private, on this computer", 32, 566, 270, 20, smallFont, muted, d.background)
+	d.label(address, 310, 566, 240, 20, smallFont, muted, d.background)
 	created, _, _ := user32.NewProc("RegisterWindowMessageW").Call(uintptr(unsafe.Pointer(utf16("TaskbarCreated"))))
 	d.taskbarCreated = uint32(created)
-	showWindow.Call(d.window, 1)
-	user32.NewProc("UpdateWindow").Call(d.window)
-	if autoOpen {
+	if !d.restoreGate.initialized(d.session.restore) && (!options.StartHidden || !d.session.trayPresent) {
+		if options.StartHidden {
+			d.quietTrayRetry = true
+			if timer, _, _ := user32.NewProc("SetTimer").Call(d.window, 1, 1000, 0); timer == 0 {
+				d.quietTrayRetry = false
+				d.session.restore()
+			}
+		} else {
+			showWindow.Call(d.window, 1)
+			user32.NewProc("UpdateWindow").Call(d.window)
+		}
+	}
+	if options.AutoOpen && !options.StartHidden {
 		open()
 	}
 	var message windowMessage

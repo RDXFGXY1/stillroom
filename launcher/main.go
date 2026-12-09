@@ -12,6 +12,7 @@ func main() {
 	port := flag.Int("port", defaultPort, "local port; keep the default to keep the same browser workspace")
 	headless := flag.Bool("headless", false, "run without the launcher window")
 	noBrowser := flag.Bool("no-browser", false, "do not automatically open the browser")
+	startHidden := flag.Bool("start-hidden", false, "start quietly in the tray without opening the browser")
 	flag.Parse()
 	if *port < 1 || *port > 65535 {
 		showError("Choose a port between 1 and 65535.")
@@ -30,12 +31,17 @@ func main() {
 	local, err := startServer(folder, *port)
 	if err != nil {
 		if runningAt(addressFor(*port)) {
-			if !*noBrowser {
+			if !*noBrowser && !*startHidden {
 				if err := openBrowser(addressFor(*port) + "/#timer"); err != nil {
 					showError(err.Error())
 				}
 			}
-			activateWindow()
+			if !*startHidden && !*headless {
+				if err := activateWindow(); err != nil {
+					showError(err.Error())
+					os.Exit(1)
+				}
+			}
 			return
 		}
 		showError(fmt.Sprintf("Stillroom could not start at %s. Another app may be using this port. Close the conflicting app and try again.\n\n%s", addressFor(*port), err))
@@ -48,7 +54,7 @@ func main() {
 		}
 	}
 	if *headless {
-		if !*noBrowser {
+		if !*noBrowser && !*startHidden {
 			open()
 		}
 		interrupt := make(chan os.Signal, 1)
@@ -63,5 +69,9 @@ func main() {
 		}
 		return
 	}
-	runWindow(local.URL, folder, open, !*noBrowser)
+	explicitAssets := ""
+	if *assets != "" {
+		explicitAssets = folder
+	}
+	runWindow(local.URL, folder, open, windowOptions{AutoOpen: !*noBrowser && !*startHidden, StartHidden: *startHidden, Executable: executable, ExplicitAssets: explicitAssets, Port: *port})
 }
