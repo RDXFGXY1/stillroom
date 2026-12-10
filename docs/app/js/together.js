@@ -1,6 +1,6 @@
-import {h,button,field,dialog,toast,inputDialog} from './dom.js?v=2.6.0-beta.1';
-import {formatTime,running,toggleTimer} from './timer.js?v=2.6.0-beta.1';
-import {BetaUnlock,sharedSeconds,inviteFromHash,clockParts} from './together-core.js?v=2.6.0-beta.1';
+import {h,button,field,dialog,toast,inputDialog} from './dom.js?v=2.6.0-beta.2';
+import {formatTime,running,toggleTimer} from './timer.js?v=2.6.0-beta.2';
+import {BetaUnlock,sharedSeconds,inviteFromHash,clockParts} from './together-core.js?v=2.6.0-beta.2';
 
 const tokenKey='stillroom-together-session';
 const unlock=new BetaUnlock();
@@ -11,7 +11,9 @@ const token=()=>sessionStorage.getItem(tokenKey)||'';
 function configured(){if(!together.apiBase)throw new Error('The private beta server is not connected yet. The owner needs to configure Together.');}
 async function config(){
  if(!configPromise)configPromise=(async()=>{
-  const response=await fetch(new URL('../together-config.json',import.meta.url),{cache:'no-store'});if(!response.ok)throw new Error('Together configuration could not be loaded.');const value=await response.json();
+  const configUrl=new URL('../together-config.json',import.meta.url),build=document.querySelector('meta[name="stillroom-version"]')?.content;
+  if(build)configUrl.searchParams.set('v',build);
+  const response=await fetch(configUrl,{cache:'no-store'});if(!response.ok)throw new Error('Together configuration could not be loaded.');const value=await response.json();
   let api=value.apiBase||'';
   if(['localhost','127.0.0.1'].includes(location.hostname)){const local=new URLSearchParams(location.search).get('together-api');if(local&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(local))api=local;}
   if(api){const parsed=new URL(api);if(parsed.protocol!=='https:'&&!(['127.0.0.1','localhost'].includes(parsed.hostname)&&parsed.protocol==='http:'))throw new Error('Together requires an HTTPS server.');together.apiBase=parsed.origin;}

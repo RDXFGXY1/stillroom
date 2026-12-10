@@ -1,7 +1,7 @@
-import {h,button,dialog,toast} from './dom.js?v=2.6.0-beta.1';
-import {createUpdateChecker} from './updates-core.js?v=2.6.0-beta.1';
-import {setting,setSetting} from './db.js?v=2.6.0-beta.1';
-import {flushWorkspace} from './workspace.js?v=2.6.0-beta.1';
+import {h,button,dialog,toast} from './dom.js?v=2.6.0-beta.2';
+import {createUpdateChecker} from './updates-core.js?v=2.6.0-beta.2';
+import {setting,setSetting} from './db.js?v=2.6.0-beta.2';
+import {flushWorkspace} from './workspace.js?v=2.6.0-beta.2';
 
 let latestStatus=null,previewChecker,refreshDialog=null;
 let desktopLauncher=false,desktopVersion='',reloadNotice=false;
