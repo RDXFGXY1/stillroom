@@ -1,14 +1,21 @@
-# Stillroom 2.4 — a little space to focus
+# Stillroom 2.5 — a little space to focus
 
-[Visit the Stillroom website](https://rdxfgxy1.github.io/stillroom/) for a timer preview, downloads, and installation steps. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
+[Open Stillroom online](https://rdxfgxy1.github.io/stillroom/app/) or [visit the website](https://rdxfgxy1.github.io/stillroom/) for setup, portable, and extension downloads. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
 
-An unpacked Chrome/Brave extension with a calm focus timer and study workspace. It uses local HTML, CSS, ES modules, bundled fonts, and js-yaml. **There is no build step.**
+A calm focus timer and study workspace for the web, Windows, and Chrome/Brave. It uses local HTML, CSS, ES modules, bundled fonts, and js-yaml. The extension runs directly from these files; publishing the online edition and building Windows packages use the scripts below.
 
 **Connected study plans:** modules have chapters, tasks, and steps backed by the same tasks as the Tasks tab. Add work directly, assign a chapter when editing a task, or import a whole chapter tree from YAML. Existing files and notes remain available. See [STUDY-PLANS.md](STUDY-PLANS.md) and the [example YAML](examples/module-study-plan.yaml).
 
 ## Download and install
 
-**Windows app:** Prefer opening Stillroom without installing an extension? See [WINDOWS-APP.md](WINDOWS-APP.md). Extract the Windows ZIP and double-click `Stillroom.exe` to start the local server and open your browser.
+Choose your edition:
+
+- **Online:** [open the workspace](https://rdxfgxy1.github.io/stillroom/app/) without installing anything. Data stays in that browser on that device; use Backup to move it.
+- **Windows setup:** download [Stillroom-Setup-x64.exe](https://github.com/RDXFGXY1/stillroom/releases/latest/download/Stillroom-Setup-x64.exe). The small, styled installer downloads and verifies the full package, creates Start menu access, and registers an uninstaller. Internet is required during setup.
+- **Portable Windows app:** download [Stillroom-Windows-x64.zip](https://github.com/RDXFGXY1/stillroom/releases/latest/download/Stillroom-Windows-x64.zip), extract it, and open `Stillroom.exe` beside its `site` folder. Includes all scenes for offline use.
+- **Chrome/Brave extension:** download [stillroom.zip](https://github.com/RDXFGXY1/stillroom/releases/latest/download/stillroom.zip) and follow [INSTALL.md](INSTALL.md).
+
+The online, Windows, and extension workspaces are separate. There is no automatic account sync. Use **Backup** to export/import between them. The online timer needs its tab kept open, and the online app/scenes need a connection to load. Windows adds the tray app, startup controls, recovery copies, and Discord Rich Presence. See [WINDOWS-APP.md](WINDOWS-APP.md).
 
 Closing the launcher keeps it running in the system tray. Right-click its icon to open Stillroom, show the launcher, or stop the app.
 

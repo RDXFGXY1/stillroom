@@ -4,9 +4,11 @@ The public landing page is a static website in `docs/`. It uses local fonts, Sti
 
 Public URL: **https://rdxfgxy1.github.io/stillroom/**
 
+Online app: **https://rdxfgxy1.github.io/stillroom/app/**. This is the working Stillroom workspace, with browser-local storage and no accounts or automatic cloud sync. Windows-only recovery and Discord controls are excluded. Use Backup to move data between editions.
+
 ## Hosting on GitHub Pages
 
-In the Stillroom repository, open **Settings → Pages**, choose **Deploy from a branch**, and select **main /docs**. Save. GitHub publishes this folder when main changes. `.nojekyll` keeps it a plain static site. No dependency install or build is needed.
+In the Stillroom repository, open **Settings → Pages**, choose **Deploy from a branch**, and select **main /docs**. Save. GitHub publishes this folder when main changes. `.nojekyll` keeps it a plain static site. The committed output needs no server or dependency install.
 
 ## Edit or preview
 
@@ -14,7 +16,12 @@ In the Stillroom repository, open **Settings → Pages**, choose **Deploy from a
 - `docs/style.css`: layout and visual styling.
 - `docs/script.js`: preview timer, preview atmosphere, and installation tabs.
 - `docs/assets/`: fonts, icon, and illustration; font licenses are included.
+- `docs/app/`: generated online edition, built from the same runtime as Windows and the extension.
+
+After editing the app, run `powershell -File scripts/build-web.ps1`. FFmpeg prepares 720p web scenes on the first build (about 11 MB for all 15). Later builds reuse those files; `-SkipVideos` only copies code/assets. The Windows/extension packages retain the original scene videos. Commit regenerated `docs/app/` before publishing.
 
 Preview with `python -m http.server 4185 --bind 127.0.0.1 --directory docs`, then open `http://127.0.0.1:4185/`.
 
 Downloads use GitHub's `releases/latest/download/` URLs so the page keeps linking to current packages. The repo, releases, and installation-guide links point to the public Stillroom repository.
+
+The download section provides **Windows setup**, **Portable app**, and **Browser extension**. Publish all release assets before making that version latest, so the setup can download its version-matched portable payload. The online edition needs a connection to load; it does not promise offline reload or timer alarms after closing the tab.

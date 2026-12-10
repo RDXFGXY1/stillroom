@@ -30,15 +30,16 @@
   const atmospheres=[['dusk','Dusk by the lake'],['midnight','Midnight quiet'],['warm','A warmer glow']];let atmosphere=0;
   document.getElementById('scene-toggle').addEventListener('click',()=>{atmosphere=(atmosphere+1)%atmospheres.length;document.querySelector('.focus-preview').dataset.atmosphere=atmospheres[atmosphere][0];document.getElementById('scene-name').textContent=atmospheres[atmosphere][1];});
   const setups={
-    windows:[['Download your little space.','Get the Windows ZIP and extract the whole folder to a permanent place on your computer.'],['Open Stillroom.exe.','Keep the site folder beside it. Stillroom opens in your browser, and its launcher stays close by in the tray.'],['Pick one thing. Settle in.','Choose a scene, make a small plan, and press Start. Your tasks and notes are saved on your device.']],
+    windows:[['Download the Windows setup.','Open Stillroom-Setup-x64.exe and choose a home for the app.'],['Let setup make a little room.','It downloads and verifies the complete Windows app, including all 15 scenes. Keep an internet connection for this step.'],['Open Stillroom. Settle in.','Find it in your Start menu. Your workspace opens in your browser, and its launcher stays close by in the tray.']],
+    portable:[['Download the portable ZIP.','Extract the complete Windows ZIP to a permanent folder on your computer.'],['Open Stillroom.exe.','Keep the site folder beside it. No installation is needed.'],['Make it your own.','Choose a scene and begin. Use Check for updates in the launcher for future versions.']],
     extension:[['Download and extract the extension.','Get the extension ZIP and extract it to a permanent folder. Keep manifest.json at the top of that folder.'],['Add it to Chrome or Brave.','Open your browser’s extensions page, enable Developer mode, choose Load unpacked, and select the extracted folder.'],['Open your new focus desk.','Pin Stillroom from your browser’s Extensions menu, then click its clock icon to open the workspace.']]
   };
   const setupButtons=[...document.querySelectorAll('[data-setup]')],steps=document.getElementById('setup-steps'),guide=document.getElementById('install-guide');
   setupButtons.forEach(button=>button.addEventListener('click',()=>{
     const type=button.dataset.setup;setupButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
     steps.replaceChildren(...setups[type].map(([title,text],index)=>{const li=document.createElement('li'),number=document.createElement('span'),body=document.createElement('div'),heading=document.createElement('h3'),description=document.createElement('p');number.textContent=index+1;heading.textContent=title;description.textContent=text;body.append(heading,description);li.append(number,body);return li;}));
-    guide.href=`https://github.com/RDXFGXY1/stillroom/blob/main/${type==='windows'?'WINDOWS-APP.md':'INSTALL.md'}`;
-    guide.textContent=type==='windows'?'Read the Windows installation guide':'Read the browser installation guide';
+    guide.href=`https://github.com/RDXFGXY1/stillroom/blob/main/${type==='extension'?'INSTALL.md':'WINDOWS-APP.md'}`;
+    guide.textContent=type==='extension'?'Read the browser installation guide':'Read the Windows installation guide';
   }));
   paint();
 })();

@@ -1,8 +1,10 @@
-param([switch]$WithoutVideos)
+param([switch]$WithoutVideos,[string]$OutputDirectory='')
 
 $ErrorActionPreference = 'Stop'
 $projectFolder = Split-Path -Parent $PSScriptRoot
-$outputFolder = Join-Path $projectFolder 'dist/Stillroom-Windows-x64'
+$outputFolder = if($OutputDirectory){if([System.IO.Path]::IsPathRooted($OutputDirectory)){[System.IO.Path]::GetFullPath($OutputDirectory)}else{[System.IO.Path]::GetFullPath((Join-Path $projectFolder $OutputDirectory))}}else{Join-Path $projectFolder 'dist/Stillroom-Windows-x64'}
+$buildRoot=[System.IO.Path]::GetFullPath((Join-Path $projectFolder 'dist'))+[System.IO.Path]::DirectorySeparatorChar
+if(!$outputFolder.StartsWith($buildRoot,[StringComparison]::OrdinalIgnoreCase)){throw 'Choose an output folder inside this project''s dist folder.'}
 $siteFolder = Join-Path $outputFolder 'site'
 
 if (!(Get-Command go -ErrorAction SilentlyContinue)) {
@@ -108,3 +110,4 @@ try {
 $windows=@{format=1;version=$appVersion;url="https://github.com/RDXFGXY1/stillroom/releases/download/v$appVersion/Stillroom-Update-x64.zip";sha256=(Get-FileHash -LiteralPath $updateZipPath -Algorithm SHA256).Hash.ToLower();size=(Get-Item -LiteralPath $updateZipPath).Length}
 [System.IO.File]::WriteAllText((Join-Path $projectFolder 'dist/windows-update.json'),($windows|ConvertTo-Json),[System.Text.UTF8Encoding]::new($false))
 Write-Output "Built $updateZipPath (metadata in dist/windows-update.json)"
+[System.IO.File]::WriteAllText((Join-Path $projectFolder 'dist/launcher-build.json'),(@{version=$appVersion;folder=$outputFolder;icon=(Join-Path $siteFolder 'favicon.ico')}|ConvertTo-Json),[System.Text.UTF8Encoding]::new($false))

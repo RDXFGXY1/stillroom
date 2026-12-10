@@ -21,6 +21,7 @@ import {initFullscreen} from './fullscreen.js';
 import {initUpdates} from './updates.js';
 import {initDiscord} from './discord.js';
 import {initWorkspace} from './workspace.js';
+import {isWebEdition,initWebEdition} from './web-edition.js';
 const screen=document.getElementById('screen');
 let renderId=0;
 async function render(){
@@ -47,4 +48,4 @@ window.addEventListener('hashchange',()=>{if(currentRoute().name!=='timer'&&docu
 window.addEventListener('render-screen',render);events.addEventListener('change',render);
 events.addEventListener('tick',()=>{updateClocks();document.title=`${formatTime(seconds(),timer.mode==='stopwatch')} · Stillroom`;});
 window.addEventListener('unhandledrejection',event=>{toast(event.reason?.message||'A change could not be saved.',true);});
-try{await migrateLegacy();await initWorkspace();await Promise.all([refresh(),initTimer(),initVideo(),initAudio()]);await render();initUpdates().catch(()=>{});initDiscord().catch(()=>{});}catch(error){console.error(error);screen.replaceChildren(h('section',{class:'glass startup-error'},h('h1',{},'Your space needs a moment.'),h('p',{},error.message),h('p',{class:'muted'},'Reload Stillroom to try again. Your previous local data is still kept.')));}
+try{await migrateLegacy();if(!isWebEdition)await initWorkspace();await Promise.all([refresh(),initTimer(),initVideo(),initAudio()]);await render();if(isWebEdition)initWebEdition();else{initUpdates().catch(()=>{});initDiscord().catch(()=>{});}}catch(error){console.error(error);screen.replaceChildren(h('section',{class:'glass startup-error'},h('h1',{},'Your space needs a moment.'),h('p',{},error.message),h('p',{class:'muted'},'Reload Stillroom to try again. Your previous local data is still kept.')));}

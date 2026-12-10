@@ -1,0 +1,30 @@
+.header-actions #updates-toggle { position: relative; }
+#updates-toggle.has-update::before { content: ''; position: absolute; right: 5px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--peach); box-shadow: 0 0 10px #ffd9c744; }
+.update-content { overflow-wrap: anywhere; }
+.update-summary { display: flex; align-items: center; gap: 15px; padding: 13px 0 19px; }
+.update-symbol { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--soft-glass); color: var(--peach); font-size: 22px; }
+.update-summary h3 { margin: 0 0 6px; font-size: 20px; }
+.update-summary p { margin: 0; font-size: 12px; }
+.release-notes { padding: 20px 0; border-block: 1px solid var(--stroke); margin: 0 0 17px; }
+.release-notes > .eyebrow { color: var(--muted); font-size: 9px; }
+.release-notes h3 { margin: 9px 0 5px; font-size: 19px; }
+.release-notes ul { padding-left: 20px; margin: 18px 0 0; font-size: 14px; line-height: 1.7; color: #f1edf5; }
+.release-notes li + li { margin-top: 8px; }
+.update-automatic { display: flex; align-items: center; gap: 11px; font-size: 12px; color: var(--muted); margin-top: 21px; cursor: pointer; }
+.update-automatic input { flex: none; }
+.update-last-check { margin: 18px 0 8px; font-size: 11px; }
+.update-source { display: inline-block; font-size: 12px; color: var(--peach); padding-block: 5px; }
+.update-source:hover { text-decoration: underline; }
+.update-error { border-left: 2px solid var(--peach); padding: 9px 12px; background: #ffffff08; font-size: 12px; color: var(--muted); }
+.update-error small { display: block; margin-top: 6px; font-size: 11px; }
+@media (max-width: 600px) {
+  .brand { font-size: 23px; }
+  .header-actions #updates-toggle::after { content: '↻'; font-size: 20px; }
+  .header-pill #fullscreen-toggle { width: 44px; font-size: 0; padding: 6px; }
+  .header-pill #fullscreen-toggle::after { content: '⛶'; font-size: 21px; }
+  .immersive .header-pill #fullscreen-toggle { width: auto; font-size: 11px; padding-inline: 12px; }
+  .immersive .header-pill #fullscreen-toggle::after { display: none; }
+  .update-summary { gap: 11px; }
+  .update-summary h3 { font-size: 18px; }
+  .release-notes ul { font-size: 13px; }
+}

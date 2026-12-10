@@ -1,4 +1,23 @@
-# Stillroom 2.4.2 — Connected study plans
+# Stillroom 2.5.0 — Your space, anywhere
+
+- [Open Stillroom online](https://rdxfgxy1.github.io/stillroom/app/) from the website. The real timer, tasks, chapters, notes, files, planner, and stats run in your browser without an installation.
+- All 15 online scenes use lighter 720p videos, about 11 MB combined. Desktop and extension downloads retain the original videos.
+- A styled **Stillroom-Setup-x64.exe** guides Windows installation, downloads the complete version-matched package, verifies SHA-256, and creates Start menu access and an uninstaller. It is about 2.7 MB; installation downloads about 530 MB.
+- The website now offers **Windows setup**, **Portable app**, and **Browser extension**, plus **Open Stillroom** online.
+- Online data stays in the current browser on the current device. Use Backup to transfer it; accounts and automatic cloud sync are not part of this release. Keep the online timer tab open.
+- The installed Windows app keeps its tray, Windows startup option, Discord presence, recovery copies, and automatic updates. Installer removal preserves saved workspace data.
+
+## Choose your download
+
+- **Stillroom-Setup-x64.exe:** guided Windows installer; internet required during installation. No adjacent ZIP is needed.
+- **Stillroom-Windows-x64.zip:** complete portable Windows app with all 15 scenes; extract and open Stillroom.exe.
+- **stillroom.zip:** unpacked Chrome/Brave extension; follow INSTALL.md.
+- **Stillroom-Update-x64.zip:** automatic updater payload; let the launcher install it.
+- **Stillroom-Launcher-x64.zip:** small launcher bootstrap for existing runtime files.
+
+**Existing Windows users:** use **Check for updates → Install and restart**. Setup is optional; you do not need to move your existing app folder.
+
+## Included from 2.4.2 — Connected study plans
 
 - Modules now have a chapter-and-task tree. Add tasks and steps directly without creating files.
 - Tasks assigned from the Tasks tab appear in their module and chapter, using the same completion and editing controls.

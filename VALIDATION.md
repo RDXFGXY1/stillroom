@@ -1,5 +1,16 @@
 # Stillroom 2 validation
 
+## Online edition and Windows setup (2.5.0)
+
+- All 46 JavaScript tests, launcher Go tests, Go vet, and the 38-module source check pass. The online output checker validates 73 files, source matching, relative paths, release-versioned imports, and all 15 lightweight videos.
+- The real workspace runs under `/app/` with an Online/about dialog and browser-local data. Native recovery/Discord/update initialization is excluded. Timer start/pause, task creation, persistence across reload and an asset-version change, and 720p scene playback were checked with no application console errors.
+- The 15 online videos total 10,870,912 bytes; the Lantern street scene reached readyState 4 at 1280x720 with playback active. Desktop/extension packages retain their original videos.
+- The website exposes online entry plus setup, portable, and extension choices. Installation tabs and the 390 px layout were checked.
+- The branded dark installer welcome and destination pages were inspected in Windows. A clipped destination heading was corrected. The default per-user install folder is writable for native updates.
+- The installer ran alone in an isolated folder using a version-matched loopback payload. All 77 extracted package files matched SHA-256, Start menu access and Windows Apps registration were created, and the installed EXE reported launcher/site version 2.5.0.
+- Its uninstaller removed the test registration while preserving a saved-workspace marker and the existing unrelated Windows startup preference. An invalid payload was rejected with exit code 7 before app installation.
+- Setup is a small web installer, not an offline bundle. Its public GitHub payload and actual public installer still need verification after release publication.
+
 ## Linked modules and YAML chapter trees (2.4.2)
 
 - All 46 JavaScript tests and launcher Go tests pass; Go vet and the 37-module syntax/import check pass. New coverage includes task totals without chapters, nested chapter completion, cross-module destination rejection, YAML structure limits, scoped duplicate handling, matching-step progress retention, atomic imports, invalid-destination preservation, folder/file task relocation, and final timed-step completion races.

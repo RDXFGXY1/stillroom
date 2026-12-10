@@ -4,6 +4,18 @@ A small Windows launcher that starts Stillroom on your computer and opens it in 
 
 ## Start
 
+### Guided setup
+
+1. Download **Stillroom-Setup-x64.exe** from the [Stillroom website](https://rdxfgxy1.github.io/stillroom/).
+2. Run it, choose a permanent folder, and click **Install**. Setup downloads the full package (about 530 MB) from the matching GitHub release and verifies its SHA-256 before extracting anything. No ZIP beside the EXE is needed.
+3. Open **Stillroom** from your Start menu. A desktop shortcut is optional.
+
+The default installation is under `%LOCALAPPDATA%\Programs\Stillroom`. It does not need administrator access and remains writable for automatic updates. To uninstall, use **Windows Settings → Apps → Stillroom → Uninstall**. Browser data and recovery copies under `%LOCALAPPDATA%\Stillroom` are kept.
+
+If a portable copy is already running, choose **Stop app** from its tray menu before opening the installed copy. Keep using the same browser and local address to retain your browser workspace. Re-enable **Start with Windows** from the new launcher if you want its installed location to start automatically.
+
+### Portable app
+
 1. Download **Stillroom-Windows-x64.zip** from the [Stillroom website](https://rdxfgxy1.github.io/stillroom/).
 2. Extract the entire ZIP to a permanent folder, such as `Documents/Stillroom`.
 3. Double-click **Stillroom.exe**. Keep the **site** folder beside it.
@@ -111,6 +123,10 @@ Building requires Go 1.25 or later. From the project folder in PowerShell:
 ```
 
 The build produces `dist/Stillroom-Windows-x64/Stillroom.exe`, the complete `dist/Stillroom-Windows-x64.zip`, and the smaller `dist/Stillroom-Launcher-x64.zip` for existing installations. Use `-WithoutVideos` for a smaller development package. The launcher uses Go's standard library with native Windows controls; no extra Go modules are downloaded.
+
+If a development copy is running from that folder, use `-OutputDirectory dist/release-2.5.0-windows` to build in separate staging without replacing its open fonts or files. The ZIP names stay the same, and setup picks up the latest completed build's icon.
+
+To build the small guided installer, install Inno Setup 6.6 or later from its official website, then run `powershell -File scripts/build-setup.ps1` after building the full Windows package. This embeds the exact versioned GitHub download URL and portable ZIP checksum in `dist/Stillroom-Setup-x64.exe`. The installer downloads its payload at install time; the portable ZIP is the offline option. Keep published release assets immutable because setup is tied to their exact checksum.
 
 It also creates `dist/Stillroom-Update-x64.zip` for automatic installation and `dist/windows-update.json` with its version, URL, byte size, and checksum. Publish the ZIP as a release asset before adding that metadata under `windows` in the repository's `update.json`. The automatic package contains current launcher/website files and omits videos. See [UPDATES.md](UPDATES.md).
 
