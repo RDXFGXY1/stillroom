@@ -1,0 +1,73 @@
+import {h,button} from './dom.js?v=2.6.0-beta.3';
+import {mergeChatMessages} from './together-chat-core.js?v=2.6.0-beta.3';
+
+const rooms=new Map();
+const time=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'});
+function state(id){if(!rooms.has(id))rooms.set(id,{messages:[],open:false,draft:'',unread:0,userId:'',ready:false,sending:false,pending:null,error:'',scrollTop:0,atBottom:true,view:null});return rooms.get(id);}
+export function clearRoomChats(){rooms.clear();}
+export function updateRoomChat(id,messages,userId,{history=false}={}){
+ const chat=state(id),known=new Set(chat.messages.map(m=>m.id));chat.userId=userId;
+ chat.messages=mergeChatMessages(chat.messages,messages);
+ if(chat.ready||!history)for(const message of chat.messages)if(!known.has(message.id)&&message.authorId!==userId&&!chat.open)chat.unread++;
+ chat.ready=true;
+ if(chat.view?.panel.isConnected)chat.view.render();
+}
+export function captureChatFocus(){
+ const active=document.activeElement;
+ return active?.matches('[data-room-chat-input]')?{roomId:active.dataset.roomChatInput,start:active.selectionStart,end:active.selectionEnd}:null;
+}
+export function restoreChatFocus(saved){if(!saved)return;const input=document.querySelector('[data-room-chat-input]');if(input?.dataset.roomChatInput===saved.roomId){input.focus({preventScroll:true});input.setSelectionRange(saved.start,saved.end);}}
+export function attachRoomChat(layout,{roomId,userId,connected,send}){
+ const chat=state(roomId);chat.userId=userId;
+ const toggle=button('Chat',()=>setOpen(!chat.open),'small soft together-chat-toggle',{'aria-controls':'together-room-chat','aria-expanded':String(chat.open)});
+ const list=h('div',{class:'together-chat-messages',role:'log','aria-label':'Room messages','aria-live':'polite','aria-relevant':'additions text','aria-atomic':'false'});
+ const input=h('textarea',{rows:2,maxlength:500,placeholder:'Say hi, share a small win…','aria-label':'Message the room','data-room-chat-input':roomId,value:chat.draft});
+ const counter=h('span',{class:'together-chat-counter'},'0 / 500'),error=h('p',{class:'together-chat-error',role:'alert'});
+ const submit=h('button',{type:'submit',class:'primary small'},'Send');
+ const form=h('form',{class:'together-chat-compose'},input,h('div',{class:'together-chat-compose-footer'},h('span',{class:'together-chat-shortcut'},'Enter to send · Shift+Enter for a new line'),counter,submit),error);
+ const panel=h('aside',{id:'together-room-chat',class:'glass together-chat-panel','aria-label':'Room chat',hidden:!chat.open},
+  h('div',{class:'together-chat-heading'},h('div',{},h('span',{class:'eyebrow'},'ROOM CHAT'),h('h2',{},'A little company.')),button('×',()=>setOpen(false),'icon-button',{'aria-label':'Close room chat'})),
+  h('p',{class:'together-chat-private'},'Just the people in this room · Last 100 messages'),list,form);
+ const empty=h('div',{class:'together-chat-empty'},h('span',{'aria-hidden':'true'},'✦'),h('p',{},'Your friends are a message away.'),h('small',{},'Say hello, or celebrate a little progress.'));
+ let initialized=false;
+ function setOpen(open){
+  const hero=layout.querySelector('.timer-hero'),before=hero.getBoundingClientRect();
+  chat.open=open;if(open)chat.unread=0;render();
+  const after=hero.getBoundingClientRect();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hero.animate?.([{transform:`translate(${before.left+before.width/2-after.left-after.width/2}px,${before.top-after.top}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+  if(open){requestAnimationFrame(()=>{list.scrollTop=list.scrollHeight;input.focus({preventScroll:true});});}else toggle.focus({preventScroll:true});
+ }
+ function messageNode(message){
+  const own=message.authorId===userId;
+  return h('article',{class:'together-chat-message'+(own?' is-own':''),'data-message-id':message.id},
+   h('div',{class:'together-chat-message-meta'},h('strong',{},own?'You':message.name),h('time',{datetime:new Date(message.createdAt).toISOString()},time.format(message.createdAt))),h('p',{},message.text));
+ }
+ function render(){
+  const nearBottom=initialized?list.scrollHeight-list.scrollTop-list.clientHeight<70:chat.atBottom;
+  panel.hidden=!chat.open;layout.classList.toggle('together-chat-open',chat.open);
+  toggle.textContent=chat.unread?'Chat · '+Math.min(chat.unread,100):'Chat';toggle.setAttribute('aria-expanded',String(chat.open));toggle.setAttribute('aria-label',chat.unread?`Room chat, ${chat.unread} unread ${chat.unread===1?'message':'messages'}`:'Room chat');
+  if(!chat.messages.length){if(!list.contains(empty))list.replaceChildren(empty);}
+  else{
+   empty.remove();const wanted=new Set(chat.messages.map(m=>m.id));for(const node of [...list.children])if(!wanted.has(node.dataset.messageId))node.remove();
+   const existing=new Map([...list.children].map(node=>[node.dataset.messageId,node]));
+   chat.messages.forEach((message,index)=>{const node=existing.get(message.id)||messageNode(message);if(list.children[index]!==node)list.insertBefore(node,list.children[index]||null);});
+  }
+  if(!initialized||nearBottom)requestAnimationFrame(()=>{if(chat.open)list.scrollTop=nearBottom?list.scrollHeight:chat.scrollTop;});initialized=true;
+  if(input.value!==chat.draft)input.value=chat.draft;
+  counter.textContent=chat.draft.length+' / 500';submit.textContent=chat.sending?'Sending…':'Send';submit.disabled=!connected||chat.sending||!chat.draft.trim();
+  input.placeholder=connected?'Say hi, share a small win…':'Reconnecting… your draft stays here';error.textContent=chat.error;
+ }
+ list.addEventListener('scroll',()=>{chat.scrollTop=list.scrollTop;chat.atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<70;});
+ input.addEventListener('input',()=>{chat.draft=input.value;chat.error='';counter.textContent=chat.draft.length+' / 500';submit.disabled=!connected||chat.sending||!chat.draft.trim();error.textContent='';});
+ input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();if(!submit.disabled)form.requestSubmit();}});
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(!connected||chat.sending||!chat.draft.trim())return;
+  const draft=chat.draft;if(!chat.pending||chat.pending.draft!==draft)chat.pending={id:crypto.randomUUID(),draft};const pending=chat.pending;
+  chat.sending=true;chat.error='';render();
+  try{const result=await send({id:pending.id,text:pending.draft});if(rooms.get(roomId)!==chat)return;updateRoomChat(roomId,[result.message],userId);if(chat.draft===draft)chat.draft='';chat.pending=null;}
+  catch(failure){if(rooms.get(roomId)===chat)chat.error=failure.message||'Your message could not be sent. Try again.';}
+  finally{chat.sending=false;if(chat.view?.panel.isConnected)chat.view.render();}
+ });
+ panel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setOpen(false);}});
+ chat.view={panel,render};layout.querySelector('.together-room-label').append(toggle);layout.append(panel);render();return layout;
+}

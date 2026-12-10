@@ -21,6 +21,12 @@ Room time comes from the server. Browsers count down locally using the authorita
 
 Invite links expire after seven days. Opening **Invite** generates a replacement link and invalidates the previous one. Already joined members retain membership. Beta limits are thirty rooms per account, thirty members per room and ninety simultaneous connections per room. These are application limits, not a promise that every workload fits the hosting quota.
 
+## Room chat
+
+In a study room choose **Chat** beside the room name to open a conversation alongside the timer. All activated room members can send messages. **Enter** sends; **Shift+Enter** inserts a new line. Close the panel to focus; its button shows unread messages. Drafts stay in this tab while you change modes or friends join. Signing out clears local chat state.
+
+Each room keeps its latest **100 messages** in its own SQLite database, including names and timestamps. New or returning room members can read that recent history. Older messages are automatically removed. Messages support plain text and emoji, up to **500 characters**, with a limit of five new messages per person every ten seconds. Chat has the same membership and activation checks as the room and is delivered through the existing live connection. It does not upload your solo tasks, notes or files.
+
 ## Deploy on Cloudflare Free
 
 The backend uses Workers and **SQLite-backed Durable Objects** for both the account database and rooms. It needs no D1, R2, paid mail provider or separate server. Keep the Cloudflare account on the Free plan; its usage quotas still apply. Password hashing runs in the accounts Durable Object, not the short CPU budget of the routing Worker. WebSockets use the hibernation API so idle rooms do not keep a process running.

@@ -1,6 +1,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import bcrypt from 'bcryptjs';
 import {ApiError,requireValue,text,username,password,json,body,digest,randomToken,safeEqual,uuidPattern,roomSnapshot,controlRoom} from './core.js';
+import {initChatTables,readRoomChat,saveRoomChat} from './chat-store.js';
 
 const SESSION_MS=12*60*60*1000;
 const origins=env=>new Set((env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean));
@@ -16,7 +17,7 @@ export default {async fetch(request,env){
  try{
   requireValue(!origin||origins(env).has(origin),403,'This Stillroom address is not enabled for the beta.');
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
-  if(url.pathname==='/api/health')return json({ok:true,service:'Stillroom Together',storage:'sqlite-durable-objects'},200,cors);
+  if(url.pathname==='/api/health')return json({ok:true,service:'Stillroom Together',storage:'sqlite-durable-objects',features:{roomChat:true}},200,cors);
   requireValue(url.pathname.startsWith('/api/'),404,'Not found.');
   let result;
   if(url.pathname==='/api/admin/keys'||url.pathname==='/api/admin/reset-password'){
@@ -50,9 +51,9 @@ export default {async fetch(request,env){
      const list=await call(accounts(env),'/rooms',{userId:actor.id});requireValue(list.ids.includes(id)||list.ids.length<30,409,'Your account has reached the beta room limit.');
      result=await call(roomStub(env,id),'/join',{actor,secret});await call(accounts(env),'/rooms/add',{userId:actor.id,id});
     }else{
-     const match=/^\/api\/rooms\/([^/]+)(?:\/(control|invite|socket-ticket|leave))?$/.exec(url.pathname);requireValue(match,404,'Not found.');
+     const match=/^\/api\/rooms\/([^/]+)(?:\/(control|invite|socket-ticket|leave|chat))?$/.exec(url.pathname);requireValue(match,404,'Not found.');
      const [,id,action]=match;requireValue(request.method===(action?'POST':'GET'),405,'Unsupported method.');
-     result=await call(roomStub(env,id),'/'+({control:'control',invite:'invite','socket-ticket':'ticket',leave:'leave'}[action]||'state'),{...(action?await body(request):{}),actor});
+     result=await call(roomStub(env,id),'/'+({control:'control',invite:'invite','socket-ticket':'ticket',leave:'leave',chat:'chat'}[action]||'state'),{...(action?await body(request):{}),actor});
      if(action==='leave')await call(accounts(env),'/rooms/remove',{userId:actor.id,id});
     }
    }
@@ -105,15 +106,19 @@ export class TogetherAccounts extends DurableObject {
 }
 
 export class TogetherRoom extends DurableObject {
- constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;}
+ constructor(ctx,env){
+  super(ctx,env);this.ctx=ctx;this.env=env;
+  ctx.blockConcurrencyWhile(async()=>initChatTables(ctx.storage));
+ }
  async fetch(request){return this.ctx.blockConcurrencyWhile(()=>this.handleRequest(request));}
  async member(actor){requireValue(actor?.id,401,'Please sign in.');requireValue(await this.ctx.storage.get('member:'+actor.id),403,'Join this room using an invite first.');}
  async members(){const members=await this.ctx.storage.list({prefix:'member:'}),online=new Set(this.ctx.getWebSockets().filter(ws=>ws.readyState===1).map(ws=>ws.deserializeAttachment()?.id));return [...members.values()].map(m=>({...m,online:online.has(m.id)}));}
- async packet(){const room=await this.ctx.storage.get('room');return{type:'state',room:roomSnapshot(room),members:await this.members()};}
- async broadcast(){
+ history(){return readRoomChat(this.ctx.storage);}
+ async packet(includeChat=false){const room=await this.ctx.storage.get('room');return{type:'state',room:roomSnapshot(room),members:await this.members(),...(includeChat?{chat:this.history()}: {})};}
+ async broadcast(payload){
   const sockets=this.ctx.getWebSockets().filter(ws=>ws.readyState===1),authorized=new Map();
   await Promise.all([...new Set(sockets.map(ws=>ws.deserializeAttachment()?.sessionHash))].map(async hash=>{try{const session=await call(accounts(this.env),'/session',{sessionHash:hash});authorized.set(hash,session.user.active);}catch{authorized.set(hash,false);}}));
-  const packet=JSON.stringify(await this.packet());
+  const packet=JSON.stringify(payload||await this.packet());
   for(const ws of sockets)try{if(authorized.get(ws.deserializeAttachment()?.sessionHash))ws.send(packet);else ws.close(1008,'Sign in with an activated account again.');}catch{try{ws.close(1011,'Reconnect to the room.');}catch{}}
  }
  async handleRequest(request){try{
@@ -123,7 +128,7 @@ export class TogetherRoom extends DurableObject {
    const hash=await digest(url.searchParams.get('ticket')||'');let ticket;
    await store.transaction(async tx=>{ticket=await tx.get('ticket:'+hash);requireValue(ticket&&ticket.ticketExpires>Date.now(),401,'This connection ticket has expired.');await tx.delete('ticket:'+hash);});
    const session=await call(accounts(this.env),'/session',{sessionHash:ticket.sessionHash});requireValue(session.user.active,403,'Your activation is no longer valid.');await this.member(ticket);
-   requireValue(this.ctx.getWebSockets().length<90,429,'This room has too many connections.');const pair=new WebSocketPair(),[client,server]=Object.values(pair);this.ctx.acceptWebSocket(server);server.serializeAttachment(ticket);server.send(JSON.stringify(await this.packet()));await this.broadcast();return new Response(null,{status:101,webSocket:client});
+   requireValue(this.ctx.getWebSockets().length<90,429,'This room has too many connections.');const pair=new WebSocketPair(),[client,server]=Object.values(pair);this.ctx.acceptWebSocket(server);server.serializeAttachment(ticket);server.send(JSON.stringify(await this.packet(true)));await this.broadcast();return new Response(null,{status:101,webSocket:client});
   }
   const data=await body(request),{actor}=data;
   if(url.pathname==='/create'){
@@ -136,7 +141,11 @@ export class TogetherRoom extends DurableObject {
    const members=await store.list({prefix:'member:'});requireValue(members.has('member:'+actor.id)||members.size<30,409,'This beta room is full (30 people).');await store.put('member:'+actor.id,{id:actor.id,name:actor.name,isHost:actor.id===room.hostId});await this.broadcast();return json({room:roomSnapshot(room)});
   }
   await this.member(actor);
-  if(url.pathname==='/state')return json(await this.packet());
+  if(url.pathname==='/state')return json(await this.packet(true));
+  if(url.pathname==='/chat'){
+   const {message,created}=saveRoomChat(store,data,actor);
+   if(created)await this.broadcast({type:'chat',roomId:room.id,message});return json({message});
+  }
   if(url.pathname==='/ticket'){
    const tickets=await store.list({prefix:'ticket:'});for(const[key,t]of tickets)if(t.ticketExpires<Date.now())await store.delete(key);requireValue(tickets.size<120,429,'Please wait before reconnecting.');const ticket=randomToken();await store.put('ticket:'+await digest(ticket),{...actor,ticketExpires:Date.now()+30000});return json({ticket});
   }

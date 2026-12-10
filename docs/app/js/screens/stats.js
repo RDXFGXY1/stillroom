@@ -1,6 +1,6 @@
-import {h,button,panel,ring,field,timeLabel} from '../dom.js?v=2.6.0-beta.2';
-import {state,dayKey} from '../store.js?v=2.6.0-beta.2';
-import {setting,setSetting} from '../db.js?v=2.6.0-beta.2';
+import {h,button,panel,ring,field,timeLabel} from '../dom.js?v=2.6.0-beta.3';
+import {state,dayKey} from '../store.js?v=2.6.0-beta.3';
+import {setting,setSetting} from '../db.js?v=2.6.0-beta.3';
 const svgNS='http://www.w3.org/2000/svg';
 function svg(tag,attrs={},...children){const node=document.createElementNS(svgNS,tag);for(const[k,v]of Object.entries(attrs))node.setAttribute(k,String(v));children.flat().forEach(c=>node.append(c));return node;}
 function streak(){const days=new Set(state.sessions.filter(s=>s.completed).map(s=>dayKey(new Date(s.startedAt))));let count=0,date=new Date();if(!days.has(dayKey(date)))date.setDate(date.getDate()-1);while(days.has(dayKey(date))){count++;date.setDate(date.getDate()-1);}return count;}

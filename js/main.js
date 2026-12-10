@@ -22,7 +22,7 @@ import {initUpdates} from './updates.js';
 import {initDiscord} from './discord.js';
 import {initWorkspace} from './workspace.js';
 import {isWebEdition,initWebEdition} from './web-edition.js';
-import {initTogether,togetherScreen,syncTogetherChrome} from './together.js';
+import {initTogether,togetherScreen,syncTogetherChrome,captureChatFocus,restoreChatFocus} from './together.js';
 const screen=document.getElementById('screen');
 let renderId=0;
 async function render(){
@@ -35,8 +35,10 @@ async function render(){
     const screens={timer:timerScreen,tasks:tasksScreen,modules:modulesScreen,module:()=>moduleScreen(route.id,route.detail),notes:()=>filesScreen(),inventory:()=>filesScreen(),import:()=>importScreen({moduleId:route.id,folderId:route.detail}),planner:plannerScreen,stats:()=>statsScreen({goal,startingSeconds,legacyHistory}),sounds:soundsScreen,scenes:()=>scenesScreen({blur,dim})};
     const content=route.name==='together'?await togetherScreen(route):screens[route.name]();
     if(ticket!==renderId)return;
+    const chatFocus=captureChatFocus();
     screen.replaceChildren(content);
     syncTogetherChrome(route.name==='together');
+    restoreChatFocus(chatFocus);
     positionYoutube();
     updateClocks(screen);
   }catch(error){toast(error.message,true);console.error(error);}

@@ -14,6 +14,19 @@ export async function body(request){
 export async function digest(value){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))].map(v=>v.toString(16).padStart(2,'0')).join('');}
 export function randomToken(){return [...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('');}
 export function safeEqual(a,b){if(typeof a!=='string'||typeof b!=='string')return false;let diff=a.length^b.length;for(let i=0;i<Math.max(a.length,b.length);i++)diff|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return diff===0;}
+export function chatMessage(input,actor,now=Date.now()){
+ requireValue(uuidPattern.test(input.id||''),400,'Invalid message ID.');
+ requireValue(typeof input.text==='string',400,'Write a message first.');
+ const message=input.text.replace(/\r\n?/g,'\n').trim();
+ requireValue(message.length>0&&message.length<=500,400,'Messages must contain 1–500 characters.');
+ requireValue(!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(message),400,'This message contains unsupported control characters.');
+ return{id:input.id,authorId:actor.id,name:actor.name,text:message,createdAt:now};
+}
+export function chatRate(previous,now=Date.now()){
+ const current=previous&&now-previous.start<10000?previous:{start:now,count:0};
+ requireValue(current.count<5,429,'A little slower — you can send five messages every ten seconds.');
+ return{start:current.start,count:current.count+1};
+}
 export function roomSnapshot(room,now=Date.now()){
  const running=room.mode==='stopwatch'?!!room.startedAt:!!room.endsAt&&room.endsAt>now;
  const remainingMs=room.endsAt?Math.max(0,room.endsAt-now):room.remainingMs;
