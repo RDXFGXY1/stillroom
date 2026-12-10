@@ -143,3 +143,9 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - Verified production health HTTP 200 and exact Access-Control-Allow-Origin for https://rdxfgxy1.github.io. Online 2.6.0-beta.1 validates 77 public files and 15 lightweight scenes. All 52 regression tests and 40 runtime module checks pass in the Git checkout.
 - Account subscription metadata was unavailable to the narrowly scoped OAuth token (HTTP 403). No additional billing permissions were requested and no subscription changes were made. The resource configuration uses the Free-compatible SQLite Durable Object backend and hibernating WebSockets.
 - GitHub Pages publication and public frontend verification follow this backend check.
+
+## Together public website verification — 2026-12-10
+
+- GitHub Pages successfully published runtime commit 436b4aa3fe59ab4619507856b7ad28a76a8404ad (workflow run 48664859210). https://rdxfgxy1.github.io/stillroom/app/?v=2.6.0-beta.2 returns HTTP 200 and the correct version metadata.
+- Compared the public together-config.json, js/main.js, js/together.js, js/together-core.js and css/together.css against the tested build; all match after line-ending normalization. The public configuration points to the deployed Worker and versioned invite base. Browser CORS preflight returns 204 for the GitHub Pages origin and permits the required authorization/content-type headers.
+- The initial owner's access codes remain unused in the private .beta-access.json outside the checkout. The owner credential is separate and absent from all published sources. Production authentication and synchronization were tested through the API; the final public browser UI was not driven because the owner requested use of their own browser.
