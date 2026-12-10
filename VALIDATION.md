@@ -177,3 +177,10 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - Chat is now a persistent body-level drawer with a full right-side slide on both opening and closing. Desktop layout makes space for it; smaller windows get a dimmed overlay, Escape/close handling, focus containment and reduced-motion support. Closed chat is inert and excluded from accessibility navigation. The live room no longer scrolls the workspace.
 - 56 regression tests passed and 43 runtime modules/imports/assets passed static checks. In the actual local app in a separate Brave window, checked the wide desktop layout, narrow overlay and approximately 520px mobile layout, Escape, keyboard focus looping, draft restoration, Access dialog and incoming guest messages. A server timer change rerendered the room while the same chat input retained its draft. The disposable browser window was closed afterward.
 - This update changes the frontend only. Existing backend namespaces, accounts, activation keys, room memberships and timer state are retained. Final web build/public verification follows below.
+
+
+## Together room UI public verification — 2026-12-10
+
+- Published runtime commit a3744a4cf42f6417dab68d3f71dac169c4fd091f to main. The public versioned app responds HTTP 200 with 2.6.0-beta.4 metadata.
+- Verified the public configuration, main/together/chat/icons modules and both Together stylesheets exactly match the tested build after line-ending normalization. The existing hosted backend health check reports success.
+- Local preview processes and the disposable browser window were closed. No backend deployment, account reset or activation-key change was needed for this frontend update.
