@@ -157,3 +157,9 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - The local Cloudflare integration passes host/guest chat fan-out, reconnect history, HTML preserved as text, spoofed sender rejection, duplicate IDs, rate limiting, room isolation and revoked access, together with the previous account/timer checks.
 - Inspected the actual local app in a separate Brave tab with disposable accounts: panel layout beside the existing timer, Enter-to-send, incoming messages, member joins preserving the active draft, closing the panel and an unread badge. The test tab was closed and the owner's existing study tab was not changed. Mobile overlay CSS is implemented; a mobile viewport was not visually tested in this native browser pass.
 - Pending: publish the new Worker and online 2.6.0-beta.3, then verify the hosted service and public files. Existing room/user storage bindings and activation keys are retained.
+
+## Together chat hosted backend — 2026-12-10
+
+- Updated the existing Worker to version e347ba94-0f89-4887-a63c-6cce607d633a with the same account/room namespaces and owner secret. Chat tables initialize alongside existing room state; no room or account migration/reset was performed.
+- The extended integration test passed against the real hosted API: live host/guest messages, authenticated sender names, idempotent retries, reconnect history, throttling, separate-room isolation, revoked access, and the existing shared timer/account checks. Disposable test access codes were revoked afterward.
+- Online build 2.6.0-beta.3 checks 80 public files and 15 scenes; 42 runtime modules pass static checks. Awaiting final GitHub Pages publication/HTTP source verification. Desktop UI checks used the actual local app in the owner's browser; mobile overlay is not visually verified.
