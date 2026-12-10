@@ -125,3 +125,21 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - A synchronous head script restores the selected scene thumbnail, blur, and dimming before first paint. The old illustration is only shown when it is the selected scene.
 - The startup browser fixture contains no application module or playable video. It displayed the cached lantern scene with video readyState 0, an empty video source, and no default SVG background.
 - Normal startup initializes independent services in parallel. Browser checks cover enter, Escape, saved-poster restoration, and continued video playback.
+
+## Stillroom Together private beta — 2026-12-10
+
+- 52 JavaScript tests pass, including the hidden sequence, timing failure cases, server-clock countdown/stopwatch, stale room controls and request byte limits. All 40 runtime modules/imports/assets pass the static check.
+- A real local Wrangler runtime with SQLite-backed accounts and room Durable Objects passed the end-to-end API test twice. It covers beta admission, registration/login, activation, membership, owner-only controls, two independent WebSocket clients receiving the same deadline, stale versions, replaced invites, CORS, activation revocation and logout. The final test also rejects reuse of an already redeemed socket ticket.
+- Browser tested the real seven-click/mode/colon-hold entrance, beta code, account creation, activation toggle/key, room creation, connection, start/pause and invite generation. Inspected at 1024x768 and 320x740; the room, controls and dock fit without horizontal page overflow.
+- The public app build checker validates 77 files and all 15 lightweight scenes. Cloudflare deploy --dry-run succeeded with both SQLite Durable Object migrations and a roughly 59 KiB Worker bundle.
+- Changes are local on feature/together-beta. No production API URL, owner token, beta code or activation key is committed. Cloudflare whoami reports unauthenticated. Live deployment, public invite links and hosted latency remain unverified until the owner signs in and the Worker is deployed.
+- The local test database and credentials are excluded from source copies. Existing offline user data and the running Windows app were not migrated or replaced. No release was published.
+
+## Together hosted backend — 2026-12-10
+
+- Deployed the tested Worker to https://stillroom-together.stillroom-together-server.workers.dev with both SQLite-backed Durable Objects. Worker startup reported 6 ms; this is not an end-to-end latency measurement. No paid subscription was created or upgraded.
+- Installed the production owner secret after explicit owner approval. Issued one single-use beta invitation and one activation key for the owner after separate explicit approval. Private copies are in Git-ignored local files, outside the checkout; staged publication was checked against their values and contains none of them.
+- The hosted API integration passed registration/login, admission and activation, membership, host-only controls, two-client WebSocket broadcasts with matching deadlines, single-use socket-ticket enforcement, stale versions, CORS, invite replacement, activation revocation and logout. Disposable test access codes were revoked.
+- Verified production health HTTP 200 and exact Access-Control-Allow-Origin for https://rdxfgxy1.github.io. Online 2.6.0-beta.1 validates 77 public files and 15 lightweight scenes. All 52 regression tests and 40 runtime module checks pass in the Git checkout.
+- Account subscription metadata was unavailable to the narrowly scoped OAuth token (HTTP 403). No additional billing permissions were requested and no subscription changes were made. The resource configuration uses the Free-compatible SQLite Durable Object backend and hibernating WebSockets.
+- GitHub Pages publication and public frontend verification follow this backend check.

@@ -22,6 +22,7 @@ import {initUpdates} from './updates.js';
 import {initDiscord} from './discord.js';
 import {initWorkspace} from './workspace.js';
 import {isWebEdition,initWebEdition} from './web-edition.js';
+import {initTogether,togetherScreen,syncTogetherChrome} from './together.js';
 const screen=document.getElementById('screen');
 let renderId=0;
 async function render(){
@@ -32,20 +33,24 @@ async function render(){
     if(ticket!==renderId)return;
     cleanupFiles();syncDock();
     const screens={timer:timerScreen,tasks:tasksScreen,modules:modulesScreen,module:()=>moduleScreen(route.id,route.detail),notes:()=>filesScreen(),inventory:()=>filesScreen(),import:()=>importScreen({moduleId:route.id,folderId:route.detail}),planner:plannerScreen,stats:()=>statsScreen({goal,startingSeconds,legacyHistory}),sounds:soundsScreen,scenes:()=>scenesScreen({blur,dim})};
-    screen.replaceChildren(screens[route.name]());
+    const content=route.name==='together'?await togetherScreen(route):screens[route.name]();
+    if(ticket!==renderId)return;
+    screen.replaceChildren(content);
+    syncTogetherChrome(route.name==='together');
     positionYoutube();
     updateClocks(screen);
   }catch(error){toast(error.message,true);console.error(error);}
 }
-const changeFullscreen=initFullscreen(async()=>{if(currentRoute().name!=='timer'){location.hash='#timer';await render();}});
+const changeFullscreen=initFullscreen(async()=>{if(!['timer','together'].includes(currentRoute().name)){location.hash='#timer';await render();}});
+initTogether();
 document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();searchDialog();}});
 document.getElementById('load-video').addEventListener('click',()=>document.getElementById('video-file').click());
 document.getElementById('video-file').addEventListener('change',async event=>{try{if(event.target.files[0]){await saveVideo(event.target.files[0]);await render();}}catch(error){toast(error.message,true);}});
 document.getElementById('search-toggle').addEventListener('click',searchDialog);
 document.getElementById('backup-toggle').addEventListener('click',backupDialog);
 document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();document.getElementById('main').focus();});
-window.addEventListener('hashchange',()=>{if(currentRoute().name!=='timer'&&document.body.classList.contains('immersive'))changeFullscreen(false);render();document.getElementById('screen').scrollTop=0;});
+window.addEventListener('hashchange',()=>{if(!['timer','together'].includes(currentRoute().name)&&document.body.classList.contains('immersive'))changeFullscreen(false);render();document.getElementById('screen').scrollTop=0;});
 window.addEventListener('render-screen',render);events.addEventListener('change',render);
-events.addEventListener('tick',()=>{updateClocks();document.title=`${formatTime(seconds(),timer.mode==='stopwatch')} · Stillroom`;});
+events.addEventListener('tick',()=>{updateClocks();if(currentRoute().name!=='together')document.title=`${formatTime(seconds(),timer.mode==='stopwatch')} · Stillroom`;});
 window.addEventListener('unhandledrejection',event=>{toast(event.reason?.message||'A change could not be saved.',true);});
 try{await migrateLegacy();if(!isWebEdition)await initWorkspace();await Promise.all([refresh(),initTimer(),initVideo(),initAudio()]);await render();if(isWebEdition)initWebEdition();else{initUpdates().catch(()=>{});initDiscord().catch(()=>{});}}catch(error){console.error(error);screen.replaceChildren(h('section',{class:'glass startup-error'},h('h1',{},'Your space needs a moment.'),h('p',{},error.message),h('p',{class:'muted'},'Reload Stillroom to try again. Your previous local data is still kept.')));}

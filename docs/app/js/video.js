@@ -1,7 +1,7 @@
-import {all,put,read,setSetting,setting,uid,remove} from './db.js?v=2.5.0';
-import {toast} from './dom.js?v=2.5.0';
-import {createSceneTheme} from './theme.js?v=2.5.0';
-import {createScenePoster} from './scene-poster.js?v=2.5.0';
+import {all,put,read,setSetting,setting,uid,remove} from './db.js?v=2.6.0-beta.1';
+import {toast} from './dom.js?v=2.6.0-beta.1';
+import {createSceneTheme} from './theme.js?v=2.6.0-beta.1';
+import {createScenePoster} from './scene-poster.js?v=2.6.0-beta.1';
 export const builtInScenes=[['','Dusk by the lake'],['a-cozy-lo-fi-night-for-study-moewalls-com.mp4','Cozy study night'],['depressed-anime-girl-coffee-shop-rainy-night-moewalls-com.mp4','Rainy coffee shop'],['girl-and-cat-midnight-lofi-moewalls-com.mp4','Midnight with a cat'],['girl-watching-rain-in-cyberpunk-city-moewalls-com.mp4','Cyberpunk rain'],['hacker-room-rainy-night-moewalls-com.mp4','Rainy hacker room'],['japanese-lanterns-street-moewalls-com.mp4','Lantern street'],['lofi-girl-looking-at-the-stars-moewalls-com.mp4','Looking at the stars'],['neon-dreams-and-rainy-nights-moewalls-com.mp4','Neon dreams'],['neon-purple-midnight-chill-moewalls-com.mp4','Purple midnight'],['pixel-room-rainy-night-moewalls-com.mp4','Pixel rain room'],['rainy-cat-cafe-moewalls-com.mp4','Rainy cat café'],['stargazing-midnight-moewalls-com.mp4','Midnight stargazing'],['the-hidden-ivy-cafe-moewalls-com.mp4','Hidden ivy café'],['ukinami-yuzuhas-pixelated-lofi-moewalls-com.mp4','Pixel lo-fi'],['vecteezy_ai-generated-cat-in-kitchen-with-pot-and-cup-in-the-style_35644727.mp4','Cat in the kitchen']];
 export let scenes=[],activeScene='',videoPaused=false;
 let objectUrl=null,sceneTheme,scenePoster,sceneLoad=0;

@@ -1,7 +1,7 @@
-import {STORES,transact} from './db.js?v=2.5.0';
-import {h,button,dialog,toast,confirmAction} from './dom.js?v=2.5.0';
-import {refresh,changed} from './store.js?v=2.5.0';
-import {running} from './timer.js?v=2.5.0';
+import {STORES,transact} from './db.js?v=2.6.0-beta.1';
+import {h,button,dialog,toast,confirmAction} from './dom.js?v=2.6.0-beta.1';
+import {refresh,changed} from './store.js?v=2.6.0-beta.1';
+import {running} from './timer.js?v=2.6.0-beta.1';
 function blobData(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});}
 export async function createBackup(){
   const stores={};await transact(STORES,'readonly',tx=>{for(const name of STORES){const request=tx.objectStore(name).getAll();request.onsuccess=()=>stores[name]=request.result;}});

@@ -1,7 +1,7 @@
-import {h,button,dialog,toast} from './dom.js?v=2.5.0';
-import {timer,seconds,formatTime,running} from './timer.js?v=2.5.0';
-import {events} from './store.js?v=2.5.0';
-import {discordTimer,discordPreview} from './discord-core.js?v=2.5.0';
+import {h,button,dialog,toast} from './dom.js?v=2.6.0-beta.1';
+import {timer,seconds,formatTime,running} from './timer.js?v=2.6.0-beta.1';
+import {events} from './store.js?v=2.6.0-beta.1';
+import {discordTimer,discordPreview} from './discord-core.js?v=2.6.0-beta.1';
 
 let token='',status=null,paint=null,active=false,last='',lastSent=0,busy=false,retryAt=0;
 const client=globalThis.crypto?.randomUUID?.()||`tab-${Math.random().toString(36).slice(2)}`;

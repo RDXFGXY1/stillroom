@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stillroom-together",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://rdxfgxy1.github.io,http://127.0.0.1:4174,http://127.0.0.1:4175,http://127.0.0.1:4176,http://127.0.0.1:4195,http://localhost:4195",
+    "WEB_APP_URL": "https://rdxfgxy1.github.io/stillroom/app/"
+  },
+  "durable_objects": {"bindings": [
+    {"name": "ACCOUNTS", "class_name": "TogetherAccounts"},
+    {"name": "ROOMS", "class_name": "TogetherRoom"}
+  ]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["TogetherAccounts", "TogetherRoom"]}]
+}

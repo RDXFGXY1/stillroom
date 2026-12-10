@@ -1,8 +1,8 @@
-import {createBackup,validateBackup} from './backup.js?v=2.5.0';
-import {STORES,all,transact,databaseEvents} from './db.js?v=2.5.0';
-import {h,button,toast,confirmAction} from './dom.js?v=2.5.0';
-import {running} from './timer.js?v=2.5.0';
-import {recoveredTimer} from './workspace-core.js?v=2.5.0';
+import {createBackup,validateBackup} from './backup.js?v=2.6.0-beta.1';
+import {STORES,all,transact,databaseEvents} from './db.js?v=2.6.0-beta.1';
+import {h,button,toast,confirmAction} from './dom.js?v=2.6.0-beta.1';
+import {running} from './timer.js?v=2.6.0-beta.1';
+import {recoveredTimer} from './workspace-core.js?v=2.6.0-beta.1';
 
 let connection=null,revision='',paused=false,pending=false,busy=false,queued,lastError='',lastSnapshot='';
 const endpoint='/_stillroom/workspace';

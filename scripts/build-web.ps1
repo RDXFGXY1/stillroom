@@ -8,8 +8,11 @@ foreach($folder in @('js','css','assets','fonts','vendor')){
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
     Copy-Item -Path (Join-Path $project "$folder/*") -Destination $destination -Recurse -Force
 }
-foreach($file in @('icon-16.png','icon-48.png','icon-128.png','manifest.json','update-config.json')){Copy-Item -LiteralPath (Join-Path $project $file) -Destination $output -Force}
+foreach($file in @('icon-16.png','icon-48.png','icon-128.png','manifest.json','update-config.json','together-config.json')){Copy-Item -LiteralPath (Join-Path $project $file) -Destination $output -Force}
 $version=(Get-Content (Join-Path $project 'manifest.json') -Raw|ConvertFrom-Json).version
+$webConfiguration=Get-Content (Join-Path $project 'together-config.json') -Raw|ConvertFrom-Json
+if($webConfiguration.webVersion){$version=$webConfiguration.webVersion}
+if($version -notmatch '^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$'){throw 'Invalid online build version.'}
 # Keep a release's module graph together when the browser has older cached files.
 foreach($script in Get-ChildItem (Join-Path $output 'js') -Filter '*.js' -File -Recurse){
     $code=[System.IO.File]::ReadAllText($script.FullName)

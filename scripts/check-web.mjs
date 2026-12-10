@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-const output=path.resolve('docs/app'),version=JSON.parse(fs.readFileSync('manifest.json','utf8')).version;
+const output=path.resolve('docs/app'),version=JSON.parse(fs.readFileSync('together-config.json','utf8')).webVersion||JSON.parse(fs.readFileSync('manifest.json','utf8')).version;
 const read=file=>fs.readFileSync(file,'utf8');
 const html=read(path.join(output,'index.html'));
 if(!html.includes('name="stillroom-edition" content="web"')||!html.includes(`name="stillroom-version" content="${version}"`))throw new Error('Online edition metadata is stale. Run scripts/build-web.ps1.');
-const expected=new Set(['index.html','manifest.json','update-config.json','icon-16.png','icon-48.png','icon-128.png']);
+const expected=new Set(['index.html','manifest.json','update-config.json','together-config.json','icon-16.png','icon-48.png','icon-128.png']);
+if(read('together-config.json').replaceAll('\r\n','\n')!==read(path.join(output,'together-config.json')).replaceAll('\r\n','\n'))throw new Error('Together configuration is stale.');
 for(const directory of ['js','css','assets','fonts','vendor'])for(const name of fs.readdirSync(directory,{recursive:true})){
   const relative=path.join(directory,name);if(!fs.statSync(relative).isFile())continue;
   expected.add(relative.replaceAll('\\','/'));

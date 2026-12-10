@@ -38,7 +38,7 @@ foreach ($folder in @('js','css','assets','fonts','vendor')) {
     Copy-Item -Path (Join-Path $projectFolder "$folder/*") -Destination $destination -Recurse -Force
     Get-ChildItem -LiteralPath (Join-Path $projectFolder $folder) -Recurse -File | ForEach-Object { $packagedSiteFiles.Add($_.FullName.Substring($projectFolder.Length+1).Replace('\','/')) }
 }
-foreach ($file in @('index.html','manifest.json','update-config.json','icon-16.png','icon-48.png','icon-128.png')) {
+foreach ($file in @('index.html','manifest.json','update-config.json','together-config.json','icon-16.png','icon-48.png','icon-128.png')) {
     Copy-Item -LiteralPath (Join-Path $projectFolder $file) -Destination $siteFolder -Force
     $packagedSiteFiles.Add($file)
 }

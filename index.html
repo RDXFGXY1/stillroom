@@ -15,13 +15,14 @@
   <link rel="stylesheet" href="css/updates.css">
   <link rel="stylesheet" href="css/discord.css">
   <link rel="stylesheet" href="css/modules.css">
+  <link rel="stylesheet" href="css/together.css">
 </head>
 <body data-route="timer">
   <a href="#main" class="skip-link">Skip to workspace</a>
   <div class="scenery" aria-hidden="true"><video id="wallpaper" autoplay muted loop playsinline hidden></video><div class="scene-shade"></div></div>
   <header class="app-header"><a class="brand" href="#timer">stillroom</a><div class="header-actions"><button id="search-toggle" class="utility" type="button" title="Search (Ctrl+K)" aria-label="Search workspace">Search</button><button id="updates-toggle" class="utility" type="button" aria-label="Updates">Updates</button><button id="backup-toggle" class="utility" type="button" aria-label="Backups and data">Backup</button><div class="header-pill"><button id="load-video" type="button">Load video from PC</button><button id="fullscreen-toggle" type="button">Full screen</button></div></div></header>
   <main id="main" tabindex="-1"><div id="screen" aria-label="Study workspace"><p class="loading">Making a little room for you…</p></div></main>
-  <nav class="dock" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#modules">Modules</a><a href="#timer" class="active" aria-current="page">Timer</a><a href="#tasks">Tasks</a><a href="#stats">Stats</a><a href="#notes">Notes</a><a href="#sounds">Sounds</a><a href="#scenes">Scenes</a></nav>
+  <nav class="dock" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#modules">Modules</a><a id="solo-timer-dock" href="#timer" class="active" aria-current="page">Timer</a><a href="#tasks">Tasks</a><a href="#stats">Stats</a><a href="#notes">Notes</a><a href="#sounds">Sounds</a><a href="#scenes">Scenes</a></nav>
   <div id="now-playing" class="now-playing glass" hidden><div><strong id="now-playing-label"></strong><small>Background sound</small></div><button type="button" id="now-playing-toggle" class="primary">Pause</button></div>
   <div id="youtube-player" class="youtube-player glass" hidden></div>
   <audio id="audio-player" preload="none"></audio>

@@ -49,6 +49,7 @@ export async function initTimer() {
   events.addEventListener('timer',()=>channel?.postMessage('sync'));
   if(channel)channel.onmessage=async()=>{timer=await getTimer();await refresh();changed();};
   document.addEventListener('keydown',event=>{
+    if(location.hash.startsWith('#together'))return;
     if(event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.target.closest('input,textarea,select,[contenteditable],dialog'))return;
     if(event.code==='Space' && !event.target.closest('button,a,summary')){event.preventDefault();toggleTimer();}
     if(event.key.toLowerCase()==='t'){event.preventDefault();setMode(timer.mode==='stopwatch'?(timer.previousMode||'focus'):'stopwatch');}

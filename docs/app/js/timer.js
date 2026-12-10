@@ -1,6 +1,6 @@
-import {put,read,transact} from './db.js?v=2.5.0';
-import {refresh,changed,events} from './store.js?v=2.5.0';
-import {getTimer,displaySeconds,duration,formatTime,logSegment,finishDue} from './timer-core.js?v=2.5.0';
+import {put,read,transact} from './db.js?v=2.6.0-beta.1';
+import {refresh,changed,events} from './store.js?v=2.6.0-beta.1';
+import {getTimer,displaySeconds,duration,formatTime,logSegment,finishDue} from './timer-core.js?v=2.6.0-beta.1';
 export {duration,formatTime};
 export let timer;
 let busy=false;
@@ -49,6 +49,7 @@ export async function initTimer() {
   events.addEventListener('timer',()=>channel?.postMessage('sync'));
   if(channel)channel.onmessage=async()=>{timer=await getTimer();await refresh();changed();};
   document.addEventListener('keydown',event=>{
+    if(location.hash.startsWith('#together'))return;
     if(event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.target.closest('input,textarea,select,[contenteditable],dialog'))return;
     if(event.code==='Space' && !event.target.closest('button,a,summary')){event.preventDefault();toggleTimer();}
     if(event.key.toLowerCase()==='t'){event.preventDefault();setMode(timer.mode==='stopwatch'?(timer.previousMode||'focus'):'stopwatch');}
