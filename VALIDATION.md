@@ -9,7 +9,9 @@
 - The branded dark installer welcome and destination pages were inspected in Windows. A clipped destination heading was corrected. The default per-user install folder is writable for native updates.
 - The installer ran alone in an isolated folder using a version-matched loopback payload. All 77 extracted package files matched SHA-256, Start menu access and Windows Apps registration were created, and the installed EXE reported launcher/site version 2.5.0.
 - Its uninstaller removed the test registration while preserving a saved-workspace marker and the existing unrelated Windows startup preference. An invalid payload was rejected with exit code 7 before app installation.
-- Setup is a small web installer, not an offline bundle. Its public GitHub payload and actual public installer still need verification after release publication.
+- The actual public setup EXE was downloaded from GitHub into a folder containing only the EXE. Its GitHub payload download, all 77 installed file hashes, Start menu access, Windows Apps registration, launcher/site version 2.5.0, and safe uninstall passed.
+- GitHub asset digests match the setup EXE and all four ZIPs. The public updater ZIP also matches its expected size/SHA-256 and starts independently with both versions 2.5.0.
+- GitHub Pages deployed the online app and all three download choices. The live timer start/pause and Online/about dialog worked, with no application errors. Its first load was slow in the automation browser while the module graph was fetched; startup completed successfully.
 
 ## Linked modules and YAML chapter trees (2.4.2)
 

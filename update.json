@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
-  "version": "2.4.2",
-  "title": "Connected study plans",
-  "published_at": "2026-12-09",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.4.2",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.4.2/stillroom.zip",
+  "version": "2.5.0",
+  "title": "Your space, anywhere",
+  "published_at": "2026-12-10",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.5.0",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.5.0/stillroom.zip",
   "changes": [
-    "Modules now show chapters, tasks, and steps linked to the Tasks tab.",
-    "Task and chapter progress stays connected, including the final timed step.",
-    "Create tasks directly and choose their module and chapter.",
-    "Import YAML with nested chapters, tasks, and steps into the selected module.",
-    "Existing files and notes remain available; moving a folder keeps linked tasks together."
+    "Use the full Stillroom workspace online from the website.",
+    "A styled Windows setup downloads and verifies the complete app.",
+    "Choose Windows setup, portable app, or browser extension on the website.",
+    "All 15 online scenes use lighter video files for faster loading.",
+    "Saved data stays local; use Backup to move it between editions."
   ],
   "windows": {
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.4.2/Stillroom-Update-x64.zip",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.5.0/Stillroom-Update-x64.zip",
     "format": 1,
-    "version": "2.4.2",
-    "size": 3447711,
-    "sha256": "20565146671371e590d7b56656dafa50e181832defe8e6c34860f58c9d9dd5c4"
+    "version": "2.5.0",
+    "size": 3449081,
+    "sha256": "22a469d67dbc6c4b495a4a5d983aefb87b80e3aaef5aa518c248fc92a3e66be9"
   }
 }
