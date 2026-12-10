@@ -169,3 +169,11 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - Published runtime commit 984548cb4cbdd7e4a26277fa97ab0660e8d00d58. The public versioned app responds HTTP 200 with 2.6.0-beta.3 metadata.
 - Compared public together-config.json, js/main.js, js/together.js, js/together-chat.js, js/together-chat-core.js and css/together-chat.css with the tested build; all match. The hosted health response confirms roomChat support. Hosted integration and actual local desktop UI checks passed as recorded above.
 - Chat remains scoped to existing room memberships and uses the existing Cloudflare resources. Existing accounts, activation keys, rooms and timers were preserved. No owner credentials or real access codes were published.
+
+
+## Together room chrome and sliding chat — 2026-12-10
+
+- Added scene-colored Access/account status, live people count, host Invite and fullscreen header controls; Rooms now has a matching people icon and desktop dock separator. Simplified the central room controls and refined room/member styling.
+- Chat is now a persistent body-level drawer with a full right-side slide on both opening and closing. Desktop layout makes space for it; smaller windows get a dimmed overlay, Escape/close handling, focus containment and reduced-motion support. Closed chat is inert and excluded from accessibility navigation. The live room no longer scrolls the workspace.
+- 56 regression tests passed and 43 runtime modules/imports/assets passed static checks. In the actual local app in a separate Brave window, checked the wide desktop layout, narrow overlay and approximately 520px mobile layout, Escape, keyboard focus looping, draft restoration, Access dialog and incoming guest messages. A server timer change rerendered the room while the same chat input retained its draft. The disposable browser window was closed afterward.
+- This update changes the frontend only. Existing backend namespaces, accounts, activation keys, room memberships and timer state are retained. Final web build/public verification follows below.

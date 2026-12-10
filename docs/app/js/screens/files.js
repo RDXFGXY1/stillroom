@@ -1,9 +1,9 @@
-import {h,button,link,panel,empty,field,inputDialog,toast,confirmAction} from '../dom.js?v=2.6.0-beta.3';
-import {state,refresh,changed} from '../store.js?v=2.6.0-beta.3';
-import {put,read,remove,transact,uid} from '../db.js?v=2.6.0-beta.3';
-import {selectTask,setMode,setPlan,running,timer} from '../timer.js?v=2.6.0-beta.3';
-import {tasksAfterNodeMove} from '../module-core.js?v=2.6.0-beta.3';
-import {moduleOptions,folderOptions,afterChange,deadlineForm,toggleTask} from './shared.js?v=2.6.0-beta.3';
+import {h,button,link,panel,empty,field,inputDialog,toast,confirmAction} from '../dom.js?v=2.6.0-beta.4';
+import {state,refresh,changed} from '../store.js?v=2.6.0-beta.4';
+import {put,read,remove,transact,uid} from '../db.js?v=2.6.0-beta.4';
+import {selectTask,setMode,setPlan,running,timer} from '../timer.js?v=2.6.0-beta.4';
+import {tasksAfterNodeMove} from '../module-core.js?v=2.6.0-beta.4';
+import {moduleOptions,folderOptions,afterChange,deadlineForm,toggleTask} from './shared.js?v=2.6.0-beta.4';
 let selected='',query='',showArchive=false;
 let previewUrl=null;
 export function selectNode(id){selected=id;}

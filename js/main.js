@@ -22,7 +22,7 @@ import {initUpdates} from './updates.js';
 import {initDiscord} from './discord.js';
 import {initWorkspace} from './workspace.js';
 import {isWebEdition,initWebEdition} from './web-edition.js';
-import {initTogether,togetherScreen,syncTogetherChrome,captureChatFocus,restoreChatFocus} from './together.js';
+import {initTogether,togetherScreen,syncTogetherChrome,syncRoomChatPortal,captureChatFocus,restoreChatFocus} from './together.js';
 const screen=document.getElementById('screen');
 let renderId=0;
 async function render(){
@@ -38,6 +38,7 @@ async function render(){
     const chatFocus=captureChatFocus();
     screen.replaceChildren(content);
     syncTogetherChrome(route.name==='together');
+    syncRoomChatPortal();
     restoreChatFocus(chatFocus);
     positionYoutube();
     updateClocks(screen);

@@ -1,10 +1,10 @@
-import {h,button,link,panel,empty,inputDialog} from '../dom.js?v=2.6.0-beta.3';
-import {state,stepsFor} from '../store.js?v=2.6.0-beta.3';
-import {put,uid} from '../db.js?v=2.6.0-beta.3';
-import {running} from '../timer.js?v=2.6.0-beta.3';
-import {moduleFolders,moduleTasks,moduleProgress,folderLabel,chapterIds} from '../module-core.js?v=2.6.0-beta.3';
-import {editTask,editModule,taskCard,afterChange,deadlineForm} from './shared.js?v=2.6.0-beta.3';
-import {filesScreen} from './files.js?v=2.6.0-beta.3';
+import {h,button,link,panel,empty,inputDialog} from '../dom.js?v=2.6.0-beta.4';
+import {state,stepsFor} from '../store.js?v=2.6.0-beta.4';
+import {put,uid} from '../db.js?v=2.6.0-beta.4';
+import {running} from '../timer.js?v=2.6.0-beta.4';
+import {moduleFolders,moduleTasks,moduleProgress,folderLabel,chapterIds} from '../module-core.js?v=2.6.0-beta.4';
+import {editTask,editModule,taskCard,afterChange,deadlineForm} from './shared.js?v=2.6.0-beta.4';
+import {filesScreen} from './files.js?v=2.6.0-beta.4';
 
 const selections=new Map();
 export function moduleScreen(moduleId,view=''){

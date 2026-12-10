@@ -1,8 +1,9 @@
+import {togetherIcon} from './together-icons.js';
 import {h,button,field,dialog,toast,inputDialog} from './dom.js';
 import {formatTime,running,toggleTimer} from './timer.js';
 import {BetaUnlock,sharedSeconds,inviteFromHash,clockParts} from './together-core.js';
-import {attachRoomChat,updateRoomChat,clearRoomChats} from './together-chat.js';
-export {captureChatFocus,restoreChatFocus} from './together-chat.js';
+import {attachRoomChat,updateRoomChat,clearRoomChats,detachRoomChat} from './together-chat.js';
+export {captureChatFocus,restoreChatFocus,syncRoomChatPortal} from './together-chat.js';
 
 const tokenKey='stillroom-together-session';
 const unlock=new BetaUnlock();
@@ -57,7 +58,7 @@ export function initTogether(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHold();unlock.reset();syncUnlock();}else if(together.room)connect(together.room.id).catch(()=>{});});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'){cancelHold();unlock.reset();syncUnlock();}if(unlock.stage==='hold'&&event.key==='Enter'&&event.altKey&&!event.repeat){event.preventDefault();if(unlock.hold(performance.now())){document.body.classList.add('beta-holding');holdingTimer=setTimeout(finishHold,3050);}}});
  document.addEventListener('keyup',event=>{if(event.key==='Enter'&&document.body.classList.contains('beta-holding')){cancelHold();unlock.reset();syncUnlock();}});
- window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#together')){disconnect();together.room=null;roomRequest++;document.body.classList.remove('together-mode');}});
+ window.addEventListener('hashchange',()=>{detachRoomChat();if(!location.hash.startsWith('#together')){disconnect();together.room=null;roomRequest++;document.body.classList.remove('together-mode');}});
  window.addEventListener('online',()=>{if(together.room)connect(together.room.id).catch(()=>{});});
  setInterval(()=>{if(['modes','hold'].includes(unlock.stage)&&performance.now()>unlock.deadline){cancelHold();unlock.reset();syncUnlock();}updateTogetherClocks();},250);
 }
@@ -65,9 +66,22 @@ export function syncTogetherChrome(active){
  document.getElementById('fullscreen-toggle').disabled=active&&!together.room;
  document.body.classList.toggle('together-mode',active);
  let badge=document.querySelector('.together-brand');if(!badge){badge=h('span',{class:'together-brand',hidden:true},'together');document.querySelector('.brand').append(badge);}badge.hidden=!active;
- let roomsLink=document.getElementById('together-dock');if(!roomsLink){roomsLink=h('a',{id:'together-dock',href:'#together',hidden:true},'Rooms');document.querySelector('.dock').prepend(roomsLink);}roomsLink.hidden=!active;
+ let roomsLink=document.getElementById('together-dock');if(!roomsLink){roomsLink=h('a',{id:'together-dock',href:'#together',hidden:true},togetherIcon('people'),h('span',{},'Rooms'));document.querySelector('.dock').prepend(roomsLink,h('span',{class:'together-dock-divider','aria-hidden':'true'}));}roomsLink.hidden=!active;
+ let access=document.getElementById('together-access');if(!access){access=button('Access',accessDialog,'together-access',{id:'together-access'});document.querySelector('.header-actions').prepend(access);}access.hidden=!active;
+ let people=document.getElementById('together-people');if(!people){people=button([togetherIcon('people'),h('span',{})],peopleDialog,'together-header-control',{id:'together-people'});document.querySelector('.header-pill').prepend(people);}
+ const online=together.members.filter(member=>member.online).length;
+ people.hidden=!active||!together.room;people.querySelector('span').textContent=together.connected?`${online} ${together.room?.running?(together.room.mode==='focus'||together.room.mode==='stopwatch'?'studying':'on break'):'in room'}`:'Connecting…';people.setAttribute('aria-label',`People in this room, ${online} online`);
+ let invite=document.getElementById('together-invite');if(!invite){invite=button([togetherIcon('link'),h('span',{},'Invite')],async event=>{const target=event.currentTarget;target.disabled=true;try{await inviteDialog();}finally{target.disabled=false;}},'together-header-control',{id:'together-invite'});people.after(invite);}invite.hidden=!active||!together.room||together.room.hostId!==together.user?.id;
  const timerLink=document.getElementById('solo-timer-dock');timerLink.href=active?(together.room?'#together/room/'+together.room.id:'#together'):'#timer';
  if(active){document.querySelectorAll('.dock a').forEach(a=>{a.classList.remove('active');a.removeAttribute('aria-current');});const selected=together.room?timerLink:roomsLink;selected.classList.add('active');selected.setAttribute('aria-current','page');}
+}
+function accessDialog(){
+ if(!together.user||!together.user.active){location.hash='#together';return;}
+ dialog('Your Together access',(box,close)=>box.append(
+  h('div',{class:'together-access-profile'},h('span',{class:'together-avatar'},together.user.name.slice(0,1).toUpperCase()),h('div',{},h('strong',{},together.user.name),h('p',{class:'muted small-text'},'@'+together.user.username))),
+  h('p',{class:'together-access-status'},h('span',{class:'together-online-dot'}),'Private beta · Activated'),
+  h('p',{class:'muted'},'Your account can host study rooms and join friends with an invite.'),
+  h('div',{class:'actions'},button('Solo study',()=>{close();transition(()=>location.hash='#timer');},'soft'),button('Sign out',async()=>{close();await logout();},'soft'))));
 }
 async function loadIdentity(){if(together.authReady)return;together.authReady=true;if(token()){try{together.user=(await api('/me')).user;}catch(error){together.authReady=false;throw error;}}}
 export async function togetherScreen(route){
@@ -119,7 +133,7 @@ async function inviteDialog(){const result=await api('/rooms/'+together.room.id+
 function peopleDialog(){
  dialog('A little company.',box=>{
   const people=together.members.map(member=>h('div',{class:'together-person'},
-   h('span',{class:'together-avatar'},member.name.slice(0,1).toUpperCase()),
+   h('span',{class:'together-avatar'+(member.online?' is-online':'')},member.name.slice(0,1).toUpperCase()),
    h('div',{},h('strong',{},member.name+(member.id===together.user.id?' (you)':'')),h('small',{class:'muted'},`${member.isHost?'Host · ':''}${member.online?'Here now':'Away'}`))));
   box.append(h('div',{class:'together-people'},people));
  });
@@ -127,12 +141,12 @@ function peopleDialog(){
 async function control(action,extra={}){
  if(!together.connected)throw new Error('Wait for the room to reconnect before changing the timer.');
  const id=together.room.id;
- try{const result=await api('/rooms/'+id+'/control',{action,version:together.room.version,...extra});if(together.room?.id===id&&result.room.version>=together.room.version){together.room=result.room;updateTogetherClocks();}}
+ try{const result=await api('/rooms/'+id+'/control',{action,version:together.room.version,...extra});if(together.room?.id===id&&result.room.version>=together.room.version){together.room=result.room;rerender();}}
  catch(error){if(error.status===409&&together.room?.id===id){applyPacket(await api('/rooms/'+id));rerender();}throw error;}
 }
 function liveScreen(){
  const room=together.room,host=room.hostId===together.user.id,online=together.members.filter(m=>m.online),modeName={focus:'Focus',short:'Short break',long:'Long break',stopwatch:'Stopwatch'}[room.mode];
- return h('div',{class:'timer-layout together-live'},h('section',{class:'timer-hero','aria-label':'Shared study timer'},h('div',{class:'together-room-label'},button(room.name+' ⌄',()=>location.hash='#together','small soft'),h('span',{class:'together-connection',role:'status'},together.connected?'● Shared timer':'○ Reconnecting…'),host?button('Invite',inviteDialog,'small soft'):null),h('div',{class:'mode-tabs',role:'group','aria-label':'Shared timer modes'},[['focus','Focus'],['short','Short break'],['long','Long break'],['stopwatch','Stopwatch']].map(([mode,label])=>button(label,()=>control('mode',{mode}),room.mode===mode?'active':'',{'aria-pressed':String(room.mode===mode),disabled:!host||!together.connected}))),h('p',{class:'fullscreen-session'},`${room.name} · ${modeName}`),h('div',{class:'clock',role:'timer','data-together-clock':true,'aria-label':'Shared time remaining'},formatTime(sharedSeconds(room,offset),room.mode==='stopwatch')),h('div',{class:'current-task'},h('span',{class:'current-task-title'},room.mode==='focus'||room.mode==='stopwatch'?'A little focus. A little company.':'A little room to breathe.')),h('div',{class:'timer-actions'},button('Reset',()=>control('reset'),'soft',{disabled:!host||!together.connected}),button(room.running?'Pause together':'Start together',()=>control(together.room.running?'pause':'start'),'primary timer-toggle',{'data-together-toggle':true,disabled:!host||!together.connected}),button('Skip',()=>control('mode',{mode:room.mode==='focus'?'short':'focus'}),'soft',{disabled:!host||!together.connected})),h('div',{class:'study-plan'},h('span',{},'Session length'),h('select',{'aria-label':'Shared study plan',disabled:!host||!together.connected,onchange:event=>control('plan',{minutes:Number(event.target.value)}).catch(error=>toast(error.message,true))},[25,50].map(minutes=>h('option',{value:minutes,selected:room.focusMinutes===minutes},minutes+' / '+minutes/5+' min'))),h('span',{class:'muted'},room.breakMinutes+' min break')),button(h('span',{class:'together-company'},h('span',{class:'together-avatar-stack'},together.members.slice(0,5).map(m=>h('span',{class:'together-avatar'},m.name.slice(0,1).toUpperCase()))),h('span',{},`${online.length} here · ${together.members.length} ${together.members.length===1?'member':'members'}`)),peopleDialog,'together-company-button'),h('p',{class:'together-host-hint'},host?"You're the host · One timer for everyone":'The host controls the timer. Settle in.'),together.error?h('p',{class:'together-error',role:'status'},together.error):null,button('Back to rooms',()=>location.hash='#together','small soft')));
+ return h('div',{class:'timer-layout together-live'},h('section',{class:'timer-hero','aria-label':'Shared study timer'},h('div',{class:'together-room-label'},button(room.name+' ⌄',()=>location.hash='#together','small soft'),h('span',{class:'together-connection',role:'status'},together.connected?'Shared timer':'Reconnecting…')),h('div',{class:'mode-tabs',role:'group','aria-label':'Shared timer modes'},[['focus','Focus'],['short','Short break'],['long','Long break'],['stopwatch','Stopwatch']].map(([mode,label])=>button(label,()=>control('mode',{mode}),room.mode===mode?'active':'',{'aria-pressed':String(room.mode===mode),disabled:!host||!together.connected}))),h('p',{class:'fullscreen-session'},`${room.name} · ${modeName}`),h('div',{class:'clock',role:'timer','data-together-clock':true,'aria-label':'Shared time remaining'},formatTime(sharedSeconds(room,offset),room.mode==='stopwatch')),h('div',{class:'current-task'},h('span',{class:'current-task-title'},room.mode==='focus'||room.mode==='stopwatch'?'A little focus. A little company.':'A little room to breathe.')),h('div',{class:'timer-actions'},button('Reset',()=>control('reset'),'soft',{disabled:!host||!together.connected}),button(room.running?'Pause together':'Start together',()=>control(together.room.running?'pause':'start'),'primary timer-toggle',{'data-together-toggle':true,disabled:!host||!together.connected}),button('Skip',()=>control('mode',{mode:room.mode==='focus'?'short':'focus'}),'soft',{disabled:!host||!together.connected})),h('div',{class:'study-plan'},h('span',{},'Session length'),h('select',{'aria-label':'Shared study plan',disabled:!host||!together.connected,onchange:event=>control('plan',{minutes:Number(event.target.value)}).catch(error=>toast(error.message,true))},[25,50].map(minutes=>h('option',{value:minutes,selected:room.focusMinutes===minutes},minutes+' / '+minutes/5+' min'))),h('span',{class:'muted'},room.breakMinutes+' min break')),button(h('span',{class:'together-company'},h('span',{class:'together-avatar-stack'},together.members.slice(0,5).map(m=>h('span',{class:'together-avatar'},m.name.slice(0,1).toUpperCase()))),h('span',{},online.length>1?'A little company.':'Ready when you are.')),peopleDialog,'together-company-button'),h('p',{class:'together-host-hint'},host?"You're the host · One timer for everyone":'The host controls the timer. Settle in.'),together.error?h('p',{class:'together-error',role:'status'},together.error):null));
 }
 function liveWithChat(){
  const id=together.room.id;
