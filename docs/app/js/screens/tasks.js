@@ -1,8 +1,8 @@
-import {h,button,link,panel,empty,ring} from '../dom.js?v=2.6.0-beta.4';
-import {state,sortedTasks,stepsFor,remainingSessions} from '../store.js?v=2.6.0-beta.4';
-import {timer,running,seconds,duration,formatTime,selectTask} from '../timer.js?v=2.6.0-beta.4';
-import {editTask,toggleTask,stepRow,taskCard} from './shared.js?v=2.6.0-beta.4';
-import {timerActions} from './timer.js?v=2.6.0-beta.4';
+import {h,button,link,panel,empty,ring} from '../dom.js?v=2.6.0-beta.5';
+import {state,sortedTasks,stepsFor,remainingSessions} from '../store.js?v=2.6.0-beta.5';
+import {timer,running,seconds,duration,formatTime,selectTask} from '../timer.js?v=2.6.0-beta.5';
+import {editTask,toggleTask,stepRow,taskCard} from './shared.js?v=2.6.0-beta.5';
+import {timerActions} from './timer.js?v=2.6.0-beta.5';
 let filter='all',moduleFilter='';
 export function tasksScreen(){
   const task=state.tasks.find(t=>t.id===timer.taskId),steps=state.subtasks;

@@ -1,3 +1,4 @@
+import {enterChatMessage} from './motion.js';
 import {h,button} from './dom.js';
 import {togetherIcon} from './together-icons.js';
 import {mergeChatMessages} from './together-chat-core.js';
@@ -74,7 +75,7 @@ function mountRoomChat(options){
   else{
    empty.remove();const wanted=new Set(chat.messages.map(m=>m.id));for(const node of [...list.children])if(!wanted.has(node.dataset.messageId))node.remove();
    const existing=new Map([...list.children].map(node=>[node.dataset.messageId,node]));
-   chat.messages.forEach((message,index)=>{const node=existing.get(message.id)||messageNode(message);if(list.children[index]!==node)list.insertBefore(node,list.children[index]||null);});
+   chat.messages.forEach((message,index)=>{const node=existing.get(message.id)||messageNode(message);if(list.children[index]!==node)list.insertBefore(node,list.children[index]||null);if(initialized&&chat.open&&!existing.has(message.id)&&index>=chat.messages.length-3)enterChatMessage(node,message.authorId===userId);});
   }
   if(!initialized||nearBottom)requestAnimationFrame(()=>{if(chat.open)list.scrollTop=nearBottom?list.scrollHeight:chat.scrollTop;});initialized=true;
   if(input.value!==chat.draft)input.value=chat.draft;

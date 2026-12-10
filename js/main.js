@@ -1,3 +1,4 @@
+import {initMotion,captureScreenMotion,playScreenMotion} from './motion.js';
 import {migrateLegacy,setting} from './db.js';
 import {refresh,events} from './store.js';
 import {initTimer,timer,seconds,formatTime} from './timer.js';
@@ -31,6 +32,7 @@ async function render(){
     const route=currentRoute();
     const [goal,startingSeconds,legacyHistory,blur,dim]=await Promise.all([setting('daily-goal',120),setting('starting-seconds',0),setting('legacy-history',[]),setting('blur',0),setting('dim',15)]);
     if(ticket!==renderId)return;
+    const motionBefore=captureScreenMotion(screen);
     cleanupFiles();syncDock();
     const screens={timer:timerScreen,tasks:tasksScreen,modules:modulesScreen,module:()=>moduleScreen(route.id,route.detail),notes:()=>filesScreen(),inventory:()=>filesScreen(),import:()=>importScreen({moduleId:route.id,folderId:route.detail}),planner:plannerScreen,stats:()=>statsScreen({goal,startingSeconds,legacyHistory}),sounds:soundsScreen,scenes:()=>scenesScreen({blur,dim})};
     const content=route.name==='together'?await togetherScreen(route):screens[route.name]();
@@ -42,9 +44,11 @@ async function render(){
     restoreChatFocus(chatFocus);
     positionYoutube();
     updateClocks(screen);
+    playScreenMotion(screen,motionBefore,`${route.name}/${route.id}/${route.detail}`);
   }catch(error){toast(error.message,true);console.error(error);}
 }
 const changeFullscreen=initFullscreen(async()=>{if(!['timer','together'].includes(currentRoute().name)){location.hash='#timer';await render();}});
+initMotion();
 initTogether();
 document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();searchDialog();}});
 document.getElementById('load-video').addEventListener('click',()=>document.getElementById('video-file').click());

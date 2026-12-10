@@ -1,3 +1,4 @@
+import {enterDialog,exitDialog,enterToast,exitToast} from './motion.js';
 export function h(tag, attrs={}, ...children) {
   const node=document.createElement(tag);
   for (const [name,value] of Object.entries(attrs || {})) {
@@ -18,13 +19,13 @@ export const empty = (title,description,action)=>h('div',{class:'empty-state'},h
 export const panel = (title,...content)=>h('section',{class:'glass'},h('div',{class:'panel-heading'},h('h2',{},title)),...content);
 export function toast(text,error=false) {
   const node=h('div',{class:`toast${error?' error':''}`,role:error?'alert':'status'},text);
-  document.getElementById('toasts').append(node); setTimeout(()=>node.remove(),5000);
+  document.getElementById('toasts').append(node);enterToast(node);setTimeout(()=>exitToast(node),5000);
 }
 export function dialog(title, build) {
   const node=h('dialog',{class:'modal'});
-  const close=()=>{node.close();node.remove();};
+  const close=()=>exitDialog(node,()=>{node.close();node.remove();});
   node.append(h('div',{class:'panel-heading'},h('h2',{},title),button('×',close,'icon-button',{'aria-label':'Close dialog'})));
-  build(node,close); document.body.append(node); node.addEventListener('cancel',()=>node.remove()); node.showModal();return node;
+  build(node,close); document.body.append(node); node.addEventListener('cancel',event=>{event.preventDefault();close();});node.showModal();enterDialog(node);return node;
 }
 export function confirmAction(title,description,action) {dialog(title,(box,close)=>{box.append(h('p',{class:'muted'},description),h('div',{class:'actions'},button('Cancel',close),button('Confirm',async()=>{await action();close();},'primary')));});}
 export function inputDialog(title,fields,onSave) {

@@ -1,4 +1,4 @@
-import {h,button,dialog} from './dom.js?v=2.6.0-beta.4';
+import {h,button,dialog} from './dom.js?v=2.6.0-beta.5';
 export const isWebEdition=typeof document!=='undefined'&&document.querySelector('meta[name="stillroom-edition"]')?.content==='web';
 export function initWebEdition(){
   if(!isWebEdition)return;

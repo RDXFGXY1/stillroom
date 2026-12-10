@@ -184,3 +184,13 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - Published runtime commit a3744a4cf42f6417dab68d3f71dac169c4fd091f to main. The public versioned app responds HTTP 200 with 2.6.0-beta.4 metadata.
 - Verified the public configuration, main/together/chat/icons modules and both Together stylesheets exactly match the tested build after line-ending normalization. The existing hosted backend health check reports success.
 - Local preview processes and the disposable browser window were closed. No backend deployment, account reset or activation-key change was needed for this frontend update.
+
+
+## Stillroom motion system — 2026-12-10
+
+- Added elastic travelling selections for timer modes and the dock, vertical digit reels for explicit mode/duration changes, page/panel entrances, dialog opening and dismissal, tactile button feedback, card hover movement, task disclosure reveals, toast arrival/exit, chat bubble arrival and smooth progress-ring changes.
+- Ordinary clock ticks update directly. The timer retains its accurate accessible value while visual reels spin; rapid changes cancel stale reels, and the beta-unlock colon remains the same element across ticks. Matching room rerenders keep the live clock node. Duplicate HTTP/live room acknowledgements no longer restart the animation.
+- All effects respect reduced motion. Existing live fullscreen behavior and the persistent chat drawer are retained. Animation never waits for a native fullscreen promise, suspends the timer or changes server time.
+- 63 JavaScript regression tests passed, including seven new tests for reel sequences, normal ticks versus duration changes, interrupted animations, accessible time, reduced motion, repeated dialog dismissal, room rerenders and fixed-dock resize behavior. All 46 runtime modules/imports/assets passed static checks.
+- Inspected the actual local app in a separate Brave window with disposable room data: solo mode changes, shared room mode changes, task-page navigation, dialog open/Escape dismissal, fullscreen entry/exit and the approximately 520px responsive layout with two-row dock selections. Closed the local test window afterward. These are browser/runtime checks alongside the automated timing/state tests; no production room was changed.
+- Preparing the versioned online 2.6.0-beta.5 build. The backend and desktop release versions are unchanged.

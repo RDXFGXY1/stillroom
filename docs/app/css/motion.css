@@ -1,0 +1,26 @@
+/* One motion language: tactile controls, travelling selections, quiet reading. */
+:root{--motion-ease:cubic-bezier(.22,1,.36,1);--motion-fast:180ms;--motion-panel:400ms}
+.mode-tabs.motion-tabs{position:relative;isolation:isolate}
+.motion-tabs>button,.motion-dock>a{position:relative;z-index:1}
+.mode-tabs.motion-tabs>button.active,.dock.motion-dock>a.active{background:transparent!important}
+.motion-selection{position:absolute;pointer-events:none;z-index:0;border-radius:999px;background:var(--peach);box-shadow:0 2px 9px #0806110a;transition:background-color .75s;will-change:transform,width}
+.motion-dock{isolation:isolate}
+@media(min-width:601px){.dock.motion-dock{width:max-content}}
+.clock:has(.clock-face){letter-spacing:normal}
+.clock-face{display:inline-flex;align-items:center;justify-content:center;vertical-align:top;line-height:1.12;white-space:nowrap;user-select:none}
+.clock-reel{display:inline-block;position:relative;width:.61em;height:1.12em;margin-inline:-.025em;overflow:hidden;flex:0 0 auto;mask-image:linear-gradient(to bottom,transparent,black 8%,black 92%,transparent)}
+.clock-reel-track{display:flex;flex-direction:column;align-items:center;transform:translateY(0)}
+.clock-reel-digit{display:block;flex:0 0 1.12em;height:1.12em;line-height:1.12;text-align:center;width:100%;font:inherit;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.clock-colon{display:inline-block;flex:0 0 .23em;width:.23em;text-align:center;line-height:1.12;font:inherit;letter-spacing:normal}
+.motion-ready button:not(.together-chat-toggle):not(.together-chat-backdrop),.motion-ready .dock a{transition:background-color .35s,border-color .3s,color .25s,box-shadow .25s,opacity .2s}
+.motion-ready input,.motion-ready textarea,.motion-ready select{transition:border-color .2s,background-color .35s,box-shadow .25s}
+.motion-ready input:focus,.motion-ready textarea:focus,.motion-ready select:focus{border-color:color-mix(in srgb,var(--peach) 65%,var(--stroke))}
+.motion-ready .module-card,.motion-ready .scene-card,.motion-ready .together-room-card{transition:translate .3s var(--motion-ease),transform .3s var(--motion-ease),box-shadow .3s,border-color .35s,background-color .6s}
+@media(hover:hover) and (pointer:fine){
+ .motion-ready .module-card:hover,.motion-ready .scene-card:hover{translate:0 -3px;box-shadow:0 12px 30px #08061118}
+ .motion-ready .dock a:not(.active):hover{background:var(--soft-glass)}
+ .motion-ready .timer-actions>.primary:hover{box-shadow:0 5px 26px color-mix(in srgb,var(--peach) 20%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){.motion-selection{will-change:auto}.motion-ready *{scroll-behavior:auto!important}}
+
+.motion-ready .ring-value{transition:stroke-dashoffset .6s var(--motion-ease)}

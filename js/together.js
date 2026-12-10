@@ -1,7 +1,8 @@
+import {renderMotionClock} from './motion-clock.js';
 import {togetherIcon} from './together-icons.js';
 import {h,button,field,dialog,toast,inputDialog} from './dom.js';
 import {formatTime,running,toggleTimer} from './timer.js';
-import {BetaUnlock,sharedSeconds,inviteFromHash,clockParts} from './together-core.js';
+import {BetaUnlock,sharedSeconds,inviteFromHash} from './together-core.js';
 import {attachRoomChat,updateRoomChat,clearRoomChats,detachRoomChat} from './together-chat.js';
 export {captureChatFocus,restoreChatFocus,syncRoomChatPortal} from './together-chat.js';
 
@@ -40,8 +41,7 @@ function transition(action){
  setTimeout(()=>document.body.classList.remove('together-transform'),850);
 }
 async function enter(){if(running())await toggleTimer();transition(()=>{location.hash='#together';});}
-function clockNode(node,value){if(node.textContent===value&&node.querySelector('[data-beta-colon]'))return;const [before,colon,after]=clockParts(value);node.replaceChildren(document.createTextNode(before),h('span',{'data-beta-colon':true},colon),document.createTextNode(after));}
-export function renderSoloClock(node,value){clockNode(node,value);}
+export function renderSoloClock(node,value){renderMotionClock(node,value,{secret:true});}
 function syncUnlock(){document.body.classList.toggle('beta-armed',unlock.stage==='modes');document.body.classList.toggle('beta-hold-ready',unlock.stage==='hold');}
 function cancelHold(){clearTimeout(holdingTimer);holdPointer=null;document.body.classList.remove('beta-holding');}
 function finishHold(){if(unlock.release(performance.now())){cancelHold();syncUnlock();enter().catch(error=>toast(error.message,true));}else{cancelHold();syncUnlock();}}
@@ -141,7 +141,7 @@ function peopleDialog(){
 async function control(action,extra={}){
  if(!together.connected)throw new Error('Wait for the room to reconnect before changing the timer.');
  const id=together.room.id;
- try{const result=await api('/rooms/'+id+'/control',{action,version:together.room.version,...extra});if(together.room?.id===id&&result.room.version>=together.room.version){together.room=result.room;rerender();}}
+ try{const result=await api('/rooms/'+id+'/control',{action,version:together.room.version,...extra});if(together.room?.id===id&&result.room.version>together.room.version){together.room=result.room;rerender();}}
  catch(error){if(error.status===409&&together.room?.id===id){applyPacket(await api('/rooms/'+id));rerender();}throw error;}
 }
 function liveScreen(){
@@ -162,4 +162,4 @@ async function connect(id){
  ws.onclose=()=>{if(ticketId!==connectionId)return;together.connected=false;rerender();retryTimer=setTimeout(()=>connect(id).catch(()=>{}),Math.min(30000,1000*2**Math.min(5,retries++))+Math.random()*300);};ws.onerror=()=>{together.error='The room connection was interrupted. Reconnecting…';};
  }catch(error){if(ticketId===connectionId){together.connected=false;together.error=error.message;rerender();if(error.status!==401&&error.status!==403)retryTimer=setTimeout(()=>connect(id).catch(()=>{}),Math.min(30000,1000*2**Math.min(5,retries++)));}}
 }
-export function updateTogetherClocks(){if(!together.room||!location.hash.startsWith('#together/room/'))return;const value=sharedSeconds(together.room,offset);document.querySelectorAll('[data-together-clock]').forEach(node=>node.textContent=formatTime(value,together.room.mode==='stopwatch'));document.querySelectorAll('[data-together-toggle]').forEach(node=>node.textContent=together.room.running?'Pause together':'Start together');document.title=`${formatTime(value)} · Stillroom Together`;}
+export function updateTogetherClocks(){if(!together.room||!location.hash.startsWith('#together/room/'))return;const value=sharedSeconds(together.room,offset);document.querySelectorAll('[data-together-clock]').forEach(node=>renderMotionClock(node,formatTime(value,together.room.mode==='stopwatch'),{elapsed:together.room.mode==='stopwatch'}));document.querySelectorAll('[data-together-toggle]').forEach(node=>node.textContent=together.room.running?'Pause together':'Start together');document.title=`${formatTime(value)} · Stillroom Together`;}

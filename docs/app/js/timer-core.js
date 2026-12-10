@@ -1,4 +1,4 @@
-import {read,transact,uid} from './db.js?v=2.6.0-beta.4';
+import {read,transact,uid} from './db.js?v=2.6.0-beta.5';
 export const DEFAULT_TIMER={mode:'focus',focusMinutes:25,preset:'25',remaining:1500,endAt:null,segmentStart:null,segmentLimit:0,stopwatchElapsed:0,stopwatchStartedAt:null,completed:0,taskId:'',subtaskId:'',moduleId:''};
 export const duration = t => t.mode==='short'?Math.max(1,Math.round(t.focusMinutes/5))*60:t.mode==='long'?Math.max(15,Math.round(t.focusMinutes/5)*3)*60:t.focusMinutes*60;
 export const displaySeconds = t => t.mode==='stopwatch'?Math.floor((t.stopwatchElapsed+(t.stopwatchStartedAt?Date.now()-t.stopwatchStartedAt:0))/1000):t.endAt?Math.max(0,Math.ceil((t.endAt-Date.now())/1000)):t.remaining;
