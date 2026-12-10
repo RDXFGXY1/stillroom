@@ -163,3 +163,9 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - Updated the existing Worker to version e347ba94-0f89-4887-a63c-6cce607d633a with the same account/room namespaces and owner secret. Chat tables initialize alongside existing room state; no room or account migration/reset was performed.
 - The extended integration test passed against the real hosted API: live host/guest messages, authenticated sender names, idempotent retries, reconnect history, throttling, separate-room isolation, revoked access, and the existing shared timer/account checks. Disposable test access codes were revoked afterward.
 - Online build 2.6.0-beta.3 checks 80 public files and 15 scenes; 42 runtime modules pass static checks. Awaiting final GitHub Pages publication/HTTP source verification. Desktop UI checks used the actual local app in the owner's browser; mobile overlay is not visually verified.
+
+## Together chat public verification — 2026-12-10
+
+- Published runtime commit 984548cb4cbdd7e4a26277fa97ab0660e8d00d58. The public versioned app responds HTTP 200 with 2.6.0-beta.3 metadata.
+- Compared public together-config.json, js/main.js, js/together.js, js/together-chat.js, js/together-chat-core.js and css/together-chat.css with the tested build; all match. The hosted health response confirms roomChat support. Hosted integration and actual local desktop UI checks passed as recorded above.
+- Chat remains scoped to existing room memberships and uses the existing Cloudflare resources. Existing accounts, activation keys, rooms and timers were preserved. No owner credentials or real access codes were published.
