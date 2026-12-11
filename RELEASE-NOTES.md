@@ -1,4 +1,6 @@
-# Stillroom 2.6.0 — A smoother space, together
+# Stillroom 2.6.1 — A smoother space, together
+
+This release also fixes compatibility with older Windows updaters.
 
 The latest Stillroom design and motion updates are now included in the Windows app and Chrome/Brave extension.
 

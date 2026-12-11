@@ -1,4 +1,4 @@
-import {digitReel,motionEase} from './motion-core.js?v=2.6.0';
+import {digitReel,motionEase} from './motion-core.js?v=2.6.1';
 
 const clocks=new WeakMap();
 const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

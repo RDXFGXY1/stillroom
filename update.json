@@ -1,11 +1,12 @@
 {
   "schema_version": 1,
-  "version": "2.6.0",
+  "version": "2.6.1",
   "title": "A smoother space, together",
   "published_at": "2026-12-11",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.6.0",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.6.0/stillroom.zip",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.6.1",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.6.1/stillroom.zip",
   "changes": [
+    "Compatible with existing Windows updaters, including version 2.5.0.",
     "The latest Stillroom design and animations are now in Windows and the browser extension.",
     "Elastic sliding selections and casino-style timer digits for mode and duration changes.",
     "Smoother navigation, panels, dialogs, controls, progress rings and chat messages.",
@@ -16,10 +17,10 @@
     "Windows Install and restart updates the EXE and app files while preserving workspace recovery copies and existing scenes."
   ],
   "windows": {
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.6.0/Stillroom-Update-x64.zip",
-    "sha256": "290e300ac4ef55b7bcec5b70660545dbeb6d5667425f65d3f82bb96c1a7a452d",
-    "version": "2.6.0",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.6.1/Stillroom-Update-x64.zip",
+    "size": 3546179,
+    "sha256": "319cb68e6527c2463ca5c0e2745c28aea1c0cda49c50e081991880b8ddf6cd59",
     "format": 1,
-    "size": 3546286
+    "version": "2.6.1"
   }
 }

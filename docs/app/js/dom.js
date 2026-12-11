@@ -1,4 +1,4 @@
-import {enterDialog,exitDialog,enterToast,exitToast} from './motion.js?v=2.6.0';
+import {enterDialog,exitDialog,enterToast,exitToast} from './motion.js?v=2.6.1';
 export function h(tag, attrs={}, ...children) {
   const node=document.createElement(tag);
   for (const [name,value] of Object.entries(attrs || {})) {

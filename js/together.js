@@ -15,9 +15,9 @@ const token=()=>sessionStorage.getItem(tokenKey)||'';
 function configured(){if(!together.apiBase)throw new Error('The private beta server is not connected yet. The owner needs to configure Together.');}
 async function config(){
  if(!configPromise)configPromise=(async()=>{
-  const configUrl=new URL('../together-config.json',import.meta.url),build=document.querySelector('meta[name="stillroom-version"]')?.content;
+  const configUrl=new URL('../update-config.json',import.meta.url),build=document.querySelector('meta[name="stillroom-version"]')?.content;
   if(build)configUrl.searchParams.set('v',build);
-  const response=await fetch(configUrl,{cache:'no-store'});if(!response.ok)throw new Error('Together configuration could not be loaded.');const value=await response.json();
+  const response=await fetch(configUrl,{cache:'no-store'});if(!response.ok)throw new Error('Together configuration could not be loaded.');const value=(await response.json()).together;if(!value||typeof value!=='object')throw new Error('Together configuration is missing. Please update Stillroom.');
   let api=value.apiBase||'';
   if(['localhost','127.0.0.1'].includes(location.hostname)){const local=new URLSearchParams(location.search).get('together-api');if(local&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(local))api=local;}
   if(api){const parsed=new URL(api);if(parsed.protocol!=='https:'&&!(['127.0.0.1','localhost'].includes(parsed.hostname)&&parsed.protocol==='http:'))throw new Error('Together requires an HTTPS server.');together.apiBase=parsed.origin;}

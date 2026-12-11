@@ -1,5 +1,5 @@
-import {motionEase,shouldRollClock} from './motion-core.js?v=2.6.0';
-import {renderMotionClock,finishClockMotion} from './motion-clock.js?v=2.6.0';
+import {motionEase,shouldRollClock} from './motion-core.js?v=2.6.1';
+import {renderMotionClock,finishClockMotion} from './motion-clock.js?v=2.6.1';
 
 const animations=new Set(),pressed=new WeakMap(),closing=new WeakSet();
 let lastKey=null,initialized=false,observer;

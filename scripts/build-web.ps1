@@ -1,5 +1,6 @@
 param([switch]$SkipVideos)
 $ErrorActionPreference='Stop'
+& (Join-Path $PSScriptRoot 'sync-together-config.ps1')
 $project=Split-Path -Parent $PSScriptRoot
 $output=Join-Path $project 'docs/app'
 New-Item -ItemType Directory -Path $output -Force | Out-Null

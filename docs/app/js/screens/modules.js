@@ -1,8 +1,8 @@
-import {h,button,panel,ring,confirmAction} from '../dom.js?v=2.6.0';
-import {state} from '../store.js?v=2.6.0';
-import {transact} from '../db.js?v=2.6.0';
-import {editModule,afterChange} from './shared.js?v=2.6.0';
-import {moduleProgress} from '../module-core.js?v=2.6.0';
+import {h,button,panel,ring,confirmAction} from '../dom.js?v=2.6.1';
+import {state} from '../store.js?v=2.6.1';
+import {transact} from '../db.js?v=2.6.1';
+import {editModule,afterChange} from './shared.js?v=2.6.1';
+import {moduleProgress} from '../module-core.js?v=2.6.1';
 export function modulesScreen(){
   const grid=h('div',{class:'module-grid'});
   state.modules.forEach(module=>{

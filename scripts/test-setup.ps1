@@ -57,6 +57,10 @@ try{
     $health=$null
     for($attempt=0;$attempt -lt 20;$attempt++){try{$health=Invoke-RestMethod 'http://127.0.0.1:4189/_stillroom/health';break}catch{Start-Sleep -Milliseconds 250}}
     if($health.version -ne $version -or $health.launcher_version -ne $version){throw 'Installed app did not start with the expected version.'}
+    $bootstrap=Invoke-RestMethod 'http://127.0.0.1:4189/update-config.json'
+    if($bootstrap.together.apiBase -ne 'https://stillroom-together.stillroom-together-server.workers.dev'){throw 'Installed Together bootstrap is missing'}
+    $motion=Invoke-WebRequest 'http://127.0.0.1:4189/js/motion.js'
+    if($motion.StatusCode -ne 200){throw 'Installed motion runtime is unavailable'}
     Write-Output ("Installed $verified verified files from the downloaded ZIP. Start menu, Windows Apps registration, and launcher $version work.")
 }finally{
     $env:LOCALAPPDATA=$oldLocal

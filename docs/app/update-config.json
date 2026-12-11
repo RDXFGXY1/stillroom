@@ -3,5 +3,10 @@
   "branch": "main",
   "path": "update.json",
   "enabled": true,
-  "checkIntervalHours": 6
+  "checkIntervalHours": 6,
+  "together": {
+    "apiBase": "https://stillroom-together.stillroom-together-server.workers.dev",
+    "webVersion": "2.6.1",
+    "webUrl": "https://rdxfgxy1.github.io/stillroom/app/?v=2.6.1"
+  }
 }
