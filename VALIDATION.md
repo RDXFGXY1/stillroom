@@ -194,3 +194,10 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - 63 JavaScript regression tests passed, including seven new tests for reel sequences, normal ticks versus duration changes, interrupted animations, accessible time, reduced motion, repeated dialog dismissal, room rerenders and fixed-dock resize behavior. All 46 runtime modules/imports/assets passed static checks.
 - Inspected the actual local app in a separate Brave window with disposable room data: solo mode changes, shared room mode changes, task-page navigation, dialog open/Escape dismissal, fullscreen entry/exit and the approximately 520px responsive layout with two-row dock selections. Closed the local test window afterward. These are browser/runtime checks alongside the automated timing/state tests; no production room was changed.
 - Preparing the versioned online 2.6.0-beta.5 build. The backend and desktop release versions are unchanged.
+
+
+## Stillroom motion public verification — 2026-12-11
+
+- Published runtime commit 45d23346132802a3d60d8b0a623c5130c69b60d8 to main. GitHub Pages workflow 48677499580 completed successfully, and the public app responds HTTP 200 with 2.6.0-beta.5 metadata.
+- Compared the published configuration, main/dom/search/together/chat modules, all three motion modules and the motion stylesheet with the tested build; every file matches after line-ending normalization.
+- Local preview processes and the disposable Brave window were closed. Existing production accounts, rooms and timers were not changed by testing or deployment.
