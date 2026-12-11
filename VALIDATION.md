@@ -223,3 +223,12 @@ The preview is a normal localhost tab. Browser-level alarms/notifications after 
 - Opened the actual portable 2.6.1 EXE on a separate local port/profile and signed into a disposable local beta account. The dashboard loaded and the shared room connected with enabled controls and its 10:00 server timer. The test browser was closed.
 - Re-audited the final extension, portable, updater and launcher ZIPs against source; all scenes, executable hashes, bootstrap settings and update metadata match. No private owner/access credentials or test extension identity are included.
 - Together backend 36de74f6-27e6-4aec-8366-5f10aad7a8d8 passed the hosted extension-origin account, activation, room/timer, chat, reconnect, isolation and revocation integration. Disposable production access codes were revoked. Existing production accounts/rooms were preserved.
+
+
+## Stable release 2.6.1 public verification — 2026-12-11
+
+- Published stable latest release v2.6.1 from source/tag 8dcdb0c114f7490ec81bd928578e09df504c7e45 with six assets. GitHub asset SHA-256 digests and sizes match the audited local installer, portable app, extension, launcher, update package and checksum list.
+- Downloaded the production setup EXE and update ZIP anonymously and verified their checksums. Public HEAD requests verified HTTP 200 and exact sizes for the complete Windows/extension bundles, launcher and checksum file.
+- Fast-forwarded main only after downloads were verified. The public raw update feed advertises 2.6.1 with the exact updater checksum and size, and GitHub reports v2.6.1 as the stable latest release. Version 2.6.0 remains a clearly marked, superseded prerelease; its tag/assets were not rewritten.
+- GitHub Pages run 48862152603 succeeded. Public app metadata is 2.6.1, and its compatible bootstrap, Together loader, motion module and motion stylesheet match the tested build. The hosted backend health check accepts the configured Chrome extension transport.
+- The installed owner's app was not replaced by test installations. Isolated installer tests, actual Windows/extension browser checks, the released 2.5 updater compatibility test, 64 JavaScript tests and the Windows Go suite passed as recorded above. Temporary browser windows and test processes were closed, and disposable production access codes were revoked.
