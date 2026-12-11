@@ -1,4 +1,4 @@
-param([string]$Compiler='',[string]$TestBundleURL='',[string]$OutputName='Stillroom-Setup-x64')
+param([string]$Compiler='',[string]$TestBundleURL='',[string]$OutputName='Stillroom-Setup-x64',[switch]$IsolatedTest)
 $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
 if(!$Compiler){
@@ -29,6 +29,7 @@ if($TestBundleURL){
     if($TestBundleURL -notmatch '^http://127\.0\.0\.1:\d+/'){throw 'Test download overrides must stay on loopback.'}
     $arguments+="/DBundleURL=$TestBundleURL"
 }
+if($IsolatedTest){if(!$TestBundleURL -or $OutputName -eq 'Stillroom-Setup-x64'){throw 'An isolated installer test needs a loopback bundle URL and distinct output name.'};$arguments+='/DReleaseTest=1'}
 $arguments+=(Join-Path $project 'packaging/stillroom.iss')
 & $Compiler @arguments
 if($LASTEXITCODE -ne 0){throw 'The Stillroom installer build failed.'}

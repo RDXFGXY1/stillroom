@@ -1,5 +1,5 @@
-import {h,button,panel,field,confirmAction} from '../dom.js?v=2.6.0-beta.5';
-import {builtInScenes,scenes,activeScene,videoPaused,loadScene,saveVideo,deleteScene,toggleScene,setBlur,setDim} from '../video.js?v=2.6.0-beta.5';
+import {h,button,panel,field,confirmAction} from '../dom.js?v=2.6.0';
+import {builtInScenes,scenes,activeScene,videoPaused,loadScene,saveVideo,deleteScene,toggleScene,setBlur,setDim} from '../video.js?v=2.6.0';
 export function scenesScreen(settings={}){
   const file=h('input',{type:'file',accept:'video/*',hidden:true,onchange:async e=>{if(e.target.files[0]){await saveVideo(e.target.files[0]);window.dispatchEvent(new Event('render-screen'));}}});
   const controls=panel('Your atmosphere',h('p',{class:'muted'},'A familiar corner, a rainy night, or somewhere new.'),file,button('Load video from PC',()=>file.click(),'primary full'),field('Background blur',h('input',{type:'range',min:0,max:24,value:settings.blur||0,'aria-label':'Background blur'})),h('output',{class:'muted'},`${settings.blur||0}px`),field('Dim the scene',h('input',{type:'range',min:0,max:85,value:settings.dim??15,'aria-label':'Scene dimming',oninput:e=>setDim(e.target.value)})),button(videoPaused?'Play scene':'Pause scene',async()=>{await toggleScene();window.dispatchEvent(new Event('render-screen'));},'full'),h('p',{class:'muted small-text'},'Videos are saved on this device. Motion pauses when this tab is hidden and respects your reduced-motion setting.'));

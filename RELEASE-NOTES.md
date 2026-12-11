@@ -1,3 +1,32 @@
+# Stillroom 2.6.0 — A smoother space, together
+
+The latest Stillroom design and motion updates are now included in the Windows app and Chrome/Brave extension.
+
+- Elastic sliding pills connect focus, breaks, stopwatch and navigation selections.
+- Casino-style rolling digits animate mode and duration changes. Ordinary ticking stays calm; reduced motion is supported.
+- Smoother pages, panels, dialogs, cards, buttons, progress rings and chat messages.
+- Together private beta: accounts and activation keys, invite links, a synchronized room timer, people controls and room chat in a right-side drawer.
+- Refined room header and dock, responsive mobile layouts, preserved chat drafts and unread messages, and no unwanted room scrolling.
+- Matching native EXE and updater payload. Windows updates preserve workspace recovery copies and existing video files.
+
+## Download
+
+- **Stillroom-Setup-x64.exe** — guided Windows setup. Downloads and verifies the complete package; internet required.
+- **Stillroom-Windows-x64.zip** — complete portable Windows app; extract everything and open Stillroom.exe.
+- **stillroom.zip** — complete unpacked Chrome/Brave extension; follow INSTALL.md.
+- **Stillroom-Update-x64.zip** — automatic Windows updater payload, including the new EXE.
+- **Stillroom-Launcher-x64.zip** — launcher only, for users who already have current runtime files.
+
+**Existing Windows users:** open **Check for updates → Install and restart**. Keep using the same browser profile and local address. You do not need to replace the app folder manually.
+
+**Existing extension users:** export Backup, replace files in the same installed folder, then click **Reload** on the extensions page. Do not uninstall. This update adds permission for the Stillroom Together backend; review the browser prompt if shown.
+
+Solo study remains local and needs no account. Together is an invitation-only beta requiring account activation. It synchronizes the shared room timer and chat, not your personal tasks, notes or files. Discord presence still requires the Windows app.
+
+[Installation guide](https://github.com/RDXFGXY1/stillroom/blob/main/INSTALL.md) · [Windows guide](https://github.com/RDXFGXY1/stillroom/blob/main/WINDOWS-APP.md) · [Together beta guide](https://github.com/RDXFGXY1/stillroom/blob/main/TOGETHER.md)
+
+## Previous releases
+
 # Stillroom 2.5.0 — Your space, anywhere
 
 - [Open Stillroom online](https://rdxfgxy1.github.io/stillroom/app/) from the website. The real timer, tasks, chapters, notes, files, planner, and stats run in your browser without an installation.

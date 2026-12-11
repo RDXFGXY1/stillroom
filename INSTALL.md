@@ -34,7 +34,7 @@ Keep Developer mode enabled for the unpacked installation. The Chrome loading st
 2. Close its workspace tabs and download the new release ZIP.
 3. Extract it and replace the extension files in the **same folder used by your current installation**.
 4. Return to your browser's extensions page and click **Reload** on the Stillroom card.
-5. Open Stillroom again using its toolbar icon. Review any permission prompt the browser displays.
+5. Open Stillroom again using its toolbar icon. Version 2.6 adds permission for the Stillroom Together server so activated beta members can use shared rooms and chat. Review the browser permission prompt if shown.
 
 Keep the same browser profile, folder, and installation to preserve your saved workspace. **Do not uninstall and reinstall to update.** The Updates panel announces new versions and shows release notes; unpacked installations are updated using these manual steps.
 

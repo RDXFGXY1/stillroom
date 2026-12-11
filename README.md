@@ -1,10 +1,14 @@
-# Stillroom 2.5 — a little space to focus
+# Stillroom 2.6 — a little space to focus
 
 [Open Stillroom online](https://rdxfgxy1.github.io/stillroom/app/) or [visit the website](https://rdxfgxy1.github.io/stillroom/) for setup, portable, and extension downloads. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
 
 A calm focus timer and study workspace for the web, Windows, and Chrome/Brave. It uses local HTML, CSS, ES modules, bundled fonts, and js-yaml. The extension runs directly from these files; publishing the online edition and building Windows packages use the scripts below.
 
 **Connected study plans:** modules have chapters, tasks, and steps backed by the same tasks as the Tasks tab. Add work directly, assign a chapter when editing a task, or import a whole chapter tree from YAML. Existing files and notes remain available. See [STUDY-PLANS.md](STUDY-PLANS.md) and the [example YAML](examples/module-study-plan.yaml).
+
+**New in 2.6:** elastic timer-mode and navigation pills, rolling digits when the duration changes, and smoother page, panel, dialog and control transitions. Normal ticks stay quiet, and reduced motion is respected.
+
+**Together private beta:** activated members can invite friends into shared-timer rooms, see who is studying and chat in a sliding side drawer. It works from the website, Windows app and extension. Solo study requires no account. Local tasks and notes are not uploaded or synchronized by Together. See [TOGETHER.md](TOGETHER.md) for the beta entrance and access requirements.
 
 ## Download and install
 

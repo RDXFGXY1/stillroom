@@ -1,9 +1,10 @@
-param([string]$Setup='dist/Stillroom-Setup-local-test.exe',[switch]$ExpectFailure)
+param([string]$Setup='dist/Stillroom-Setup-local-test.exe',[switch]$ExpectFailure,[switch]$IsolatedIdentity)
 $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
 $registration='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6D72D5B7-65EB-4CE0-B6D4-D9A938A41F7C}_is1'
+if($IsolatedIdentity){$registration='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6D72D5B7-65EB-4CE0-B6D4-D9A938A41F7D}_is1'}
 if(Test-Path $registration){throw 'An existing Stillroom setup registration is present. The isolated test will not replace it.'}
-$shortcut=Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs/Stillroom/Stillroom.lnk'
+$shortcut=Join-Path ([Environment]::GetFolderPath('StartMenu')) $(if($IsolatedIdentity){'Programs/Stillroom Release Test/Stillroom.lnk'}else{'Programs/Stillroom/Stillroom.lnk'})
 if(Test-Path $shortcut){throw 'An existing Stillroom Start menu shortcut is present. The isolated test will not replace it.'}
 $runKey='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $startupBefore=(Get-ItemProperty $runKey -Name Stillroom -ErrorAction SilentlyContinue).Stillroom

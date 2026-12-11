@@ -1,7 +1,7 @@
-import {h,button,panel,field,empty,inputDialog,toast} from '../dom.js?v=2.6.0-beta.5';
-import {state,dayKey} from '../store.js?v=2.6.0-beta.5';
-import {put,remove,uid} from '../db.js?v=2.6.0-beta.5';
-import {afterChange,moduleOptions,deadlineForm} from './shared.js?v=2.6.0-beta.5';
+import {h,button,panel,field,empty,inputDialog,toast} from '../dom.js?v=2.6.0';
+import {state,dayKey} from '../store.js?v=2.6.0';
+import {put,remove,uid} from '../db.js?v=2.6.0';
+import {afterChange,moduleOptions,deadlineForm} from './shared.js?v=2.6.0';
 let weekOffset=0;
 export function plannerScreen(){
   const capture=h('input',{placeholder:'Type and press Enter','aria-label':'Quick capture',maxlength:500});

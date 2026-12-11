@@ -1,22 +1,25 @@
 {
   "schema_version": 1,
-  "version": "2.5.0",
-  "title": "Your space, anywhere",
-  "published_at": "2026-12-10",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.5.0",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.5.0/stillroom.zip",
+  "version": "2.6.0",
+  "title": "A smoother space, together",
+  "published_at": "2026-12-11",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.6.0",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.6.0/stillroom.zip",
   "changes": [
-    "Use the full Stillroom workspace online from the website.",
-    "A styled Windows setup downloads and verifies the complete app.",
-    "Choose Windows setup, portable app, or browser extension on the website.",
-    "All 15 online scenes use lighter video files for faster loading.",
-    "Saved data stays local; use Backup to move it between editions."
+    "The latest Stillroom design and animations are now in Windows and the browser extension.",
+    "Elastic sliding selections and casino-style timer digits for mode and duration changes.",
+    "Smoother navigation, panels, dialogs, controls, progress rings and chat messages.",
+    "Together private beta includes activated accounts, invite links and a shared study timer.",
+    "Room chat slides in from the right with unread messages and preserved drafts.",
+    "Refined room controls, responsive layouts and no unwanted room scrolling.",
+    "Normal ticks stay quiet; reduced-motion preferences are respected.",
+    "Windows Install and restart updates the EXE and app files while preserving workspace recovery copies and existing scenes."
   ],
   "windows": {
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.5.0/Stillroom-Update-x64.zip",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.6.0/Stillroom-Update-x64.zip",
+    "sha256": "290e300ac4ef55b7bcec5b70660545dbeb6d5667425f65d3f82bb96c1a7a452d",
+    "version": "2.6.0",
     "format": 1,
-    "version": "2.5.0",
-    "size": 3449081,
-    "sha256": "22a469d67dbc6c4b495a4a5d983aefb87b80e3aaef5aa518c248fc92a3e66be9"
+    "size": 3546286
   }
 }

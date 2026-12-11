@@ -1,8 +1,8 @@
-import {h,button,link,ring} from '../dom.js?v=2.6.0-beta.5';
-import {state,stepsFor} from '../store.js?v=2.6.0-beta.5';
-import {timer,running,toggleTimer,setMode,resetTimer,skipTimer,setPlan,seconds,formatTime,duration} from '../timer.js?v=2.6.0-beta.5';
-import {stepRow} from './shared.js?v=2.6.0-beta.5';
-import {renderSoloClock} from '../together.js?v=2.6.0-beta.5';
+import {h,button,link,ring} from '../dom.js?v=2.6.0';
+import {state,stepsFor} from '../store.js?v=2.6.0';
+import {timer,running,toggleTimer,setMode,resetTimer,skipTimer,setPlan,seconds,formatTime,duration} from '../timer.js?v=2.6.0';
+import {stepRow} from './shared.js?v=2.6.0';
+import {renderSoloClock} from '../together.js?v=2.6.0';
 export function timerModes(){return h('div',{class:'mode-tabs',role:'group','aria-label':'Timer modes'},[['focus','Focus'],['short','Short break'],['long','Long break'],['stopwatch','Stopwatch']].map(([mode,label])=>button(label,()=>setMode(mode),timer.mode===mode?'active':'',{'aria-pressed':String(timer.mode===mode),'data-solo-mode':mode})));}
 export function timerActions(){return h('div',{class:'timer-actions'},button('Reset',resetTimer,'soft'),button(running()?'Pause':'Start',toggleTimer,'primary timer-toggle',{'data-timer-toggle':true}),button('Skip',skipTimer,'soft',{hidden:timer.mode==='stopwatch'}));}
 export function timerScreen(){

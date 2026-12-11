@@ -1,5 +1,5 @@
 #ifndef StillroomVersion
-  #define StillroomVersion "2.5.0"
+  #define StillroomVersion "2.6.0"
 #endif
 #ifndef BundleSHA256
   #error Build the portable package first, then use scripts/build-setup.ps1.
@@ -13,15 +13,21 @@
 #endif
 
 [Setup]
+#ifdef ReleaseTest
+AppId={{6D72D5B7-65EB-4CE0-B6D4-D9A938A41F7D}
+AppName=Stillroom Release Test
+DefaultGroupName=Stillroom Release Test
+#else
 AppId={{6D72D5B7-65EB-4CE0-B6D4-D9A938A41F7C}
 AppName=Stillroom
+DefaultGroupName=Stillroom
+#endif
 AppVersion={#StillroomVersion}
 AppPublisher=Stillroom
 AppPublisherURL=https://rdxfgxy1.github.io/stillroom/
 AppSupportURL=https://github.com/RDXFGXY1/stillroom/issues
 AppUpdatesURL=https://github.com/RDXFGXY1/stillroom/releases/latest
 DefaultDirName={localappdata}\Programs\Stillroom
-DefaultGroupName=Stillroom
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible

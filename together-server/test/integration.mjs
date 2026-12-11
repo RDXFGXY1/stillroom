@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const base=process.env.TEST_TOGETHER_URL||'http://127.0.0.1:8787';
 const admin=process.env.TEST_ADMIN_TOKEN||fs.readFileSync(new URL('../.dev.vars',import.meta.url),'utf8').match(/ADMIN_TOKEN="([^"]+)"/)[1];
-const origin='http://127.0.0.1:4195',suffix=Date.now().toString(36);
-async function request(path,data,token,expected=200,extra={}){const response=await fetch(base+'/api'+path,{method:data===undefined?'GET':'POST',headers:{Origin:origin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...extra},body:data===undefined?undefined:JSON.stringify(data)});const result=await response.json();assert.equal(response.status,expected,`${path}: ${JSON.stringify(result)}`);return result;}
+const origin=process.env.TEST_CLIENT_ORIGIN||'http://127.0.0.1:4195',suffix=Date.now().toString(36);
+async function request(path,data,token,expected=200,extra={}){const response=await fetch(base+'/api'+path,{method:data===undefined?'GET':'POST',headers:{Origin:path.startsWith('/admin/')?'http://127.0.0.1:4195':origin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...extra},body:data===undefined?undefined:JSON.stringify(data)});const result=await response.json();assert.equal(response.status,expected,`${path}: ${JSON.stringify(result)}`);return result;}
+const preflight=await fetch(base+'/api/rooms',{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization,content-type'}});assert.equal(preflight.status,204);assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);
+const extensionOrigin='chrome-extension://abcdefghijklmnopabcdefghijklmnop';
+const extensionOwner=await fetch(base+'/api/admin/keys',{method:'POST',headers:{Origin:extensionOrigin,'Content-Type':'application/json',Authorization:'Bearer '+admin},body:JSON.stringify({kind:'beta'})});assert.equal(extensionOwner.status,403);
 const beta=await request('/admin/keys',{kind:'beta',uses:10},admin),activation=await request('/admin/keys',{kind:'activation',uses:2},admin);
 await request('/admin/keys',{kind:'beta'},'invalid',403);
 const admission=await request('/beta/unlock',{code:beta.key});
@@ -17,6 +20,7 @@ const guest=await request('/auth/register',{admission:guestAdmission.admission,u
 await request('/activate',{key:activation.key},guest.token);
 await request('/auth/login',{username:'host_'+suffix,password:'wrong-password-123'},undefined,401);
 const login=await request('/auth/login',{username:'host_'+suffix,password:'local-test-password-123'});assert.equal(login.user.id,host.user.id);
+await request('/me',undefined,host.token,200,{Origin:'http://127.0.0.1:4174'});
 const created=await request('/rooms',{name:'Integration room',minutes:50},host.token),id=created.room.id;
 await request('/rooms/'+id,undefined,guest.token,403);
 await request('/rooms/'+id+'/chat',{id:crypto.randomUUID(),text:'Not a member'},guest.token,403);

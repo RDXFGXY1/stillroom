@@ -2,6 +2,8 @@
 
 Together adds accounts and shared study rooms to the existing Stillroom interface. Solo tasks, notes, modules, planner and history stay local. Together stores only account and room information; it does not upload your local workspace.
 
+Together is included in the website, Windows app and Chrome/Brave extension. The extension asks for access only to the Stillroom Together backend in addition to its existing hosts; no account is needed for solo study. Beta admission, activation and room membership still apply.
+
 ## Hidden entrance
 
 1. On the solo timer, click **stillroom seven times within five seconds**.
@@ -23,7 +25,7 @@ Invite links expire after seven days. Opening **Invite** generates a replacement
 
 ## Room chat
 
-In a study room choose **Chat** beside the room name to open a conversation alongside the timer. All activated room members can send messages. **Enter** sends; **Shift+Enter** inserts a new line. Close the panel to focus; its button shows unread messages. Drafts stay in this tab while you change modes or friends join. Signing out clears local chat state.
+In a study room choose the **Chat** tab on the right edge to open a conversation alongside the timer. All activated room members can send messages. **Enter** sends; **Shift+Enter** inserts a new line. Close the panel to focus; its button shows unread messages. Drafts stay in this tab while you change modes or friends join. Signing out clears local chat state.
 
 Each room keeps its latest **100 messages** in its own SQLite database, including names and timestamps. New or returning room members can read that recent history. Older messages are automatically removed. Messages support plain text and emoji, up to **500 characters**, with a limit of five new messages per person every ten seconds. Chat has the same membership and activation checks as the room and is delivered through the existing live connection. It does not upload your solo tasks, notes or files.
 

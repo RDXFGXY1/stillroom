@@ -1,21 +1,21 @@
+import {allowedOrigin} from './origin.js';
 import {DurableObject} from 'cloudflare:workers';
 import bcrypt from 'bcryptjs';
 import {ApiError,requireValue,text,username,password,json,body,digest,randomToken,safeEqual,uuidPattern,roomSnapshot,controlRoom} from './core.js';
 import {initChatTables,readRoomChat,saveRoomChat} from './chat-store.js';
 
 const SESSION_MS=12*60*60*1000;
-const origins=env=>new Set((env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean));
 function accounts(env){return env.ACCOUNTS.get(env.ACCOUNTS.idFromName('stillroom-accounts-v1'));}
 function roomStub(env,id){requireValue(uuidPattern.test(id),400,'Invalid room.');return env.ROOMS.get(env.ROOMS.idFromName(id));}
 async function call(stub,path,data={}){const response=await stub.fetch(new Request('https://internal'+path,{method:'POST',body:JSON.stringify(data)}));const result=await response.json();if(!response.ok)throw new ApiError(response.status,result.error||'The server could not complete this request.');return result;}
 function bearer(request){const match=/^Bearer ([a-f0-9]{64})$/.exec(request.headers.get('Authorization')||'');requireValue(match,401,'Please sign in.');return match[1];}
 
 export default {async fetch(request,env){
- const origin=request.headers.get('Origin'),url=new URL(request.url);
+ const origin=request.headers.get('Origin'),url=new URL(request.url),originEnabled=allowedOrigin(origin,env,{owner:url.pathname.startsWith('/api/admin/')});
  const cors={'Vary':'Origin','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Max-Age':'600','X-Content-Type-Options':'nosniff'};
- if(origin&&origins(env).has(origin))cors['Access-Control-Allow-Origin']=origin;
+ if(origin&&originEnabled)cors['Access-Control-Allow-Origin']=origin;
  try{
-  requireValue(!origin||origins(env).has(origin),403,'This Stillroom address is not enabled for the beta.');
+  requireValue(originEnabled,403,'This Stillroom address is not enabled for the beta.');
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(url.pathname==='/api/health')return json({ok:true,service:'Stillroom Together',storage:'sqlite-durable-objects',features:{roomChat:true}},200,cors);
   requireValue(url.pathname.startsWith('/api/'),404,'Not found.');
@@ -30,7 +30,7 @@ export default {async fetch(request,env){
    result=await call(accounts(env),url.pathname.replace('/api',''),data);
   }else{
    const socketMatch=/^\/api\/rooms\/([^/]+)\/socket$/.exec(url.pathname);
-   if(socketMatch){requireValue(origin&&origins(env).has(origin),403,'An approved browser origin is required.');return await roomStub(env,socketMatch[1]).fetch(new Request('https://internal/socket?ticket='+encodeURIComponent(url.searchParams.get('ticket')||''),{headers:{Upgrade:request.headers.get('Upgrade')||''}}));}
+   if(socketMatch){requireValue(origin&&originEnabled,403,'An approved browser origin is required.');return await roomStub(env,socketMatch[1]).fetch(new Request('https://internal/socket?ticket='+encodeURIComponent(url.searchParams.get('ticket')||''),{headers:{Upgrade:request.headers.get('Upgrade')||''}}));}
    const sessionHash=await digest(bearer(request));
    const session=await call(accounts(env),'/session',{sessionHash});
    if(url.pathname==='/api/me'){requireValue(request.method==='GET',405,'Use GET.');result={user:session.user,expiresAt:session.expiresAt};}
