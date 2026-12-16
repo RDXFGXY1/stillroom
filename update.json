@@ -1,26 +1,21 @@
 {
   "schema_version": 1,
-  "version": "2.6.1",
-  "title": "A smoother space, together",
-  "published_at": "2026-12-11",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.6.1",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.6.1/stillroom.zip",
+  "version": "2.7.0",
+  "title": "Meet Pip",
+  "published_at": "2026-12-16",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.7.0",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.7.0/stillroom.zip",
   "changes": [
-    "Compatible with existing Windows updaters, including version 2.5.0.",
-    "The latest Stillroom design and animations are now in Windows and the browser extension.",
-    "Elastic sliding selections and casino-style timer digits for mode and duration changes.",
-    "Smoother navigation, panels, dialogs, controls, progress rings and chat messages.",
-    "Together private beta includes activated accounts, invite links and a shared study timer.",
-    "Room chat slides in from the right with unread messages and preserved drafts.",
-    "Refined room controls, responsive layouts and no unwanted room scrolling.",
-    "Normal ticks stay quiet; reduced-motion preferences are respected.",
-    "Windows Install and restart updates the EXE and app files while preserving workspace recovery copies and existing scenes."
+    "Pip brings reminders, local planning and optional Gemini or Groq chat on Windows and the Python preview.",
+    "New planner, modules, stats, journal, dailies and refreshed notes and tasks.",
+    "Four focus rounds, mini timer, smoother stopwatch transitions and an expandable sidebar.",
+    "Redesigned Sounds with a queue, favorites and optional Windows yt-dlp playback."
   ],
   "windows": {
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.6.1/Stillroom-Update-x64.zip",
-    "size": 3546179,
-    "sha256": "319cb68e6527c2463ca5c0e2745c28aea1c0cda49c50e081991880b8ddf6cd59",
+    "size": 4807322,
     "format": 1,
-    "version": "2.6.1"
+    "sha256": "fbdd48022d96dfa78d62c63892c5035a5b30d6b66ede509912d33d1a51d685a8",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.7.0/Stillroom-Update-x64.zip",
+    "version": "2.7.0"
   }
 }
