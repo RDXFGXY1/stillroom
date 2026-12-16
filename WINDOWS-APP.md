@@ -1,6 +1,6 @@
 # Stillroom for Windows
 
-A small Windows launcher that starts Stillroom on your computer and opens it in your default browser. It does not require installing a browser extension, Python, Node.js, or Go to use.
+A small Windows launcher that starts Stillroom on your computer and opens it in your default browser. The study workspace does not require a browser extension, Python, Node.js, or Go. YouTube music uses the optional tools described below.
 
 ## Start
 
@@ -22,6 +22,36 @@ If a portable copy is already running, choose **Stop app** from its tray menu be
 4. Stillroom opens automatically in your default browser. Use **Open Stillroom** in the small launcher window to open it again.
 
 Close the launcher window or choose **Hide to tray** to keep Stillroom running in the background. Opening `Stillroom.exe` again reuses the running app and brings the launcher back.
+
+## YouTube music (Windows preview)
+
+Open **Sounds** in the new Windows launcher to use the replacement music player:
+
+- Search YouTube or paste a video link. Results show artwork, artist, duration, and live status.
+- Press **Play** to listen, **+** to queue a track, or the **heart** to keep a favorite.
+- Move tracks up/down, remove entries, and let the next queued song start automatically.
+- Seek within regular tracks, adjust volume, or use the Windows media controls.
+- Switch to Timer, Tasks, or another page: the mini player stays with you and playback continues.
+
+The queue, favorites, and playback position are saved locally and included in workspace backups. Reloading restores the selection paused; press Play to resume. Radio and your own audio are available under **Radio & your own audio**. The website and extension continue using their existing player.
+
+### Music tools
+
+The portable music preview includes a checksum-verified **yt-dlp 2026.12.12** in its `tools` folder. Keep it next to `Stillroom.exe`. Regular YouTube tracks also need **Deno** (recommended) or **Node.js**. YouTube live/HLS streams additionally need **FFmpeg**. These are separate optional tools; the study workspace works without them. Search and playback require an internet connection, and some videos may be unavailable.
+
+Stillroom checks its adjacent `tools` folder first, then your Windows PATH. If something is missing, Sounds shows a setup message and **Check again**. Install tools from their official projects, then restart the launcher:
+
+- [yt-dlp Windows downloads and checksums](https://github.com/yt-dlp/yt-dlp/releases): use the current `yt-dlp.exe`; old versions can search successfully while playback fails.
+- [Deno installation](https://docs.deno.com/runtime/getting_started/installation/), or an existing supported [Node.js](https://nodejs.org/) installation.
+- [FFmpeg Windows downloads](https://ffmpeg.org/download.html#build-windows), for live streams.
+
+You may also place `deno.exe` and `ffmpeg.exe` in `tools` beside `yt-dlp.exe`. No tool is installed or upgraded automatically. Update yt-dlp by replacing only that file from its official release and checking the published checksum, then restart Stillroom.
+
+Search text and the selected video ID go to YouTube through the local helper. Favorites and queue stay on your computer. Stillroom does not use browser cookies, a YouTube login, or a shared music server. Audio is streamed while playing; songs are not saved as downloads.
+
+### Try the portable preview without losing data
+
+Stop the previous app from its tray menu, then open the preview's **Stillroom.exe** with its `site` and `tools` folders beside it. Use the same browser profile and **http://127.0.0.1:4174/** to keep your workspace. Export a Backup before switching builds. Opening a separate test port or browser profile creates a separate browser workspace.
 
 ## System tray controls
 
@@ -143,3 +173,9 @@ go vet ./...
 ## Connected study plans
 
 Modules now contain chapters, tasks, and steps linked to the Tasks tab. Add work directly or import a chapter tree from YAML. See the [study-plan guide](https://github.com/RDXFGXY1/stillroom/blob/main/STUDY-PLANS.md).
+
+## Build the music preview
+
+From the source root, run `scripts/build-launcher.ps1 -OutputDirectory dist/Stillroom-Music-Preview -MusicToolsDirectory dist/music-preview/tools`. This explicitly includes the supplied music tools and notices in the portable package. Without `-MusicToolsDirectory`, builds continue using installed tools.
+
+Music tools are kept out of the small self-update payload so older launchers can install the update. Existing adjacent tools are preserved. This preview has not been published to the release feed; public setup and update links still point to the current stable release.

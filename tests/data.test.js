@@ -19,11 +19,11 @@ test('alarm and tab completion race logs once and increments only the linked sub
   const end=Date.now()-1000;await put('subtasks',{id:'step',taskId:'task',sessions:2,sessionsDone:0,done:false});
   await put('settings',{key:'timer',value:{...DEFAULT_TIMER,endAt:end,segmentStart:end-60000,segmentLimit:60,taskId:'task',moduleId:'math',subtaskId:'step'}});
   const results=await Promise.all([finishDue(end),finishDue(end)]);assert.equal(results.filter(Boolean).length,1);
-  const sessions=await all('sessions');assert.equal(sessions.length,1);assert.equal(sessions[0].seconds,60);assert.equal(sessions[0].completed,true);assert.equal(sessions[0].moduleId,'math');assert.equal((await read('subtasks','step')).sessionsDone,1);assert.equal((await getTimer()).mode,'short');assert.equal((await getTimer()).remaining,300);
+  const sessions=await all('sessions');assert.equal(sessions.length,1);assert.equal(sessions[0].seconds,60);assert.equal(sessions[0].completed,true);assert.equal(sessions[0].moduleId,'math');assert.equal((await read('subtasks','step')).sessionsDone,1);assert.equal((await getTimer()).mode,'short');assert.equal((await getTimer()).remaining,600);assert.equal((await getTimer()).finishedRounds,1);
 });
-test('fourth focus session chooses a long break, break completion returns to focus',async()=>{
-  const end=Date.now()-1000;await put('settings',{key:'timer',value:{...DEFAULT_TIMER,completed:3,endAt:end,segmentStart:end-1500000,segmentLimit:1500}});await finishDue();let t=await getTimer();assert.equal(t.mode,'long');assert.equal(t.remaining,900);assert.equal(t.completed,4);
-  await put('settings',{key:'timer',value:{...t,endAt:Date.now()-1}});await finishDue();assert.equal((await getTimer()).mode,'focus');assert.equal((await all('sessions')).length,1);
+test('fourth focus uses the plan break, then resets only the four slots',async()=>{
+  const end=Date.now()-1000;await put('settings',{key:'timer',value:{...DEFAULT_TIMER,preset:'25',focusMinutes:25,round:3,finishedRounds:7,completed:3,endAt:end,segmentStart:end-1500000,segmentLimit:1500}});await finishDue();let t=await getTimer();assert.equal(t.mode,'short');assert.equal(t.remaining,300);assert.equal(t.finishedRounds,15);assert.equal(t.completed,4);
+  await put('settings',{key:'timer',value:{...t,endAt:Date.now()-1}});await finishDue();assert.equal((await getTimer()).mode,'focus');assert.equal((await getTimer()).round,0);assert.equal((await getTimer()).finishedRounds,0);assert.equal((await getTimer()).completed,4);assert.equal((await all('sessions')).length,1);
 });
 test('stale alarms cannot finish a new session and short segments are excluded',async()=>{
   const end=Date.now()+100000;await put('settings',{key:'timer',value:{...DEFAULT_TIMER,endAt:end}});assert.equal(await finishDue(end-1000),false);assert.equal((await getTimer()).endAt,end);

@@ -1,10 +1,10 @@
-import {renderMotionClock} from './motion-clock.js?v=2.6.1';
-import {togetherIcon} from './together-icons.js?v=2.6.1';
-import {h,button,field,dialog,toast,inputDialog} from './dom.js?v=2.6.1';
-import {formatTime,running,toggleTimer} from './timer.js?v=2.6.1';
-import {BetaUnlock,sharedSeconds,inviteFromHash} from './together-core.js?v=2.6.1';
-import {attachRoomChat,updateRoomChat,clearRoomChats,detachRoomChat} from './together-chat.js?v=2.6.1';
-export {captureChatFocus,restoreChatFocus,syncRoomChatPortal} from './together-chat.js?v=2.6.1';
+import {renderMotionClock} from './motion-clock.js?v=2.7.0';
+import {togetherIcon} from './together-icons.js?v=2.7.0';
+import {h,button,field,dialog,toast,inputDialog} from './dom.js?v=2.7.0';
+import {formatTime,running,toggleTimer} from './timer.js?v=2.7.0';
+import {BetaUnlock,sharedSeconds,inviteFromHash} from './together-core.js?v=2.7.0';
+import {attachRoomChat,updateRoomChat,clearRoomChats,detachRoomChat} from './together-chat.js?v=2.7.0';
+export {captureChatFocus,restoreChatFocus,syncRoomChatPortal} from './together-chat.js?v=2.7.0';
 
 const tokenKey='stillroom-together-session';
 const unlock=new BetaUnlock();
@@ -41,7 +41,7 @@ function transition(action){
  setTimeout(()=>document.body.classList.remove('together-transform'),850);
 }
 async function enter(){if(running())await toggleTimer();transition(()=>{location.hash='#together';});}
-export function renderSoloClock(node,value){renderMotionClock(node,value,{secret:true});}
+export function renderSoloClock(node,value){renderMotionClock(node,value,{secret:true,elapsed:node.classList.contains('stopwatch')});}
 function syncUnlock(){document.body.classList.toggle('beta-armed',unlock.stage==='modes');document.body.classList.toggle('beta-hold-ready',unlock.stage==='hold');}
 function cancelHold(){clearTimeout(holdingTimer);holdPointer=null;document.body.classList.remove('beta-holding');}
 function finishHold(){if(unlock.release(performance.now())){cancelHold();syncUnlock();enter().catch(error=>toast(error.message,true));}else{cancelHold();syncUnlock();}}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sceneHue,palette,DEFAULT_HUE} from '../js/theme.js';
+import {sceneHue,sceneHues,palette,DEFAULT_HUE} from '../js/theme.js';
 
 function frame(...colors){return new Uint8ClampedArray(colors.flatMap(rgb=>[...rgb,255]));}
 test('warm and cool scenes produce different matching accent hues',()=>{
@@ -18,4 +18,14 @@ test('unusable frames get a safe palette and hue angles wrap correctly',()=>{
   assert.equal(palette(NaN)['--scene-hue'],String(DEFAULT_HUE));
   assert.equal(palette(380)['--scene-hue'],'20');
   assert.equal(palette(DEFAULT_HUE,true)['--peach'],'#ffd9c7');
+});
+
+test('glow uses a distinct secondary wallpaper hue and ignores isolated highlights',()=>{
+ const warm=Array.from({length:30},()=>[245,116,42]);
+ const [main,second]=sceneHues(frame(...warm,...Array.from({length:10},()=>[60,110,230])));
+ assert.ok(main>12&&main<35);
+ assert.ok(second>205&&second<242);
+ assert.deepEqual(sceneHues(frame(...warm,[60,110,230])),[main,main]);
+ const [red,other]=sceneHues(frame([255,0,11],[255,11,0]));
+ assert.equal(red,other);
 });

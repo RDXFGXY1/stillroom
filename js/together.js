@@ -41,7 +41,7 @@ function transition(action){
  setTimeout(()=>document.body.classList.remove('together-transform'),850);
 }
 async function enter(){if(running())await toggleTimer();transition(()=>{location.hash='#together';});}
-export function renderSoloClock(node,value){renderMotionClock(node,value,{secret:true});}
+export function renderSoloClock(node,value){renderMotionClock(node,value,{secret:true,elapsed:node.classList.contains('stopwatch')});}
 function syncUnlock(){document.body.classList.toggle('beta-armed',unlock.stage==='modes');document.body.classList.toggle('beta-hold-ready',unlock.stage==='hold');}
 function cancelHold(){clearTimeout(holdingTimer);holdPointer=null;document.body.classList.remove('beta-holding');}
 function finishHold(){if(unlock.release(performance.now())){cancelHold();syncUnlock();enter().catch(error=>toast(error.message,true));}else{cancelHold();syncUnlock();}}

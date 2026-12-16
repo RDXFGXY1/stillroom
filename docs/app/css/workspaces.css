@@ -1,0 +1,76 @@
+/* One soft wallpaper layer beneath the workspace, including its translucent panes. */
+@property --glow-primary {syntax:'<color>';inherits:false;initial-value:transparent}
+@property --glow-secondary {syntax:'<color>';inherits:false;initial-value:transparent}
+@media (forced-colors:none) {
+ body::before {
+  --glow-primary:hsl(var(--scene-hue,265) 72% 51% / .37);
+  --glow-secondary:hsl(var(--scene-secondary,326) 69% 51% / .32);
+  background:
+   radial-gradient(ellipse 72% 90% at 6% -10%,var(--glow-primary),transparent 83%),
+   radial-gradient(ellipse 68% 95% at 105% 110%,var(--glow-secondary),transparent 84%),
+   #110f16;
+  transition:opacity .44s ease,--glow-primary .8s ease,--glow-secondary .8s ease;
+ }
+ body.workspace-open.full-desk::before {opacity:.82}
+ body.workspace-open.floating-desk::before {opacity:.42}
+ body.workspace-open.studio-desk .scenery {filter:blur(27px);scale:1.09}
+ .studio-desk .workspace-view {
+  --border:#ffe8d624;--surface:rgb(31 28 32 / .76);--secondary:#d2c5bc;
+ }
+ .full-desk .workspace-view {
+  width:100%;height:100%;max-width:none;border:0;border-radius:0;
+  background:transparent;box-shadow:none;overflow:visible;
+ }
+ .full-desk .workspace-content {padding:0}
+ .full-desk .workspace-bar {
+  padding:0 0 var(--desk-space);background:none;border:0;min-height:0;
+ }
+ .full-desk .workspace-bar h1 {font-size:clamp(22px,1.7vw,29px)}
+ .full-desk .workspace-bar .workspace-tools:empty {display:none}
+ .full-desk .listen-desk>:is(.music-library,.quick-radio,.listen-ritual,.music-queue) {background:var(--surface)}
+ .full-desk .listen-desk .listen-player {background:linear-gradient(120deg,#ffffff0a,transparent 70%),var(--surface)}
+ .floating-desk #screen {overflow:visible}
+ .floating-desk .workspace-view {
+  width:min(1140px,100%);height:min(690px,100%);
+  background:linear-gradient(125deg,#211c26ce,#141118a8);--surface:#211e26ab;
+  --secondary:#c2b7ca;--paper:#fff3e9;--apricot:#ffd1b5;--mint:#83dfc8;
+  box-shadow:0 20px 70px #0b060845;border-color:#f4e0ff30;border-radius:24px;
+ }
+ .floating-desk .workspace-bar {background:#19151d66;padding:11px 19px}
+ .floating-desk .workspace-content {padding:clamp(10px,1.7vh,17px)}
+ .floating-desk .library-board {gap:clamp(9px,1.6cqh,14px)}
+ .floating-desk .library-sidebar {background:#211d26a8}
+}
+body.full-desk {
+ --desk-space:clamp(10px,1.9vh,22px);--header-height:clamp(63px,8vh,80px);
+ --page-gutter:clamp(15px,2.3vw,48px);--dock-space:clamp(90px,11vh,118px);
+}
+.full-desk main {max-width:none;padding-top:0}
+@media(max-height:560px) {
+ body.full-desk {--dock-space:65px;--desk-space:7px;--header-height:0px}
+}
+@media(max-width:540px) {
+ body.full-desk {--page-gutter:11px}
+ .full-desk .workspace-bar {gap:8px}
+ .floating-desk .workspace-bar {padding:8px;gap:6px}
+}
+
+/* Snapshot just the page, leaving the wallpaper and dock outside the transition. */
+@media(prefers-reduced-motion:no-preference){
+ :root[data-arriving] {view-transition-name:none}
+ :root[data-arriving] #screen {view-transition-name:workspace}
+ :root[data-arriving]::view-transition {pointer-events:none}
+ ::view-transition-group(workspace) {animation-duration:.32s;animation-timing-function:var(--motion-ease)}
+ ::view-transition-old(workspace) {animation:desk-out .21s ease both;mix-blend-mode:normal}
+ ::view-transition-new(workspace) {animation:desk-in .39s var(--motion-ease) both;mix-blend-mode:normal}
+ :root[data-arriving=timer]::view-transition-new(workspace) {animation-name:return-to-timer;animation-duration:.46s}
+ :root[data-arriving=window]::view-transition-new(workspace) {
+  transform-origin:var(--window-origin,50%) 100%;animation-name:window-in;animation-duration:.43s;
+ }
+ :root[data-leaving=window]::view-transition-old(workspace) {transform-origin:50% 100%;animation-name:window-out}
+ @keyframes desk-in {from{opacity:0;transform:scale(.981) translateY(6px)}}
+ @keyframes desk-out {to{opacity:0;transform:scale(1.012)}}
+ @keyframes window-in {from{opacity:0;transform:translateY(24px) scale(.88)}}
+ @keyframes window-out {to{opacity:0;transform:translateY(14px) scale(.95)}}
+ @keyframes return-to-timer {from{opacity:0;transform:scale(1.035)}}
+}

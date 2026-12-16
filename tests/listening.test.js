@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import 'fake-indexeddb/auto';
+import {listening,listeningWeek,initListening,toggleStation} from '../js/listening.js';
+import {dayKey} from '../js/store.js';
+import {setting} from '../js/db.js';
+import {music} from '../js/windows-music.js';
+
+test('listening streak crosses year boundaries and survives until the next missed day',()=>{
+ const days=new Set(['2025-12-28','2025-12-30','2025-12-31','2026-01-01']);
+ const {streak,week}=listeningWeek(days,new Date(2026,0,2,0,1));
+ assert.equal(streak,3);
+ assert.equal(week[0].key,'2025-12-29');
+ assert.equal(week[6].key,'2026-01-04');
+ assert.ok(week[4].today);
+ assert.deepEqual(week.map(day=>day.listened),[false,true,true,true,false,false,false]);
+ assert.equal(listeningWeek(days,new Date(2026,0,3)).streak,0);
+ days.add('2026-01-02');
+ assert.equal(listeningWeek(days,new Date(2026,0,2,23,59)).streak,4);
+});
+test('playback earns one day, keeps resume positions and saves radio favorites',async t=>{
+ const player=new EventTarget();
+ globalThis.document={getElementById:id=>id==='windows-music-audio'?player:null};
+ t.after(()=>delete globalThis.document);
+ await initListening();
+ Object.assign(music,{queue:[{id:'abcdefghijk',duration:90,title:'Track'}],source:'youtube',index:0});
+ Object.assign(player,{currentTime:0,currentSrc:'test',readyState:0,paused:false});
+ const fire=name=>player.dispatchEvent(new Event(name));
+ fire('play');fire('error');fire('timeupdate');
+ assert.equal(listening.days.size,0);
+ fire('playing');fire('playing');
+ player.currentTime=17;fire('timeupdate');fire('pause');
+ assert.deepEqual(await setting('listening-days'),[dayKey()]);
+ const recent=await setting('listening-recent');
+ assert.equal(recent.length,1);
+ assert.equal(recent[0].position,17);
+ assert.equal(recent[0].track.id,'abcdefghijk');
+ fire('ended');
+ assert.equal((await setting('listening-recent'))[0].position,0);
+ await toggleStation('fluid');
+ assert.deepEqual(await setting('listening-favorites'),['fluid']);
+ await toggleStation('fluid');
+ assert.deepEqual(await setting('listening-favorites'),[]);
+});

@@ -41,8 +41,13 @@ export function editStep(taskId,step) {
 export async function toggleTask(task,done){await transact(['tasks','subtasks'],'readwrite',tx=>{tx.objectStore('tasks').put({...task,status:done?'done':'todo'});stepsFor(task.id).forEach(step=>tx.objectStore('subtasks').put({...step,done}));});await afterChange();}
 export async function toggleStep(step,done){const task=state.tasks.find(t=>t.id===step.taskId);const allDone=stepsFor(step.taskId).every(s=>s.id===step.id?done:s.done);await transact(['tasks','subtasks'],'readwrite',tx=>{tx.objectStore('subtasks').put({...step,done});if(task)tx.objectStore('tasks').put({...task,status:allDone?'done':'todo'});});await afterChange();}
 export function deleteTask(task){if(running())return toast('Pause the timer before deleting a task.',true);confirmAction('Delete task?',`Delete “${task.title}” and its steps?`,async()=>{if(running())throw new Error('Pause the timer first.');await transact(['tasks','subtasks'],'readwrite',tx=>{tx.objectStore('tasks').delete(task.id);stepsFor(task.id).forEach(s=>tx.objectStore('subtasks').delete(s.id));});if(timer.taskId===task.id)await selectTask('');await afterChange();});}
-export function editModule(module) {
-  inputDialog(module?'Edit module':'Add a module',[{name:'name',label:'Module name',required:true,value:module?.name,maxlength:100},{name:'color',label:'Color',type:'color',value:module?.color||'#b9a7f0'},{name:'examDate',label:'Exam date',type:'date',value:module?.examDate}],async values=>{await put('modules',{...values,name:values.name.trim(),id:module?.id||uid()});await afterChange();});
+export function editModule(module,{importPlan=false}={}) {
+  inputDialog(module?'Edit module':importPlan?'New module for YAML import':'Add a module',[{name:'name',label:'Module name',required:true,value:module?.name,maxlength:100},{name:'color',label:'Color',type:'color',value:module?.color||'#b9a7f0'},{name:'examDate',label:'Exam date',type:'date',value:module?.examDate}],async values=>{
+    const id=module?.id||uid();
+    await put('modules',{...values,name:values.name.trim(),id});
+    await afterChange();
+    if(importPlan)location.hash='#import/'+id;
+  });
 }
 export function deadlineForm(moduleId=''){inputDialog('Add deadline',[{name:'title',label:'Deadline',required:true},{name:'date',label:'Date',type:'date',required:true},{name:'moduleId',label:'Module',value:moduleId,options:moduleOptions()}],async values=>{await put('deadlines',{id:uid(),...values});await afterChange();});}
 export function stepRow(step,{select=false}={}) {

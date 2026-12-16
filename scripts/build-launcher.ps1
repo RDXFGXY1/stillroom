@@ -1,4 +1,4 @@
-param([switch]$WithoutVideos,[string]$OutputDirectory='')
+param([switch]$WithoutVideos,[string]$OutputDirectory='',[string]$MusicToolsDirectory='')
 
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'sync-together-config.ps1')
@@ -19,6 +19,20 @@ New-Item -ItemType Directory -Path $siteFolder -Force | Out-Null
 $appVersion = (Get-Content -LiteralPath (Join-Path $projectFolder 'manifest.json') -Raw | ConvertFrom-Json).version
 if ($appVersion -notmatch '^\d+(\.\d+){0,3}$') { throw 'The release version must be numeric.' }
 $packagedSiteFiles = [System.Collections.Generic.List[string]]::new()
+$packagedMusicFiles = @()
+if ($MusicToolsDirectory) {
+    $musicSource = (Resolve-Path -LiteralPath $MusicToolsDirectory).Path
+    if (!(Test-Path -LiteralPath (Join-Path $musicSource 'yt-dlp.exe'))) { throw 'The music tools folder must contain yt-dlp.exe.' }
+    $musicDestination = Join-Path $outputFolder 'tools'
+    New-Item -ItemType Directory -Path $musicDestination -Force | Out-Null
+    foreach ($name in @('yt-dlp.exe','deno.exe','ffmpeg.exe','yt-dlp-LICENSE.txt','yt-dlp-THIRD-PARTY-LICENSES.txt','yt-dlp-NOTICES.txt','deno-LICENSE.txt','ffmpeg-LICENSE.txt','SHA2-256SUMS')) {
+        $sourceFile = Join-Path $musicSource $name
+        if (Test-Path -LiteralPath $sourceFile) {
+            Copy-Item -LiteralPath $sourceFile -Destination $musicDestination -Force
+            $packagedMusicFiles += Get-Item -LiteralPath (Join-Path $musicDestination $name)
+        }
+    }
+}
 Push-Location (Join-Path $projectFolder 'launcher')
 $previousOS = $env:GOOS
 $previousArch = $env:GOARCH
@@ -75,7 +89,7 @@ $zipPath = Join-Path $projectFolder 'dist/Stillroom-Windows-x64.zip'
 $zipStream = [System.IO.File]::Open($zipPath, [System.IO.FileMode]::Create)
 $zip = [System.IO.Compression.ZipArchive]::new($zipStream, [System.IO.Compression.ZipArchiveMode]::Create)
 try {
-    $files = @(foreach($name in @('Stillroom.exe','README.md','GO-LICENSE.txt')){Get-Item -LiteralPath (Join-Path $outputFolder $name)}) + @(foreach($name in $packagedSiteFiles){Get-Item -LiteralPath (Join-Path $siteFolder $name)})
+    $files = @(foreach($name in @('Stillroom.exe','README.md','GO-LICENSE.txt')){Get-Item -LiteralPath (Join-Path $outputFolder $name)}) + @(foreach($name in $packagedSiteFiles){Get-Item -LiteralPath (Join-Path $siteFolder $name)}) + $packagedMusicFiles
     foreach ($file in $files) {
         $relative = $file.FullName.Substring($outputFolder.Length + 1).Replace('\','/')
         if ($WithoutVideos -and $relative.StartsWith('site/wallpapers/')) { continue }

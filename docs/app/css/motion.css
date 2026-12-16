@@ -24,3 +24,5 @@
 @media(prefers-reduced-motion:reduce){.motion-selection{will-change:auto}.motion-ready *{scroll-behavior:auto!important}}
 
 .motion-ready .ring-value{transition:stroke-dashoffset .6s var(--motion-ease)}
+
+.timer-hero .clock:has(.clock-face){position:relative}

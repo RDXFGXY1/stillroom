@@ -1,4 +1,6 @@
-import {h,button,link,panel,empty,field,inputDialog,toast,confirmAction} from '../dom.js';
+import {fitPages} from '../fit-pages.js';
+import {heading,text,blank,redraw} from './study.js';
+import {h,button,link,panel,empty,field,inputDialog,toast,confirmAction,dialog} from '../dom.js';
 import {state,refresh,changed} from '../store.js';
 import {put,read,remove,transact,uid} from '../db.js';
 import {selectTask,setMode,setPlan,running,timer} from '../timer.js';
@@ -83,5 +85,56 @@ function details(node,moduleId){
 export function filesScreen(moduleId=''){
   cleanupFiles();let node=state.nodes.find(n=>n.id===selected&&(!moduleId||n.moduleId===moduleId)&&!!n.archived===showArchive);
   if(!node){node=state.nodes.find(n=>n.type==='note'&&(!moduleId||n.moduleId===moduleId)&&!n.archived)||state.nodes.find(n=>(!moduleId||n.moduleId===moduleId)&&!n.archived);selected=node?.id||'';}
+  if(moduleId)return moduleLibrary(node,moduleId);
   return h('div',{class:'screen-grid files-grid'},tree(moduleId),preview(node,moduleId),details(node,moduleId));
 }
+
+// Module files share the inventory editor, with a measured list for the study desk.
+function moduleLibrary(node,moduleId){
+  const toolbar=h('div',{class:'workspace-tools'},link('All modules','#modules','study-small'),link('Study plan','#module/'+moduleId,'study-small'));
+  const items=state.nodes.filter(n=>n.moduleId===moduleId&&!!n.archived===showArchive)
+    .sort((a,b)=>nodePath(a).localeCompare(nodePath(b),undefined,{numeric:true}));
+  const parent=!showArchive&&node?.type==='folder'?node.id:'';
+  const picker=h('input',{type:'file',multiple:true,hidden:true,onchange:e=>uploadFiles([...e.target.files],moduleId,parent)});
+  const search=h('input',{type:'search',placeholder:'Search files…','aria-label':'Search files',oninput:()=>draw()});
+  const list=h('div',{class:'study-list'}),pages=fitPages(list,'files',56);
+  const rows=items.map(item=>button(text(item.name,[item.pinned&&'Pinned',item.type,nodePath(item)].filter(Boolean).join(' · ')),()=>{
+    selected=item.id;sessionPreview=moduleId;redraw();
+  },'study-select',{'aria-pressed':String(node?.id===item.id),'aria-label':'Open '+item.name}));
+  function draw(anchor=0){
+    const q=search.value.trim().toLowerCase();
+    const matches=rows.filter((_,i)=>!q||[nodePath(items[i]),items[i].content,...(items[i].tags||[])].join(' ').toLowerCase().includes(q));
+    pages.update(matches,blank('folder',q?'No matches':showArchive?'Archive is empty':'No files yet'),Math.max(0,anchor));
+  }
+  draw(items.indexOf(node));
+  const sidebar=h('section',{class:'study-pane file-library'},
+    heading('folder',showArchive?'Archive':'Files',pages.controls,
+      button(showArchive?'Back':'Archive',()=>{showArchive=!showArchive;selected='';sessionPreview='';redraw();},'study-small')),
+    search,list,picker,h('div',{class:'study-actions'},
+      button('Folder',()=>createNode('folder',moduleId,parent),'study-small'),
+      button('Note',()=>createNode('note',moduleId,parent),'study-small'),
+      button('Link',()=>createNode('link',moduleId,parent),'study-small'),
+      button('Upload',()=>picker.click(),'study-small')));
+  const editor=preview(node,moduleId);
+  if(node){
+    editor.querySelector('.panel-heading').append(button('Details',()=>dialog('File details',(box,close)=>{
+      const info=details(node,'');
+      info.querySelector('.panel-heading').remove();
+      info.querySelector('h3')?.remove();
+      info.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',close));
+      info.className='file-options';
+      box.append(info);
+    }),'study-small'));
+  }
+  const root=h('div',{class:'study-layout file-desk'},toolbar,sidebar,editor);
+  function switchPane(show){
+    root.classList.toggle('reading',show);
+    toggle.textContent=show?'Files':'Preview';
+  }
+  const toggle=button('Preview',()=>switchPane(!root.classList.contains('reading')),'study-small file-switch');
+  toolbar.append(toggle);
+  switchPane(sessionPreview===moduleId&&!!node);
+  toggle.addEventListener('click',()=>{sessionPreview=root.classList.contains('reading')?moduleId:'';});
+  return root;
+}
+let sessionPreview='';

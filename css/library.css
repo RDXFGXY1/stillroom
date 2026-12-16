@@ -1,0 +1,254 @@
+/* The folder rail and the results use independent, measured pages. */
+.library-desk {grid-template:minmax(0,1fr) / clamp(284px,24%,364px) minmax(0,1fr)}
+.library-board {display:grid;min-height:0;grid-template:clamp(104px,23cqh,195px) auto minmax(0,1fr) / minmax(0,1fr);gap:var(--gap)}
+.library-art {display:flex;align-items:center;justify-content:space-between;gap:14px;--tint:var(--mint)}
+.library-name {flex:1}
+.library-art h2 {font-size:clamp(24px,3.3cqw,39px)}
+.library-art .studio-kicker {color:var(--apricot)}
+.library-metrics {display:flex;gap:clamp(22px,3.5cqw,45px);align-items:center;flex:none}
+.library-metrics span {font-size:14px;color:#e6d8e8}
+.library-metrics strong {display:block;color:var(--paper);font:550 28px/1.18 Outfit}
+.library-metrics .course-ring {width:66px}
+.library-metrics .course-ring b {font-size:16px}
+.library-sidebar {border-radius:18px;padding:16px}
+.library-sidebar .study-head h2 {font-size:19px}
+.library-desk {--gap:15px}
+.library-sidebar .study-head h2 svg {color:var(--apricot)}
+.library-desk .study-blank {border:1px dashed #f4e0ff33;background:#211d2780;border-radius:17px}
+.library-desk .study-blank>.study-small {margin-top:9px}
+.library-folders .study-blank {border:0;background:none}
+@container (height < 175px) {
+  .library-desk .study-blank:has(button)>svg {display:none}
+}
+@container (height < 110px) {
+  .library-desk .study-blank:has(button)>small {display:none}
+}
+@container (height < 73px) {
+  .library-desk .study-blank:has(button)>strong {display:none}
+  .library-desk .study-blank>.study-small {margin-top:0}
+}
+.status-group {display:flex;gap:5px;align-items:center;flex:none}
+#screen .library-desk .status-group button.status-filter {
+  border-radius:24px;min-height:34px;padding:6px 12px;background:#ffffff0d;
+  color:var(--secondary);border:0;white-space:nowrap;font:500 14px Outfit
+}
+#screen .status-group button.status-filter:hover {background:#ffffff21;color:var(--paper)}
+#screen .library-desk .status-group button.status-filter[aria-pressed=true] {color:var(--apricot);background:#ffd1b529}
+#screen .library-filters .page-controls {flex:none}
+@container desk (width >= 970px){
+  #screen .library-filters select[aria-label="Task status"] {display:none}
+}
+@container desk (width < 970px){
+  .status-group {display:none}
+}
+.library-filters,.library-search,.library-folder-row,.paper-card header,.paper-card footer,.paper-card time {display:flex;align-items:center;gap:9px}
+.library-filters {gap:12px}
+.library-search {padding:0 12px;flex:none;height:40px;border-radius:10px;border:1px solid var(--border);background:#14111a77;color:var(--secondary)}
+.library-search:focus-within {border-color:var(--apricot)}
+.library-filters .library-search {flex:1}
+#screen .library-search input {flex:1;min-height:0;padding:0;background:none;border:none;outline:none;box-shadow:none;font:400 14px Outfit}
+#screen :is(.library-filters,.flow-picker) select {background-color:var(--surface);border-color:var(--border);height:40px;min-height:0;padding-block:0;font:450 14px Outfit;color:var(--paper)}
+.library-filters select {width:148px}
+.library-filters select[aria-label="Task status"] {width:134px}
+.library-folders {flex:1;contain:size;min-height:0}
+.library-folder-row {height:42px;gap:2px;margin-bottom:4px;border-radius:9px;padding-right:3px}
+.library-folder-row:has([aria-pressed=true]) {background:#ffd1b523}
+.library-folder-row:hover {background:#ffffff0e}
+#screen .library-folder {background:transparent;padding:0 9px;gap:10px;min-height:0;height:100%;flex:1;justify-content:flex-start;border:0;color:var(--paper);font:500 15px Outfit}
+.library-folder .org-icon,.paper-card header>.org-icon {color:var(--folder)}
+.library-folder[aria-pressed=true] span {color:var(--apricot)}
+.library-folder small {margin-left:auto;color:var(--secondary);font-size:12px;font-variant-numeric:tabular-nums}
+.library-folder span,.paper-card header span,.paper-open strong {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.library-folder-row .study-tool {opacity:.65}
+.library-folder-row:hover .study-tool,.library-folder-row .study-tool:focus-visible {opacity:1}
+.library-folder-row .study-tool svg {width:15px}
+#screen .library-sidebar>.study-small {height:38px}
+.library-desk .org-icon-button {color:var(--secondary);padding:5px}
+.library-desk .org-icon-button svg {rotate:32deg;width:17px}
+.library-desk .org-icon-button.is-pinned {color:var(--apricot);background:#ffc59e10}
+.library-desk .is-pinned .org-icon {fill:currentColor}
+
+/* Cards keep a fixed header and action row even with long titles or Markdown. */
+.paper-grid {display:grid;gap:14px}
+.paper-grid>.study-blank {grid-area:1 / 1 / -1 / -1}
+.paper-card {container:paper / size;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(120deg,color-mix(in srgb,var(--folder) 8%,transparent),transparent 85%),var(--surface);border:1px solid var(--border);min-height:0;border-radius:17px;transition:border-color .2s,background .2s}
+.paper-card:hover,.paper-card:focus-within {border-color:color-mix(in srgb,var(--folder) 48%,transparent);background:#302a34}
+.paper-card header {position:relative}
+.paper-card header:before {content:'';position:absolute;left:0;width:3px;height:18px;border-radius:0 5px 5px 0;background:var(--folder)}
+.paper-card header {color:var(--secondary);font-size:13px;gap:7px;padding:10px 12px 0 18px}
+.paper-card header span {margin-right:auto}
+.paper-card header>.org-icon {width:15px;height:15px;flex-basis:15px}
+#screen .paper-open {width:100%;padding:7px 18px 0;min-height:0;text-align:left;border:0;background:none;align-self:stretch;color:var(--paper);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
+.paper-open strong {display:block;flex:none;font:550 clamp(17px,6.5cqw,21px)/1.25 Outfit;letter-spacing:-.3px}
+.paper-open span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;font:400 14px/1.45 Outfit;color:var(--secondary);margin-top:7px}
+.paper-card footer {margin:0 12px 0 18px;border-top:1px solid var(--border);gap:1px;padding:5px 0}
+.paper-card time {font-size:12px;gap:6px;color:var(--secondary);margin-right:auto}
+.paper-card time svg,.paper-card footer svg {width:15px;height:15px;flex-basis:15px}
+@container paper (height < 178px) {
+ .paper-card header {padding-top:5px}
+ .paper-card footer {padding:2px 0}
+ #screen .paper-open {padding-top:0}
+ .paper-open span {-webkit-line-clamp:2}
+}
+@container paper (height >= 235px){.paper-open span {-webkit-line-clamp:4}}
+@container paper (height >= 310px){.paper-open span {-webkit-line-clamp:7}}
+@container paper (height < 154px){.paper-open span {-webkit-line-clamp:1}}
+@container paper (height < 138px){.paper-open span {display:none}}
+.todo-list {background:var(--surface);border-radius:15px;box-shadow:inset 0 0 0 1px var(--border);padding-inline:clamp(10px,1.5cqw,22px)}
+.todo-list .todo-line {height:var(--task-height,56px);gap:9px}
+.todo-line .study-text strong {font-size:16px}
+.todo-line .study-text small {color:var(--secondary)}
+.todo-due {display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--secondary);font-size:13px;flex:none}
+.todo-due .org-icon {width:14px;height:14px;flex-basis:14px}
+.todo-due.overdue {color:#ffb4a4}
+.todo-priority {flex:none}
+.todo-list .study-blank {background:none;border:none}
+.library-desk .study-list input[type=checkbox] {
+  appearance:none;width:19px;height:19px;flex:none;display:grid;place-items:center;
+  border:1px solid #9dd9cb99;background:transparent;border-radius:6px
+}
+.library-desk .study-list input[type=checkbox]:checked {background:var(--mint);border-color:var(--mint)}
+.library-desk .study-list input[type=checkbox]:checked:after {
+  content:'';width:5px;height:10px;border:solid #192a29;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(38deg)
+}
+.todo-line.is-done .study-text strong {color:var(--secondary);text-decoration:line-through}
+.todo-priority {background:#fff1;border-radius:7px;padding:4px 9px;font-size:12px;text-transform:capitalize;color:var(--secondary)}
+.todo-priority[data-priority=high] {color:#ffbbab;background:#ff8a6617}
+.todo-priority[data-priority=low] {color:var(--mint);background:#90d9c612}
+.library-board:has(.todo-detail) {grid-template-rows:clamp(100px,23cqh,195px) minmax(0,1fr)}
+.todo-detail>.study-head .study-text strong {font-size:18px}
+.todo-detail .study-actions {gap:6px}
+
+/* Study flow uses the same clock and actions as the timer. */
+.flow-desk {grid-template:minmax(0,1fr) / minmax(282px,1fr) minmax(390px,1.45fr) minmax(248px,.9fr)}
+.flow-picker .study-actions>* {flex:1}
+.flow-picker .study-actions {flex:none}
+.flow-timeline time {font-size:13px;color:var(--apricot);flex:none}
+.flow-timeline small {color:var(--secondary)}
+.flow-clock {padding:18px;display:flex;align-items:center;gap:12px;flex:none;min-height:clamp(130px,32cqh,280px)}
+.flow-clock .session-ring {width:clamp(80px,9cqw,156px);margin:0;flex:none}
+.flow-clock .ring-center strong {font-size:clamp(19px,2.05cqw,32px);letter-spacing:-.03em;font-weight:500}
+.flow-clock .ring-center {gap:0}
+.flow-clock .ring-center>span {font-size:11px}
+.flow-clock h2 {font-size:clamp(19px,2cqw,28px)}
+.flow-clock .timer-actions {margin:10px 0 0;display:flex;justify-content:flex-start;gap:5px;width:auto}
+#screen .flow-clock .timer-actions button {padding:6px 10px;font:500 13px Outfit;min-height:33px;min-width:0;width:auto}
+.flow-focus .study-head .study-icon {display:none}
+@container desk (width < 1040px) {
+ .flow-desk {grid-template:auto minmax(0,1fr) / minmax(0,1fr);gap:7px}
+ .flow-desk .study-tabs {display:flex}
+ .flow-desk:not([data-section="Focus"]) .flow-focus,
+ .flow-desk:not([data-section="Tasks"]) .flow-picker,
+ .flow-desk:not([data-section="Timeline"]) .flow-timeline {display:none}
+}
+@container desk (width < 905px) {
+ .library-desk {grid-template:auto minmax(0,1fr) / minmax(0,1fr);gap:8px}
+ .library-desk .study-tabs {display:flex}
+ .library-desk:not(.browsing) .library-sidebar,.library-desk.browsing .library-board {display:none}
+ .library-art {padding:16px}
+ .library-filters {gap:7px}
+}
+@container desk (height < 490px){
+ .library-board,.library-board:has(.todo-detail) {grid-template-rows:76px auto minmax(0,1fr);gap:9px}
+ .library-board:has(.todo-detail) {grid-template-rows:76px minmax(0,1fr)}
+ .library-art h2 {font-size:22px;margin-top:3px}
+ .library-art {padding-block:8px}
+ .library-metrics .course-ring {width:48px}
+ .library-metrics .course-ring b {font-size:12px}
+ .library-metrics strong {font-size:21px}
+ .library-metrics span {font-size:12px}
+ .flow-clock {padding:9px;min-height:0}
+ .flow-clock .session-ring {width:80px}
+ .flow-clock .ring-center strong {font-size:18px}
+}
+@container desk (width < 650px){
+ .library-filters {display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .todos .library-filters {grid-template-columns:minmax(0,1fr) 46%}
+ .library-filters .page-controls {grid-column:2;grid-row:1;justify-self:end}
+ .library-search {grid-column:1;grid-row:1}
+ .library-filters:not(:has(.page-controls:not([hidden]))) .library-search {grid-column:1/-1}
+ .library-filters select,.library-filters select[aria-label="Task status"] {width:100%}
+ .notebook .library-filters select {grid-row:2;grid-column:1/-1}
+ .library-filters .page-controls {gap:4px}
+ .todo-priority,.todo-line i {display:none}
+ .todo-line .study-small {padding-inline:6px}
+
+ .library-board {gap:9px}
+ .flow-clock {padding:10px;gap:8px}
+ .flow-clock .session-ring {width:80px}
+ .flow-clock .studio-kicker {font-size:9px}
+ .flow-clock .ring-center strong {font-size:18px}
+}
+@container desk (width < 445px){
+ .flow-clock {flex-direction:column;text-align:center}
+ .flow-clock .studio-kicker,#screen .todo-line .study-small {display:none}
+ .flow-clock h2 {font-size:16px;margin:0}
+ .flow-clock>div:last-child {max-width:100%}
+ .flow-clock .timer-actions {justify-content:center}
+ .library-board,.library-board:has(.todo-detail) {grid-template-rows:86px auto minmax(0,1fr)}
+ .library-board:has(.todo-detail) {grid-template-rows:86px minmax(0,1fr)}
+ .library-art {padding:12px}
+ .library-art .studio-kicker {letter-spacing:1px;font-size:10px}
+ .library-art h2 {font-size:20px}
+ .todo-detail .study-head .study-text strong {font-size:15px}
+}
+@container desk (height < 355px) {
+ .library-board,.library-board:has(.todo-detail) {grid-template-rows:auto minmax(0,1fr)}
+ .library-board:has(.todo-detail) {grid-template-rows:minmax(0,1fr)}
+ .library-art {display:none}
+ .flow-clock {padding:6px;gap:5px}
+ .flow-clock .session-ring {width:60px}
+ .flow-clock .ring-center strong {font-size:15px}
+ .flow-clock .ring-center>span,.flow-clock .studio-kicker {display:none}
+ .flow-clock h2 {font-size:16px;margin:0}
+ .flow-clock .timer-actions {margin-top:4px}
+ .flow-focus .study-head {min-height:27px}
+}
+@media(max-width:550px) {
+ .studio-desk:is([data-route=notes],[data-route=tasks]) .workspace-bar {padding:8px 10px;gap:7px}
+ .studio-desk:is([data-route=notes],[data-route=tasks]) .workspace-tools {gap:6px}
+ .studio-desk:is([data-route=notes],[data-route=tasks]) .workspace-bar h1 {font-size:19px}
+ #screen .workspace-tools :is(.study-small,.study-add) {font-size:12px;padding-inline:8px;gap:4px}
+}
+@media(max-width:395px) {
+ .studio-desk:is([data-route=notes],[data-route=tasks]) .workspace-bar h1 {display:none}
+ .studio-desk:is([data-route=notes],[data-route=tasks]) .workspace-tools {margin-right:auto}
+}
+
+@container desk (width < 650px){
+ .library-metrics {gap:14px}
+ .library-metrics strong {font-size:20px}
+ .library-metrics span {font-size:12px}
+ .library-metrics .course-ring {width:48px}
+ .library-metrics .course-ring b {font-size:12px}
+ .todo-list .todo-line {gap:6px}
+ .todo-line .study-text strong {font-size:14px}
+ .todo-due {font-size:11px}
+ .todo-due svg {display:none}
+ .library-filters select {min-width:0}
+}
+@container desk (width < 445px){
+ .library-metrics {gap:10px}
+ .library-metrics .course-ring {display:none}
+ .todo-line .study-tool {display:none}
+ .todo-line .study-text small {font-size:11px}
+ .todo-detail .study-actions {gap:3px}
+ #screen .todo-detail .study-actions button {font-size:12px;padding-inline:6px}
+ .todo-detail .study-actions svg {width:15px}
+}
+@container desk (height < 240px) {
+ .library-desk .library-filters {display:flex;gap:5px}
+ #screen .library-desk .library-filters select {max-width:28%;height:34px;font-size:12px;padding-inline:6px}
+ .library-desk .library-search {height:34px}
+ .library-desk .study-tabs {gap:4px}
+ .library-desk .library-sidebar,.library-desk .todo-detail {padding:6px 12px;gap:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .library-desk :is(.paper-card,.todo-line,.todo-detail,.library-metrics) {animation:library-enter .28s var(--motion-ease) both}
+ .library-desk :is(.paper-card,.todo-line):nth-child(2) {animation-delay:30ms}
+ .library-desk :is(.paper-card,.todo-line):nth-child(n+3) {animation-delay:55ms}
+ @keyframes library-enter {from{opacity:0;translate:0 5px}}
+}
+@media(forced-colors:active){
+ .library-desk .study-list input[type=checkbox] {appearance:auto}
+}

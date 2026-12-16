@@ -1,0 +1,28 @@
+/* Keep blur on the backdrop behind dialogs, away from individual controls. */
+.glass,.modal,.toast,.music-search,.music-library,.music-sources,.music-mini,.music-connection,.dock,.header-pill,.mode-tabs,.workspace-notice,.together-chat-panel,.together-chat-toggle{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.glass,.music-search,.music-library,.music-sources,.music-mini,.music-connection,.dock,.header-pill,.mode-tabs,.workspace-notice,.together-chat-panel{background:#242632;border-color:#ffffff1c;box-shadow:0 8px 24px #0002}
+.modal,.toast{background:#252733;border-color:#ffffff26;box-shadow:0 15px 45px #0004}
+.modal::backdrop{background:#0c0e1bb3}
+.music-now:before{display:none}
+button{box-shadow:none;text-shadow:none}
+.primary,button.primary{background:var(--peach);color:var(--accent-ink);border-color:transparent;filter:none}
+.primary:hover:not(:disabled),button.primary:hover:not(:disabled),a.primary:hover{background:color-mix(in srgb,var(--peach) 88%,white);color:var(--accent-ink);border-color:transparent;filter:none;box-shadow:none}
+.timer-actions .primary:hover:not(:disabled){box-shadow:none}
+.header-pill button,.editor-toolbar button,.tree-tools button,.file-row{background:transparent;border-color:transparent;box-shadow:none}
+.header-pill button:hover:not(:disabled),.editor-toolbar button:hover:not(:disabled),.tree-tools button:hover:not(:disabled),.file-row:hover:not(:disabled){background:#ffffff0c;border-color:transparent}
+.file-row.selected{background:color-mix(in srgb,var(--peach) 12%,transparent);box-shadow:inset 2px 0 0 var(--peach)}
+.file-preview-panel{background:#20232e}
+.markdown-editor,.text-preview{background:#141721;color:#edf0f6;font-family:Manrope,'Segoe UI',sans-serif;font-size:15px;font-weight:400;line-height:1.85;letter-spacing:0;padding:24px;border-color:#ffffff12;text-shadow:none;caret-color:var(--peach)}
+.markdown-editor:focus{border-color:color-mix(in srgb,var(--peach) 45%,transparent)}
+.markdown-editor::selection,.text-preview::selection{background:#6f608f;color:white}
+.file-preview{background:#141721;border-color:#ffffff12}
+.file-preview-panel>.panel-heading>h2{font-family:Manrope,'Segoe UI',sans-serif;font-weight:550;font-size:19px;line-height:1.5}
+.file-preview-panel>.panel-heading>.muted{color:#bac0d0;font-size:11px;line-height:1.6}
+.editor-toolbar{gap:3px;padding-bottom:10px;border-bottom:1px solid #ffffff0d}
+.editor-toolbar .small{font-size:12px;color:#c7ccda;border-radius:8px}
+.editor-toolbar>span{font-size:11px;color:#a6b3ac}
+.file-row{font-size:13px;min-height:40px}
+.files-grid>.glass:last-child>.full{min-height:42px}
+.files-grid input{background:#191c27;border-color:#ffffff19;color:#edf0f6}
+@media(max-width:600px){.markdown-editor,.text-preview{font-size:16px;padding:18px}}
+@media(forced-colors:active){.glass,.modal,.toast,.dock,.header-pill,.mode-tabs,.markdown-editor{background:Canvas;color:CanvasText;border:1px solid CanvasText}}

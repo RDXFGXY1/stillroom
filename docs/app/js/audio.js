@@ -1,5 +1,5 @@
-import {setting,setSetting,put,read,uid} from './db.js?v=2.6.1';
-import {h,button,toast} from './dom.js?v=2.6.1';
+import {setting,setSetting,put,read,uid} from './db.js?v=2.7.0';
+import {h,button,toast} from './dom.js?v=2.7.0';
 export const defaultStations=[{id:'groove',name:'Groove Salad',url:'https://ice1.somafm.com/groovesalad-128-mp3',description:'Chill downtempo beats'},{id:'fluid',name:'Fluid',url:'https://ice1.somafm.com/fluid-128-mp3',description:'Instrumental hip-hop'},{id:'classic',name:'Groove Salad Classic',url:'https://ice1.somafm.com/gsclassic-128-mp3',description:'Early 2000s downtempo'},{id:'drone',name:'Drone Zone',url:'https://ice1.somafm.com/dronezone-128-mp3',description:'Calm ambient, few beats'}];
 export const defaultVideos=[{id:'rFZHOHl-L8A',name:'Lofi Girl: study radio'}];
 export let stations=[],videos=[],nowPlaying='',sourceType='',playing=false,volume=45;
@@ -15,6 +15,7 @@ export function positionYoutube(){
 const update=()=>{audioEvents.dispatchEvent(new Event('change'));document.getElementById('now-playing-label').textContent=nowPlaying||'No sound playing';document.getElementById('now-playing-toggle').textContent=sourceType==='youtube'?'Stop':playing?'Pause':'Play';document.getElementById('now-playing').hidden=!nowPlaying;positionYoutube();};
 export function mediaUrl(value){let url;try{url=new URL(value);}catch{throw new Error('Enter a complete HTTPS stream URL.');}if(!['https:','http:'].includes(url.protocol))throw new Error('Use an HTTP or HTTPS media URL.');return url.href;}
 export function youtubeId(value){try{const url=new URL(value);const host=url.hostname.replace(/^www\./,'');let id=host==='youtu.be'?url.pathname.slice(1):['youtube.com','m.youtube.com'].includes(host)?url.searchParams.get('v')||url.pathname.split('/').filter(Boolean).pop():'';if(!/^[\w-]{11}$/.test(id||''))throw 0;return id;}catch{throw new Error('Paste a valid YouTube video or live link.');}}
+export function stopAudio(){stopSources();sourceType='';nowPlaying='';update();}
 function stopSources(){media.pause();media.removeAttribute('src');media.load();yt.replaceChildren();yt.hidden=true;if(localUrl){URL.revokeObjectURL(localUrl);localUrl=null;}playing=false;}
 export async function playRadio(station){stopSources();sourceType='audio';nowPlaying=station.name;media.src=mediaUrl(station.url);try{await media.play();playing=true;}catch{toast('The station could not be reached. Try another stream.',true);}update();}
 export async function playLocal(file){if(!file)return;stopSources();if(!file.type.startsWith('audio/')&&!file.type.startsWith('video/'))throw new Error('Choose an audio or video file.');const id='audio:'+uid();await put('blobs',{id,blob:file});await setSetting('local-audio',{id,name:file.name});localUrl=URL.createObjectURL(file);sourceType='audio';nowPlaying=file.name;media.src=localUrl;await media.play().catch(()=>toast('Press Play to start your file.'));playing=!media.paused;update();}

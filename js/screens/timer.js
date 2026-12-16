@@ -1,29 +1,117 @@
-import {h,button,link,ring} from '../dom.js';
+import {ROUND_COUNT,breakLength,roundDone} from '../timer-core.js';
+import {h,button,link,inputDialog} from '../dom.js';
 import {state,stepsFor} from '../store.js';
-import {timer,running,toggleTimer,setMode,resetTimer,skipTimer,setPlan,seconds,formatTime,duration} from '../timer.js';
+import {timer,running,toggleTimer,setMode,resetTimer,skipTimer,chooseRound,setPlan,seconds,formatTime,duration} from '../timer.js';
 import {stepRow} from './shared.js';
 import {renderSoloClock} from '../together.js';
-export function timerModes(){return h('div',{class:'mode-tabs',role:'group','aria-label':'Timer modes'},[['focus','Focus'],['short','Short break'],['long','Long break'],['stopwatch','Stopwatch']].map(([mode,label])=>button(label,()=>setMode(mode),timer.mode===mode?'active':'',{'aria-pressed':String(timer.mode===mode),'data-solo-mode':mode})));}
-export function timerActions(){return h('div',{class:'timer-actions'},button('Reset',resetTimer,'soft'),button(running()?'Pause':'Start',toggleTimer,'primary timer-toggle',{'data-timer-toggle':true}),button('Skip',skipTimer,'soft',{hidden:timer.mode==='stopwatch'}));}
+
+const modes={focus:'Focus',short:'Short break',long:'Long break',stopwatch:'Stopwatch'};
+const symbols={
+  reset:'M3 4v6h6 M3.5 10a9 9 0 1 1 1 7',
+  play:'M6 4.9a1 1 0 0 1 1.52-.85l11.3 7.1a1 1 0 0 1 0 1.7l-11.3 7.1A1 1 0 0 1 6 19.1z',
+  pause:'M7.5 5v14 M16.5 5v14',
+  skip:'M5 5l10 7-10 7z M19 5v14',
+  checklist:'m2 6 2 2 4-4m-6 12 2 2 4-4M12 6h9M12 16h9',
+  clock:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M12 6.5V12l3.5 2',
+  check:'M5 12l4 4L19 6',
+  pin:'M15 3l6 6-2 1-3 3-1 5-9-9 5-1 3-3zM10.5 13.5 3 21'
+};
+function icon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('class','timer-icon icon-'+name);
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',symbols[name]);
+  svg.append(path);
+  return svg;
+}
+export function timerModes(){
+  return h('div',{class:'mode-tabs',role:'group','aria-label':'Timer modes'},
+    Object.entries(modes).map(([mode,label])=>button(label,()=>setMode(mode),timer.mode===mode?'active':'',{
+      'aria-pressed':String(timer.mode===mode),'data-solo-mode':mode
+    })));
+}
+
+export function timerActions(solo=false){
+  const side=(label,action,hidden=false)=>button(solo?icon(label.toLowerCase()):label,action,'soft',{
+    hidden,'aria-label':label,'data-tip':solo?label:null
+  });
+  const label=running()?'Pause':'Start';
+  const content=solo?h('span',{class:'play-content'},icon(running()?'pause':'play'),h('span',{class:'play-label'},label)):label;
+  return h('div',{class:'timer-actions'},
+    side('Reset',resetTimer),
+    button(content,toggleTimer,'primary timer-toggle',{'data-timer-toggle':true}),
+    side('Skip',skipTimer,timer.mode==='stopwatch'));
+}
+
+function studyPlan(){
+  const option=(value,label)=>h('option',{value,selected:value===timer.preset},label);
+  const choice=(minutes,value=String(minutes))=>{
+    const mode=timer.mode==='long'?'long':'short';
+    const rest=duration({...timer,mode,focusMinutes:minutes,preset:value})/60;
+    return option(value,minutes+' min · '+rest+' min break');
+  };
+  const select=h('select',{'aria-label':'Study plan',onchange:()=>{
+    if(select.value!=='edit')return setPlan(Number(select.value),select.value);
+    // Keep the current plan intact if the custom duration dialog is dismissed.
+    select.value=timer.preset;
+    inputDialog('Custom session',[{name:'minutes',label:'Focus minutes',type:'number',min:1,max:600,required:true,value:timer.focusMinutes},
+      {name:'rest',label:'Break minutes',type:'number',min:1,max:600,required:true,value:breakLength(timer)}],
+      ({minutes,rest})=>setPlan(Number(minutes),'custom',Number(rest)));
+  }},choice(15),choice(25),choice(50),
+  timer.preset==='custom'?choice(timer.focusMinutes,'custom'):null,
+  option('edit','Custom length…'));
+  return h('label',{class:'study-plan'},icon('clock'),select);
+}
+
+function rounds(){
+  const complete=Array.from({length:ROUND_COUNT},(_,i)=>roundDone(timer,i));
+  const label=complete.every(Boolean)?'Set complete':'Session '+(timer.round+1)+' of '+ROUND_COUNT;
+  return h('div',{class:'rounds',role:'group','aria-label':'Focus sessions'},
+    h('span',{class:'round-label'},label),
+    complete.map((done,i)=>{
+      const active=timer.round===i;
+      const name='Session '+(i+1)+(done?', complete':'')+', '+timer.focusMinutes+' min focus, '+breakLength(timer)+' min break';
+      return button(done?icon('check'):String(i+1),()=>chooseRound(i),'round-slot'+(done?' done':''),{
+        'aria-pressed':String(active),'aria-label':name,title:running()?'Pause to switch sessions':name,disabled:running()
+      });
+    }));
+}
+
 export function timerScreen(){
   const task=state.tasks.find(t=>t.id===timer.taskId), step=state.subtasks.find(s=>s.id===timer.subtaskId);
-  const preset=h('select',{'aria-label':'Study plan',onchange:e=>setPlan(e.target.value==='custom'?timer.focusMinutes:Number(e.target.value),e.target.value)},[{value:'25',label:'25 / 5 min'},{value:'50',label:'50 / 10 min'},{value:'custom',label:'Custom length'}].map(o=>h('option',{value:o.value,selected:o.value===timer.preset},o.label)));
-  const minutesInput=h('input',{type:'number',min:1,max:600,required:true,value:timer.focusMinutes,'aria-label':'Focus minutes'});
-  const custom=h('form',{class:'custom-plan',onsubmit:async event=>{event.preventDefault();await setPlan(Number(minutesInput.value)||25,'custom');}},minutesInput,h('button',{class:'small',type:'submit'},'Apply'));
+  const subject=!task&&state.modules.find(m=>m.id===timer.moduleId);
   const pinned=state.nodes.find(n=>n.pinned&&n.type==='note'&&!n.archived&&n.content?.trim());
   const pending=task&&task.status!=='done'?stepsFor(task.id).filter(s=>!s.done&&(s.sessionsDone||0)<s.sessions).slice(0,2):[];
-  const modeName={focus:'Focus',short:'Short break',long:'Long break',stopwatch:'Stopwatch'}[timer.mode];
-  const sessionLabel=step&&timer.mode==='focus'?`${modeName} · Session ${Math.min(step.sessions,(step.sessionsDone||0)+1)} of ${step.sessions}`:modeName;
-  const currentTask=h('div',{class:'current-task'},task?h('span',{class:'current-task-title'},task.title):link('Choose a task, or simply settle in.','#tasks'),task&&step&&timer.mode==='focus'?h('span',{class:'current-step'},step.title):null);
-  return h('div',{class:'timer-layout'},
-    h('section',{class:'timer-hero','aria-label':'Focus timer'},
+  const isFocus=timer.mode==='focus',stopwatch=timer.mode==='stopwatch';
+  const sessionLabel=step&&isFocus?'Focus · Session '+Math.min(step.sessions,(step.sessionsDone||0)+1)+' of '+step.sessions:modes[timer.mode];
+  const currentTask=link([icon('checklist'),h('span',{class:'task-copy'},
+    h('span',{class:'current-task-title'},task?.title||subject?.name||'Choose task'),
+    task&&step&&isFocus?h('span',{class:'current-step'},step.title):null)],subject?'#module/'+subject.id:'#tasks','current-task');
+  if(task)currentTask.title=[task.title,isFocus&&step?.title].filter(Boolean).join(' · ');
+  return h('div',{class:'timer-layout solo-layout'},
+    h('section',{class:'timer-hero solo-hero','aria-label':'Focus timer','data-mode':timer.mode,'data-running':String(running())},
       timerModes(),h('p',{class:'fullscreen-session'},sessionLabel),
-      h('div',{class:`clock${timer.mode==='stopwatch'?' stopwatch':''}`,role:'timer','data-clock':true,'aria-label':'Time remaining'},formatTime(seconds(),timer.mode==='stopwatch')),
-      currentTask,timerActions(),
-      h('div',{class:'study-plan'},h('span',{},'Session length'),preset,timer.preset==='custom'?custom:null,h('span',{class:'muted'},`${Math.max(1,Math.round(timer.focusMinutes/5))} min break`))
+      h('div',{class:'clock'+(stopwatch?' stopwatch':''),role:'timer','data-clock':true},formatTime(seconds(),stopwatch)),
+      !stopwatch?h('div',{class:'timer-progress','aria-hidden':'true',hidden:!running()&&seconds()===duration(timer)},h('span')):null,
+      timerActions(true),
+      h('div',{class:'session-tools'},currentTask,!stopwatch?studyPlan():null),
+      !stopwatch&&rounds()
     ),
-    pinned?h('aside',{class:'pinned-note glass'},h('span',{class:'eyebrow'},'PINNED NOTE'),h('h3',{},pinned.name),h('p',{},pinned.content.slice(0,350)),link('Open note ↗','#notes')):null,
-    pending.length?h('aside',{class:'next-steps glass'},h('span',{class:'muted'},'Next steps'),pending.map(s=>stepRow(s))):null
+    pinned?h('aside',{class:'pinned-note glass'},h('span',{class:'eyebrow'},icon('pin'),'Pinned note'),h('h3',{},pinned.name),h('p',{},pinned.content.slice(0,350)),link('Open note ↗','#notes')):null,
+    pending.length?h('aside',{class:'next-steps glass'},h('span',{class:'eyebrow'},icon('checklist'),'Next steps'),pending.map(s=>stepRow(s))):null
   );
 }
-export function updateClocks(root=document){root.querySelectorAll('[data-clock]').forEach(node=>renderSoloClock(node,formatTime(seconds(),timer.mode==='stopwatch')));root.querySelectorAll('[data-timer-toggle]').forEach(node=>node.textContent=running()?'Pause':'Start');root.querySelectorAll('[data-live-ring]').forEach(node=>{const value=timer.mode==='stopwatch'?0:1-seconds()/duration(timer);node.querySelector('.ring-value')?.setAttribute('stroke-dashoffset',String(559.2*(1-value)));});}
+export function updateClocks(root=document){
+  const value=seconds(),stopwatch=timer.mode==='stopwatch';
+  root.querySelectorAll('[data-clock]').forEach(node=>renderSoloClock(node,formatTime(value,stopwatch)));
+  root.querySelectorAll('[data-timer-toggle]').forEach(node=>{
+    const label=node.querySelector('.play-label')||node,text=running()?'Pause':'Start';
+    if(label.textContent!==text)label.textContent=text;
+  });
+  const remaining=stopwatch?1:Math.min(1,Math.max(0,value/duration(timer)));
+  const bar=root.querySelector('.timer-progress span');
+  if(bar)bar.style.transform='scaleX('+remaining+')';
+  root.querySelectorAll('[data-live-ring]').forEach(node=>node.querySelector('.ring-value')?.setAttribute('stroke-dashoffset',String(559.2*remaining)));
+}

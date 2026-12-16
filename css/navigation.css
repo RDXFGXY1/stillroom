@@ -1,0 +1,183 @@
+/* Both layouts use the same links, shortcuts and moving selection. */
+body {
+ --nav-edge:clamp(14px,2vw,32px);--nav-bottom:22px;--nav-ink:#fff2e9;--nav-muted:#d6c6cb;
+ --nav-surface:rgb(29 23 28 / .94);--nav-line:#f7e1e131;--nav-active:#ffceb439;
+}
+body .dock.icon-dock {
+ left:auto;top:auto;right:var(--nav-edge);bottom:var(--nav-bottom);transform:none;
+ width:max-content;gap:5px;padding:6px;z-index:16;border-radius:14px;
+ background:var(--nav-surface);border:1px solid var(--nav-line);box-shadow:0 8px 30px #10081738;
+}
+body .dock.icon-dock :is(a,button) {
+ position:relative;display:flex;align-items:center;justify-content:center;flex:none;gap:0;
+ min-width:0;width:40px;height:40px;min-height:0;padding:0;overflow:visible;
+ text-decoration:none;font:500 15px/1.25 Outfit,sans-serif;color:var(--nav-ink);
+ background:transparent;box-shadow:none;border:0;border-radius:8px;
+}
+body .dock.icon-dock :is(a,button):hover {background:#ffffff13;color:#ffe0c9}
+body .dock.icon-dock .motion-selection {background:#534142;border-radius:8px}
+body .dock.icon-dock a.active {color:#ffd9c1}
+.dock .dock-icon {width:20px;height:20px;flex:none;stroke-width:1.8}
+.dock :is([data-nav-icon=timer],[data-nav-icon=notes],[data-nav-icon=tasks],.nav-grid) .dock-icon {fill:currentColor;stroke:none}
+body .dock.icon-dock .nav-pin {display:none}
+body .dock.icon-dock :is(a,button):focus-visible {outline-offset:-2px}
+.dock .nav-grid .dock-tooltip {left:auto;right:-5px;transform:translateY(4px)}
+.dock .nav-grid[aria-expanded=false]:is(:hover,:focus-visible) .dock-tooltip {visibility:visible;opacity:1;transform:none}
+body .dock.icon-dock .nav-grid[aria-expanded=true],
+body .dock.icon-dock .nav-grid:has(+ #workspace-links .active) {background:#534142;color:#ffd9c1}
+body:not(.side-nav) .dock:has(#workspace-links .active) .motion-selection {display:none}
+body:not(.side-nav) .dock:has(.nav-grid[aria-expanded=true]) .dock-tooltip {display:none}
+#workspace-links {
+ display:none;position:absolute;bottom:calc(100% + 12px);right:-1px;padding:8px;
+ width:min(306px,calc(100vw - 2 * var(--nav-edge)));grid-template-columns:repeat(2,1fr);gap:4px;
+ background:#201b22f7;border:1px solid var(--nav-line);border-radius:17px;box-shadow:0 12px 30px #120b1855;
+ backdrop-filter:blur(14px);transform-origin:90% 100%;
+}
+.nav-grid[aria-expanded=true]+#workspace-links {display:grid}
+body .dock.icon-dock #workspace-links a {width:100%;height:47px;justify-content:flex-start;padding-left:13px;gap:11px;border-radius:11px}
+body .dock.icon-dock #workspace-links .active {background:var(--nav-active)}
+.dock #workspace-links .dock-tooltip {display:none}
+.dock #workspace-links a::after,.side-nav .dock>a::after {content:attr(aria-label)}
+#workspace-links .dock-icon {color:#ffd3ba}
+body.together-mode .dock:has(~ .together-chat-toggle) {right:calc(var(--nav-edge) + 64px)}
+body.together-mode:not(.immersive) .together-chat-toggle:not(.is-open) {
+ right:var(--nav-edge);bottom:var(--nav-bottom);top:auto;transform:none;width:54px;height:54px;
+ display:grid;place-items:center;padding:0;background:var(--nav-surface);border:1px solid var(--nav-line);border-radius:14px
+}
+.together-mode .together-chat-handle-content>span:not(.together-chat-unread) {display:none}
+.together-mode .together-chat-unread:not(:empty) {position:absolute;top:-3px;right:-3px}
+.together-mode .dock #workspace-links {right:0;max-width:calc(100vw - 2 * var(--nav-edge) - 64px)}
+body.together-mode .dock .together-dock-divider {margin-inline:2px}
+body.immersive .dock.icon-dock {display:none}
+
+/* Leave the page width stable on hover. Pinning makes room for the labels. */
+body.side-nav {
+ --rail:64px;--expanded:196px;--rail-gap:clamp(12px,1.55vw,24px);
+ --nav-height:clamp(36px,5.55dvh,48px);--dock-space:var(--rail-gap);
+}
+body.side-nav main {padding-left:calc(var(--page-gutter) + var(--rail) + var(--rail-gap))}
+body.side-nav.nav-pinned main {padding-left:calc(var(--page-gutter) + var(--expanded) + var(--rail-gap))}
+body.side-nav .dock.icon-dock {
+ left:var(--page-gutter);right:auto;top:var(--header-height);bottom:var(--rail-gap);
+ flex-direction:column;align-items:stretch;width:var(--rail);padding:9px;gap:clamp(2px,0.6vh,7px);
+ overflow:hidden;border-radius:20px;background:#211c25eb;border-color:#f4e0ff21;
+ box-shadow:0 6px 32px #10091816;
+}
+body.side-nav.nav-pinned .dock.icon-dock,
+body.side-nav .dock.icon-dock:is(:hover,:has(:focus-visible)) {width:var(--expanded);background:#241e28;box-shadow:0 12px 38px #110a173d}
+.side-nav .dock #workspace-links {display:contents}
+body.side-nav .dock.icon-dock .nav-grid,.side-nav .dock .dock-tooltip {display:none}
+body.side-nav .dock.icon-dock :is(a,.nav-pin),body.side-nav .dock.icon-dock #workspace-links a {
+ display:flex;width:100%;height:var(--nav-height);justify-content:flex-start;gap:14px;
+ padding-left:11px;color:#d9cdd8;white-space:nowrap;border-radius:12px;z-index:1;
+}
+body.side-nav .dock.icon-dock .nav-pin {color:#cbbfcb;margin-bottom:clamp(2px,1.2vh,14px)}
+.side-nav .nav-pin[aria-pressed=true] svg {transform:scaleX(-1)}
+body.side-nav .dock.icon-dock .nav-pin::after,.side-nav .dock [data-nav-icon=tasks]::before {
+ content:'';position:absolute;left:6px;right:6px;bottom:clamp(-10px,-.8vh,-3px);height:1px;background:#f4e0ff20;
+}
+.side-nav .dock [data-nav-icon=tasks] {margin-bottom:clamp(2px,1.2vh,14px)}
+body.side-nav .dock.icon-dock .motion-selection {border-radius:12px;background:#574042}
+body.side-nav .dock.icon-dock #workspace-links .active {background:transparent}
+body.side-nav .dock.icon-dock :is(a.active,#workspace-links a.active,.nav-pin[aria-pressed=true]) {color:#ffdbc3}
+.side-nav .dock.icon-dock #workspace-links .dock-icon {color:inherit}
+.side-nav .dock .dock-icon {width:22px;height:22px}
+.side-nav .dock a::after,.side-nav .nav-pin span {opacity:0;translate:-5px 0}
+:is(.side-nav.nav-pinned .dock,.side-nav .dock:is(:hover,:has(:focus-visible))) .nav-pin span {opacity:1;translate:0}
+.side-nav.nav-pinned .dock a::after,.side-nav .dock:is(:hover,:has(:focus-visible)) a::after {opacity:1;translate:0}
+
+/* Mini timer uses the active solo session, including paused and stopwatch states. */
+.workspace-timer {display:none}
+.full-desk .workspace-timer {
+ --mini-accent:#ffd1b5;display:flex;align-items:center;flex:none;gap:6px;z-index:14;
+ font:500 14px/1.1 Outfit,sans-serif;color:var(--nav-ink);background:#241e28ee;
+ border:1px solid #f4e0ff26;border-radius:14px;padding:4px;box-shadow:0 5px 20px #11091621;
+}
+.workspace-timer[data-mode=short] {--mini-accent:#91e3ce}
+.workspace-timer[data-mode=long] {--mini-accent:#cbb8ff}
+.workspace-timer[data-mode=stopwatch] {--mini-accent:#accffc}
+.workspace-timer a {display:flex;gap:10px;padding:6px 5px 6px 9px;align-items:center;white-space:nowrap;color:inherit;text-decoration:none}
+.workspace-timer a:hover {color:var(--mini-accent)}
+.workspace-timer a i {
+ width:17px;height:17px;position:relative;display:grid;place-items:center;
+ background:conic-gradient(var(--mini-accent) var(--sweep,0deg),#ffffff33 0);border-radius:50%;
+}
+.workspace-timer a i::after {content:'';width:13px;height:13px;border-radius:50%;background:#241e28}
+.workspace-timer[data-running=true] a i::before {content:'';width:5px;height:5px;background:var(--mini-accent);position:absolute;border-radius:50%}
+.mini-mode {color:var(--mini-accent)}
+.workspace-timer strong {font-size:16px;font-variant-numeric:tabular-nums;font-weight:570}
+.mini-round:not(:empty) {font-size:12px;color:#d0c3ce;background:#ffffff0e;padding:4px 7px;border-radius:7px}
+.workspace-timer .mini-toggle {
+ padding:0;display:grid;place-items:center;min-height:0;width:32px;height:32px;border:0;
+ background:var(--mini-accent);color:#271c22;border-radius:10px
+}
+.workspace-timer .mini-toggle:hover {background:#fff3e9}
+.workspace-timer .mini-toggle svg {width:16px;height:16px;stroke-width:2.5}
+.workspace-timer[data-running=false] button svg {fill:currentColor}
+body:not(.side-nav).full-desk .workspace-timer {position:fixed;left:var(--nav-edge);bottom:calc(var(--nav-bottom) + 5px)}
+body.side-nav .app-header {padding-inline:var(--page-gutter)}
+body.side-nav .workspace-timer {margin-right:auto}
+@media(min-width:860px) and (max-width:1120px), (max-width:500px){
+ .workspace-timer .mini-mode {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:980px){
+ body.side-nav .app-header {gap:10px}
+ body.side-nav .header-actions button {padding-inline:10px}
+}
+
+
+/* Reserve a separate row for active playback when the header is narrow. */
+body.side-nav:not([data-route=sounds]):has(.music-mini:not([hidden])),
+body.side-nav:not(.windows-music):has(.now-playing:not([hidden])) {--dock-space:79px}
+body.side-nav.studio-desk :is(.music-mini,.now-playing) {
+ left:calc(var(--page-gutter) + var(--rail) + var(--rail-gap));transform:none;bottom:12px;
+ width:min(380px,60vw);height:54px;padding:6px 10px!important;
+}
+body.side-nav.nav-pinned.studio-desk :is(.music-mini,.now-playing) {left:calc(var(--page-gutter) + var(--expanded) + var(--rail-gap))}
+@media(max-width:859px),(max-height:560px){
+ body {--nav-bottom:15px}
+ body:not(.immersive) .dock.icon-dock.motion-dock {bottom:var(--nav-bottom)}
+ body.full-desk {--dock-space:84px}
+ body.full-desk:not([data-route=sounds]):has(.music-mini:not([hidden])),
+ body.full-desk:not(.windows-music):has(.now-playing:not([hidden])) {--dock-space:136px}
+ body.full-desk.studio-desk :is(.music-mini,.now-playing) {bottom:80px;left:50%;transform:translateX(-50%);width:min(370px,94vw)}
+}
+@media(max-width:430px),(max-height:560px) {
+ body {--nav-bottom:10px;--nav-edge:10px}
+ body:not(.immersive) .dock.icon-dock.motion-dock {bottom:var(--nav-bottom);padding:4px;gap:2px}
+ body .dock.icon-dock {gap:2px;padding:4px;border-radius:12px}
+ body .dock.icon-dock>:is(a,button) {width:34px;height:36px}
+ body:not(.side-nav).full-desk .workspace-timer {bottom:var(--nav-bottom);height:46px}
+ .workspace-timer a i {display:none}
+ .workspace-timer a {padding-inline:5px 1px}
+ .workspace-timer strong {font-size:14px}
+ body.together-mode:not(.immersive) .together-chat-toggle:not(.is-open) {height:46px;width:46px}
+}
+@media(max-width:359px){
+ body .dock.icon-dock>:is(a,button) {width:31px}
+ .workspace-timer a {gap:5px}
+ .workspace-timer .mini-round:not(:empty) {padding:4px}
+ .workspace-timer .mini-toggle {width:28px}
+}
+@media(max-height:560px){
+ body.full-desk {--dock-space:66px}
+ body.full-desk.studio-desk :is(.music-mini,.now-playing) {bottom:62px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .nav-grid[aria-expanded=true]+#workspace-links {animation:launch-in .28s var(--motion-ease)}
+ @keyframes launch-in {from{opacity:0;transform:translateY(8px) scale(.92)}}
+ body.side-nav .dock.icon-dock {transition:width .28s var(--motion-ease),background-color .25s,box-shadow .25s}
+ .side-nav .dock a::after,.side-nav .nav-pin span {transition:opacity .19s,translate .28s var(--motion-ease)}
+ :root:not([data-nav-swap]) body.side-nav main {transition:padding-left .32s var(--motion-ease)}
+ .full-desk .workspace-timer {animation:launch-in .35s var(--motion-ease)}
+ :root[data-nav-swap] body:not(.side-nav) .dock {view-transition-name:compact-nav}
+ :root[data-nav-swap] body.side-nav .dock {view-transition-name:side-nav}
+ ::view-transition-old(compact-nav),::view-transition-old(side-nav) {animation:nav-out .18s ease both}
+ ::view-transition-new(compact-nav),::view-transition-new(side-nav) {animation:nav-in .36s .07s var(--motion-ease) both}
+ @keyframes nav-in {from{opacity:0;transform:translateY(9px) scale(.96)}}
+ @keyframes nav-out {to{opacity:0;transform:translateY(7px) scale(.96)}}
+}
+@media(forced-colors:active){
+ body .dock.icon-dock,#workspace-links,.workspace-timer {border:1px solid CanvasText}
+ .dock.icon-dock a.active {outline:2px solid Highlight}
+}

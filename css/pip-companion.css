@@ -1,0 +1,173 @@
+.pip-desk .pip-divider {width:100%;margin:0;border:0;border-top:1px solid #ffffff1a}
+.pip-walker {
+  --pip-size:64px;position:fixed;inset:0 auto auto 0;z-index:13;isolation:isolate;
+  width:var(--pip-size);height:var(--pip-size);pointer-events:none;
+}
+body .pip-walker .pip-buddy,body .pip-walker .pip-buddy:is(:hover,:active,:focus){
+  display:block;position:relative;pointer-events:auto;
+  width:100%;height:100%;min-width:0;min-height:0;padding:0;border:0;border-radius:45%;
+  background:none;box-shadow:none;transform:none;overflow:visible;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+body .pip-walker:is(.guest,.celebrating,.over-control,.returning) .pip-buddy {pointer-events:none}
+html body .pip-walker .pip-buddy {cursor:grab!important}
+html body .pip-walker.carried .pip-buddy {cursor:grabbing!important}
+.pip-walker.carried {z-index:1001}
+.pip-walker .pip-art {pointer-events:none}
+.pip-art,.pip-art svg {display:block;width:100%;height:100%;overflow:visible}
+.pip-art svg {filter:drop-shadow(0 3px 3px #22132152)}
+.pip-walker.go-left .pip-art {transform:scaleX(-1)}
+.pip-art svg .pip-shadow {transform-origin:40px 73px}
+.pip-body {transform-origin:40px 63px}
+.pip-eyes {transform-origin:41px 36px}
+.pip-arm-r {transform-origin:63px 47px}
+.pip-arm-l {transform-origin:17px 47px}
+.pip-foot-l {transform-origin:32px 57px}
+.pip-foot-r {transform-origin:48px 57px}
+.pip-sprout {transform-origin:43px 15px}
+.pip-walker .pip-smile,.pip-walker:is(.speaking,:hover) .pip-eyes {display:none}
+.pip-walker:is(.speaking,:hover) .pip-smile {display:block}
+.pip-walker.walking .pip-face-parts {transform:translateX(4px)}
+.pip-ponder,.pip-surprise,.pip-spins,.pip-walker:is(.carried,.dizzy) :is(.pip-smile,.pip-eyes),
+.pip-walker:is(.returning,.carried) .pip-shadow {display:none}
+.pip-walker.carried:not(.dizzy) .pip-surprise,.pip-walker.dizzy .pip-spins {display:block}
+.pip-walker.carried .pip-arm-l {transform:rotate(48deg)}
+.pip-walker.carried .pip-arm-r {transform:rotate(-48deg)}
+.pip-walker.landed:not(.dizzy) .pip-smile {display:block}
+.pip-walker.landed .pip-eyes {display:none}
+.pip-walker.chatting {z-index:55}
+.pip-walker.chatting .pip-buddy {cursor:pointer!important}
+.pip-stage .pip-smile,.pip-walker.chatting:not([data-mood=talking]) .pip-smile,
+:is(.pip-stage,.pip-walker)[data-mood] .pip-smile {display:none}
+.pip-walker.chatting:not([data-mood]) .pip-eyes {display:block}
+:is(.pip-stage,.pip-walker)[data-mood=thinking] .pip-ponder,
+:is(.pip-stage,.pip-walker)[data-mood=talking] .pip-smile {display:block}
+:is(.pip-stage,.pip-walker):is([data-mood=thinking],[data-mood=talking]) .pip-eyes {display:none}
+:is(.pip-stage,.pip-walker)[data-mood=thinking] .pip-arm-r {transform:rotate(125deg);animation:none}
+.pip-stage .pip-art {height:60%;max-height:200px;aspect-ratio:1;width:auto}
+.pip-stage .pip-art svg {filter:drop-shadow(0 8px 12px #150e20a6)}
+.pip-stage .pip-shadow {display:none}
+@media(prefers-reduced-motion:no-preference){
+  .pip-stage .pip-art {animation:pip-float 2.7s ease-in-out infinite alternate}
+  .pip-stage .pip-sprout {animation:buddy-leaf 1.6s ease-in-out infinite alternate}
+  .pip-stage[data-mood=ready]:hover .pip-arm-l {animation:pip-hi .4s alternate infinite}
+  :is(.pip-stage,.pip-walker)[data-mood=thinking] .pip-body {animation:pip-contemplate 1.2s ease-in-out infinite alternate}
+  :is(.pip-stage,.pip-walker)[data-mood=talking] .pip-body {animation:buddy-bob .48s ease-in-out infinite}
+  :is(.pip-stage,.pip-walker)[data-mood=talking] .pip-smile path:last-child {transform-origin:41px 41px;animation:pip-mouth .16s ease-in-out infinite alternate}
+  :is(.pip-stage,.pip-walker)[data-mood=talking] .pip-arm-r {animation:buddy-wave .4s ease-in-out alternate infinite}
+  @keyframes pip-float {from{transform:translateY(3%) rotate(-3deg)}to{transform:translateY(-3%) rotate(3deg)}}
+  @keyframes pip-hi {from{transform:rotate(80deg)}to{transform:rotate(125deg)}}
+  @keyframes pip-contemplate {from{transform:rotate(-8deg)}to{transform:rotate(5deg) translateY(-3px)}}
+  @keyframes pip-mouth {to{transform:scaleY(.24)}}
+}
+.pip-words {
+  position:absolute;bottom:calc(100% + 9px);width:max-content;max-width:min(260px,calc(100vw - 16px));
+  background:linear-gradient(120deg,#2f232b,#221b26);box-shadow:0 8px 25px #160d2140;
+  color:#fff4ed;border:1px solid #ffd9c64a;border-radius:17px;padding:11px 16px;
+  font:460 15px/1.38 Outfit,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;
+  transform-origin:var(--tail) 100%;
+}
+.pip-words::after {
+  content:'';position:absolute;bottom:-6px;left:calc(var(--tail) - 6px);height:10px;width:10px;
+  border:solid #ffd9c64a;border-width:0 1px 1px 0;background:#271e28;transform:rotate(45deg);
+}
+.pip-words[data-side] {bottom:0}
+.pip-words[data-side=below] {bottom:auto;top:calc(100% + 9px);transform-origin:var(--tail) 0}
+.pip-words[data-side=below]::after {bottom:auto;top:-6px;transform:rotate(225deg)}
+.pip-words[data-side=right]::after {bottom:20px;left:-6px;transform:rotate(135deg)}
+.pip-words[data-side=left]::after {bottom:20px;left:auto;right:-6px;transform:rotate(-45deg)}
+.pip-balloon {
+  display:none;position:absolute;width:43px;height:49px;bottom:calc(100% + 31px);left:11px;
+  border:2px solid #432037;border-radius:50% 50% 48% 48% / 45% 45% 58% 58%;
+  background:radial-gradient(ellipse at 31% 20%,#fff8dc 3%,transparent 16%),linear-gradient(135deg,#ffcc93 10%,#ff8f85 58%,#d0537a 98%);
+  box-shadow:inset 2px 1px 0 #fff6,0 5px 12px #34142726;transform-origin:50% 86px;
+}
+.pip-balloon::after {content:'';position:absolute;top:100%;left:19px;height:52px;width:2px;background:#ffddbc;box-shadow:1px 0 #372133}
+.pip-balloon::before {content:'';position:absolute;top:97%;left:14px;border:6px solid transparent;border-bottom:9px solid #ee8a84;transform:translateY(-2px);z-index:1}
+.pip-words strong {display:block;color:#ffc9aa;font:600 14px/1.4 Outfit;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pip-party {position:absolute;top:32%;left:50%;display:none;z-index:-1}
+.pip-party i {position:absolute;width:7px;height:10px;border-radius:2px;background:#ffb993}
+.pip-party i:nth-child(3n) {background:#bfa0ff}
+.pip-party i:nth-child(3n+2) {background:#86eccf}
+.pip-party i:nth-child(even) {border-radius:50%;height:7px}
+@media(max-width:520px),(max-height:500px){
+  .pip-walker {--pip-size:44px}
+  .pip-words {font-size:14px;max-width:min(218px,calc(100vw - 16px))}
+}
+@media(prefers-reduced-motion:no-preference){
+  .flying .pip-balloon {display:block;animation:balloon-ride 8.5s ease both}
+  .flying .pip-shadow {opacity:0}
+  .flying .pip-body {animation:buddy-leaf 1.4s ease-in-out infinite alternate}
+  .flying .pip-arm-r {transform:rotate(-97deg)}
+  .flying .pip-foot-r {animation:buddy-step .95s linear infinite}
+  @keyframes balloon-ride {
+    0%,100% {opacity:0;transform:scale(.2)}
+    8%,93% {opacity:1;transform:rotate(6deg)}
+    33%,74% {transform:rotate(-7deg)}
+    55% {transform:rotate(10deg)}
+  }
+  .pip-walker:not([hidden]) .pip-buddy {animation:buddy-arrive .32s ease-out}
+  .pip-body {animation:buddy-breathe 2.5s ease-in-out infinite}
+  .pip-eyes {animation:buddy-blink 4.6s linear infinite}
+  .pip-walker .pip-sprout {animation:buddy-leaf 2s ease-in-out infinite alternate}
+  .walking .pip-body {animation:buddy-bob .38s ease-in-out infinite}
+  .walking .pip-foot-l,.walking .pip-foot-r {animation:buddy-step .76s linear infinite}
+  .walking .pip-foot-r {animation-delay:-.38s}
+  .walking .pip-sprout {animation-duration:.34s}
+  .pip-walker:is(.speaking,:hover) .pip-arm-r {animation:buddy-wave .32s ease-in-out alternate infinite}
+  .pip-walker.speaking .pip-body {animation:buddy-bob .48s ease-in-out 2}
+  .pip-walker.carried .pip-buddy {animation:none}
+  .pip-walker.carried .pip-art svg {transform-origin:40px 12px;transform:rotate(var(--swing,0deg));transition:transform .14s ease-out}
+  .pip-walker.carried .pip-body {animation:buddy-dangle .55s ease-in-out alternate infinite}
+  .pip-walker.carried .pip-arm-r {animation:none}
+  .pip-walker.carried .pip-foot-l,.pip-walker.carried .pip-foot-r {animation:buddy-kick .23s ease-in-out infinite alternate}
+  .pip-walker.carried .pip-foot-r {animation-delay:-.23s}
+  .pip-walker.carried .pip-sprout {animation-duration:.24s}
+  .pip-walker.landed .pip-art svg {transform-origin:40px 72px;animation:buddy-land .67s both}
+  .pip-walker.dizzy .pip-body {animation:buddy-woozy .38s ease-in-out infinite alternate}
+  .pip-walker.returning .pip-arm-l {transform:rotate(70deg)}
+  .pip-walker.returning .pip-arm-r {transform:rotate(-70deg)}
+  @keyframes buddy-dangle {from{transform:translateY(1px) rotate(-6deg)}to{transform:translateY(4px) rotate(6deg)}}
+  @keyframes buddy-kick {from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+  @keyframes buddy-woozy {from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+  @keyframes buddy-land {
+    0% {transform:scale(.9,1.08)}
+    16% {transform:scale(1.23,.73);animation-timing-function:ease-out}
+    46% {transform:translateY(-16px) scale(.94,1.06);animation-timing-function:ease-in}
+    72% {transform:scale(1.12,.88)}
+    88% {transform:translateY(-3px)}
+    100% {transform:none}
+  }
+  .pip-walker.celebrating .pip-arm-l {transform:rotate(98deg)}
+  .pip-walker.celebrating .pip-art svg {animation:buddy-hop .53s ease-in-out 3;transform-origin:50% 90%}
+  .pip-walker.celebrating .pip-shadow {opacity:0}
+  .pip-walker.celebrating .pip-party {display:block}
+  .pip-party i {animation:buddy-party 1.15s calc(var(--i)*.038s) ease-out 2 both}
+  .pip-words {animation:buddy-arrive .28s cubic-bezier(.18,.85,.4,1.35)}
+  @keyframes buddy-arrive {from{opacity:0;transform:translateY(9px) scale(.85)}}
+  @keyframes buddy-breathe {50%{transform:scale(.98,1.035)}}
+  @keyframes buddy-blink {0%,39%,42%,86%,89%,100%{transform:scaleY(1)}40.5%,87.5%{transform:scaleY(.08)}}
+  @keyframes buddy-leaf {from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+  @keyframes buddy-bob {50%{transform:translateY(-3px) rotate(3deg)}}
+  @keyframes buddy-step {
+    0%{transform:translate(6px,0)}
+    50%{transform:translate(-6px,0)}
+    75%{transform:translate(0,-6px) rotate(-19deg)}
+    100%{transform:translate(6px,0)}
+  }
+  @keyframes buddy-wave {from{transform:rotate(-80deg)}to{transform:rotate(-129deg)}}
+  @keyframes buddy-hop {
+    15%{transform:scale(1.07,.9)}
+    45%{transform:translateY(-15px) rotate(-9deg)}
+    82%{transform:scale(1.08,.9)}
+  }
+  @keyframes buddy-party {
+    from{opacity:0;transform:rotate(calc(var(--i)*40deg)) translateY(-10px)}
+    20%{opacity:1}
+    to{opacity:0;transform:rotate(calc(var(--i)*40deg)) translateY(-83px) rotate(180deg)}
+  }
+}
+@media(forced-colors:active){
+ .pip-words {background:Canvas;color:CanvasText;border-color:CanvasText}
+ .pip-art svg {forced-color-adjust:none}
+}

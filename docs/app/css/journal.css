@@ -1,0 +1,129 @@
+/* Match the library desk, keeping the selected day visible while writing. */
+.journal-desk {
+  grid-template:clamp(100px,23cqh,194px) minmax(0,1fr) /
+    clamp(274px,23%,340px) minmax(0,1fr) clamp(272px,25%,380px);
+}
+.journal-desk .study-pane {overflow:hidden}
+.journal-archive {grid-area:1 / 1 / 3 / 2}
+.journal-banner {
+  grid-area:1 / 2 / 2 / -1;--art:url('../assets/moonlight.webp');
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  background-position:center 54%;isolation:isolate;
+}
+.journal-banner .studio-kicker {color:#ffd5b7}
+.journal-banner .journal-time {display:flex;align-items:center;gap:7px;margin-top:9px;color:#efe3dd;font-size:14px}
+.journal-writing {grid-area:2 / 2}
+.journal-dailies {grid-area:2 / 3;--course:var(--mint)}
+.journal-desk .study-head h2 {min-width:0}
+.journal-calendar {padding-bottom:var(--gap);border-bottom:1px solid var(--border)}
+.journal-calendar strong {flex:1;font:550 clamp(16px,1.45cqw,21px) Outfit;letter-spacing:-.4px}
+.journal-week,.journal-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.journal-week {margin:12px 0 5px;font:500 12px Outfit;color:var(--secondary)}
+#screen .journal-days button {
+  position:relative;height:clamp(25px,5.5cqh,42px);min-height:0;
+  background:transparent;border:0;color:var(--paper);padding:0;font:450 14px Outfit;
+}
+#screen .journal-days [aria-current=date] {color:var(--apricot);font-weight:650}
+#screen .journal-days button:hover {background:#ffffff10}
+#screen .journal-days [aria-pressed=true] {background:var(--apricot);color:#251c1e;font-weight:600}
+.journal-days .has-entry::after {
+  content:'';position:absolute;bottom:6%;left:50%;translate:-50% 0;
+  width:4px;height:4px;border-radius:50%;background:var(--mint);
+}
+.journal-days [aria-pressed=true]::after {background:#34271f}
+.journal-archive .library-search {height:36px}
+#screen .journal-history {
+  width:100%;min-height:0;padding:0 8px;color:var(--secondary);background:none;
+  text-align:left;border:0;border-bottom:1px solid var(--border);
+}
+#screen .journal-history:hover {background:#ffffff09}
+#screen .journal-history[aria-pressed=true] {background:#ffc59e12;color:var(--apricot)}
+.journal-history[aria-pressed=true] strong {color:var(--apricot)}
+.journal-feeling,.journal-moods,.journal-writing footer,.journal-total,.journal-dailies form label {
+  display:flex;align-items:center;gap:10px;color:var(--secondary);font:450 14px Outfit;
+}
+.journal-feeling,.journal-writing footer {justify-content:space-between}
+.journal-feeling {flex-wrap:wrap;gap:5px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.journal-moods {gap:4px}
+#screen .journal-face {
+  display:grid;place-items:center;padding:0;width:34px;height:34px;min-height:0;border:0;
+  background:none;color:var(--secondary);
+}
+.journal-face .study-icon {width:23px;height:23px;stroke-width:1.65}
+#screen .journal-face:hover {background:#ffffff0e;color:var(--paper)}
+#screen .journal-face[aria-pressed=true] {color:var(--apricot);background:#ffc59e1c}
+#screen .journal-writing textarea {
+  resize:none;flex:1;min-height:0;box-shadow:none;outline:none;border:0;
+  background:transparent;color:var(--paper);padding:4px 0;
+  font:400 clamp(16px,1.17cqw,19px)/1.75 Outfit,sans-serif;caret-color:var(--apricot);
+  scrollbar-width:thin;scrollbar-color:#ffffff28 transparent;
+}
+.journal-writing textarea::placeholder {color:#b7a8a0}
+.journal-writing footer {font-size:13px;border-top:1px solid var(--border);padding-top:12px}
+.journal-writing footer [role=status] {color:var(--mint)}
+.journal-total>span:first-child {flex:none;font-size:13px}
+.journal-total .study-progress i {transition:width .3s var(--motion-ease)}
+.journal-daily {height:52px}
+.journal-desk input[type=checkbox] {width:17px;height:17px;flex:none;accent-color:var(--mint);cursor:pointer;margin:0}
+.journal-daily input:checked+button strong {color:var(--secondary);text-decoration:line-through}
+.journal-daily .study-text small {font-size:12px;margin-top:1px}
+.journal-dailies form label {width:max-content;cursor:pointer;margin-top:11px;font-size:13px}
+.journal-dailies form label input {width:15px;height:15px}
+.journal-dailies form,.journal-writing footer,.journal-moods {flex:none}
+.journal-archive .study-head,.journal-dailies .study-head {gap:4px}
+@container desk (height < 510px) {
+  .journal-desk {grid-template-rows:78px minmax(0,1fr)}
+  .journal-calendar {padding-bottom:6px}
+  .journal-week {margin:4px 0}
+  .journal-feeling,.journal-writing footer {padding-block:2px}
+  .journal-dailies form label {margin-top:5px}
+  .journal-banner .journal-time {display:none}
+}
+@container desk (width < 980px) or (height < 420px) {
+  .journal-desk {grid-template:clamp(68px,18cqh,135px) auto minmax(0,1fr) / minmax(0,1fr);gap:9px}
+  .journal-desk .study-tabs {display:flex;gap:4px}
+  .journal-banner {grid-area:1 / 1}
+  .journal-desk .study-pane {grid-area:3 / 1}
+  .journal-desk:not([data-pane=write]) .journal-writing,
+  .journal-desk:not([data-pane=daily]) .journal-dailies,
+  .journal-desk:not([data-pane=history]) .journal-archive {display:none}
+  .journal-calendar {width:min(100%,400px);align-self:center}
+  .journal-banner .journal-time {display:none}
+}
+@container desk ((width < 980px) and (height < 570px)) or (height < 420px) {
+  .journal-calendar {display:none}
+}
+@container desk (width < 415px) {
+  .journal-banner h2 {font-size:clamp(16px,5.5cqw,21px)}
+  .journal-feeling {font-size:12px}
+  .journal-moods {gap:0}
+  #screen .journal-face {width:30px}
+}
+@container desk (height < 235px){.journal-archive .library-search {display:none}}
+@container desk (height < 345px) {
+  .journal-desk {grid-template-rows:34px auto minmax(0,1fr);gap:4px}
+  .journal-desk .journal-banner {padding:3px 10px}
+  .journal-banner .studio-kicker,.journal-feeling>span,.journal-writing .study-head h2,
+  .journal-writing footer,.journal-total {display:none}
+  .journal-desk .journal-banner h2 {margin:0;font-size:16px}
+  .journal-writing {position:relative}
+  .journal-writing .study-head {position:absolute;right:8px;top:4px}
+  .journal-desk .study-pane {gap:3px;padding:4px 10px}
+  .journal-dailies form {display:flex;align-items:center;gap:8px}
+  .journal-dailies .study-capture {flex:1}
+  .journal-dailies form label {font-size:11px;margin:0}
+}
+[data-route=journal] .workspace-tools .picker-field {width:34px;flex:none}
+#screen .workspace-tools .picker-trigger {
+  justify-content:center;gap:0;min-height:32px;height:32px;padding:0;
+  color:var(--secondary);font-size:0;border:0;background:transparent;
+}
+#screen .workspace-tools .picker-trigger:hover {color:var(--paper);background:#ffffff10}
+[data-route=journal] .workspace-tools>input[type=date] {max-width:140px}
+@media(max-width:500px) {
+  [data-route=journal] .workspace-bar {padding:7px;gap:6px}
+  [data-route=journal] .workspace-bar h1 {font-size:19px}
+  [data-route=journal] .workspace-tools {gap:2px}
+  [data-route=journal] .workspace-tools>input[type=date] {max-width:36px;padding:5px}
+}
+@media(prefers-reduced-motion:reduce){.journal-total .study-progress i {transition:none}}

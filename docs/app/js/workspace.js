@@ -1,14 +1,17 @@
-import {createBackup,validateBackup} from './backup.js?v=2.6.1';
-import {STORES,all,transact,databaseEvents} from './db.js?v=2.6.1';
-import {h,button,toast,confirmAction} from './dom.js?v=2.6.1';
-import {running} from './timer.js?v=2.6.1';
-import {recoveredTimer} from './workspace-core.js?v=2.6.1';
+import {createBackup,validateBackup} from './backup.js?v=2.7.0';
+import {STORES,all,transact,databaseEvents} from './db.js?v=2.7.0';
+import {h,button,toast,confirmAction} from './dom.js?v=2.7.0';
+import {running} from './timer.js?v=2.7.0';
+import {journalPrefix} from './journal-core.js?v=2.7.0';
+import {recoveredTimer} from './workspace-core.js?v=2.7.0';
 
 let connection=null,revision='',paused=false,pending=false,busy=false,queued,lastError='',lastSnapshot='';
 const endpoint='/_stillroom/workspace';
 async function metadata(){const response=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(4000)});if(!response.ok)throw new Error('Windows recovery copy is unavailable.');connection=await response.json();return connection;}
 async function hasWorkspace(){
-  const content=await Promise.all(STORES.filter(s=>s!=='settings'&&s!=='blobs').map(all));return content.some(records=>records.length>0);
+  const content=await Promise.all(STORES.filter(s=>s!=='settings'&&s!=='blobs').map(all));
+  if(content.some(records=>records.length>0))return true;
+  return (await all('settings')).some(record=>record.key.startsWith(journalPrefix));
 }
 async function restore(){
   if(running())throw new Error('Pause the timer before restoring a workspace.');
@@ -50,8 +53,13 @@ export async function initWorkspace(){
     paused=true;
     // Let the owner choose recovery; an intentionally empty workspace is never
     // silently replaced and cannot immediately erase the saved recovery copy.
-    const notice=h('div',{class:'toast',role:'status'},h('span',{},'A saved Windows workspace is available.'),button('Restore my data',async()=>{await restore();location.reload()},'small primary'),button('Keep this empty workspace',async()=>{await metadata();revision=connection.revision;paused=false;if(await save())notice.remove()},'small'));
-    document.getElementById('toasts').append(notice);
+    const restoreButton=button('Restore workspace',async()=>{restoreButton.disabled=true;restoreButton.textContent='Restoring…';try{await restore();location.reload()}finally{restoreButton.disabled=false;restoreButton.textContent='Restore workspace'}},'workspace-notice-restore primary');
+    const notice=h('aside',{class:'workspace-notice',role:'status','aria-label':'Windows workspace recovery'},
+      h('span',{class:'workspace-notice-symbol','aria-hidden':'true'},'↺'),
+      h('div',{class:'workspace-notice-copy'},h('strong',{},'Pick up where you left off'),h('p',{},'Your saved tasks and notes are ready to restore.')),
+      h('div',{class:'workspace-notice-actions'},restoreButton,button('Keep this workspace',async()=>{await metadata();revision=connection.revision;paused=false;if(await save())notice.remove()},'workspace-notice-secondary')),
+      button('×',()=>notice.remove(),'workspace-notice-close',{'aria-label':'Dismiss recovery notice. Recovery remains available in Backup.'}));
+    document.getElementById('main').prepend(notice);
   }
   window.addEventListener('desktop-backup-dialog',event=>{
     const info=h('p',{class:'muted small-text'},connection.available?`Windows recovery copy: ${new Date(connection.savedAt).toLocaleString()}. ${connection.tasks} tasks, ${connection.notes} files/notes.`:'A recovery copy is saved automatically outside the app folder.');

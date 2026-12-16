@@ -1,4 +1,4 @@
-import {digitReel,motionEase} from './motion-core.js?v=2.6.1';
+import {digitReel,motionEase} from './motion-core.js?v=2.7.0';
 
 const clocks=new WeakMap();
 const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -18,13 +18,20 @@ export function renderMotionClock(node,value,{secret=false,from=null,direction=1
   state={value:'',secret,cells,animations:new Set()};clocks.set(node,state);node.replaceChildren(face);
  }
  state.value=value;node.dataset.clockValue=value;node.setAttribute('aria-label',`${value} ${elapsed?'elapsed':'remaining'}`);
+ // A format change preserves the first two groups and reveals the new pair separately.
+ const switching=from&&from.split(':').length!==value.split(':').length;
+ const origin=switching?from.split(':').slice(0,2).join(':').padStart(value.indexOf(':')+3,'0').slice(-(value.indexOf(':')+3)):from?.padStart(value.length,'0');
  state.cells.forEach((cell,index)=>{
   cell.digit=value[index];if(!cell.track)return;
-  const previous=from?.padStart(value.length,'0')[index];
-  const sequence=roll&&/^[0-9]$/.test(previous)?digitReel(previous,cell.digit,index,direction):[Number(cell.digit)];
+  const previous=origin?.[index];
+  let sequence=[Number(cell.digit)];
+  if(roll&&/^[0-9]$/.test(previous)){
+   if(!switching)sequence=digitReel(previous,cell.digit,index,direction);
+   else if(previous!==cell.digit)sequence.unshift(Number(previous));
+  }
   cell.track.replaceChildren(...sequence.map(digit=>span('clock-reel-digit',String(digit))));
   if(sequence.length===1)return;
-  const animation=cell.track.animate([{transform:'translateY(0)'},{transform:`translateY(-${(sequence.length-1)*1.12}em)`}],{duration:660+index*45,easing:motionEase,fill:'both'});
+  const animation=cell.track.animate([{transform:'translateY(0)'},{transform:`translateY(-${(sequence.length-1)*1.12}em)`}],{duration:switching?480+index*22:660+index*45,easing:motionEase,fill:'both'});
   state.animations.add(animation);
   animation.finished.then(()=>{
    if(!state.animations.delete(animation))return;

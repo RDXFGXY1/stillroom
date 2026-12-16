@@ -18,13 +18,49 @@
   <link rel="stylesheet" href="css/together.css">
   <link rel="stylesheet" href="css/together-chat.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/music.css">
+  <link rel="stylesheet" href="css/appearance.css">
+  <link rel="stylesheet" href="css/organizer.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/scenes.css">
+  <link rel="stylesheet" href="css/study.css">
+  <link rel="stylesheet" href="css/library.css">
+  <link rel="stylesheet" href="css/pickers.css">
+  <link rel="stylesheet" href="css/timer.css">
+  <link rel="stylesheet" href="css/timer-music.css">
+  <link rel="stylesheet" href="css/journal.css">
+  <link rel="stylesheet" href="css/listening.css">
+  <link rel="stylesheet" href="css/workspaces.css">
+  <link rel="stylesheet" href="css/study-desk.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/cursor.css">
+  <link rel="stylesheet" href="css/assistant.css">
+  <link rel="stylesheet" href="css/pip-companion.css">
 </head>
 <body data-route="timer">
   <a href="#main" class="skip-link">Skip to workspace</a>
-  <div class="scenery" aria-hidden="true"><video id="wallpaper" autoplay muted loop playsinline hidden></video><div class="scene-shade"></div></div>
+  <div class="scenery" aria-hidden="true"><video id="wallpaper" preload="auto" muted loop playsinline hidden></video><div class="scene-shade"></div></div>
   <header class="app-header"><a class="brand" href="#timer">stillroom</a><div class="header-actions"><button id="search-toggle" class="utility" type="button" title="Search (Ctrl+K)" aria-label="Search workspace">Search</button><button id="updates-toggle" class="utility" type="button" aria-label="Updates">Updates</button><button id="backup-toggle" class="utility" type="button" aria-label="Backups and data">Backup</button><div class="header-pill"><button id="load-video" type="button">Load video from PC</button><button id="fullscreen-toggle" type="button">Full screen</button></div></div></header>
   <main id="main" tabindex="-1"><div id="screen" aria-label="Study workspace"><p class="loading">Making a little room for you…</p></div></main>
-  <nav class="dock" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#modules">Modules</a><a id="solo-timer-dock" href="#timer" class="active" aria-current="page">Timer</a><a href="#tasks">Tasks</a><a href="#stats">Stats</a><a href="#notes">Notes</a><a href="#sounds">Sounds</a><a href="#scenes">Scenes</a></nav>
+  <nav class="dock" hidden aria-label="Main navigation">
+    <button type="button" class="nav-pin" aria-pressed="false" aria-label="Pin sidebar" title="Pin sidebar">
+      <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M13 9l3 3-3 3"/></svg>
+      <span>Pin sidebar</span>
+    </button>
+    <a id="solo-timer-dock" href="#timer">Timer</a>
+    <a href="#notes">Notes</a>
+    <a href="#tasks">Tasks</a>
+    <button type="button" class="nav-grid" aria-label="Workspaces" aria-expanded="false" aria-controls="workspace-links">
+      <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+      <span class="dock-tooltip" aria-hidden="true">Workspaces</span>
+    </button>
+    <div id="workspace-links">
+      <a href="#planner">Planner</a><a href="#modules">Modules</a><a href="#stats">Stats</a>
+      <a href="#journal">Journal</a><a href="#sounds">Sounds</a><a href="#scenes">Scenes</a>
+    </div>
+  </nav>
   <div id="now-playing" class="now-playing glass" hidden><div><strong id="now-playing-label"></strong><small>Background sound</small></div><button type="button" id="now-playing-toggle" class="primary">Pause</button></div>
   <div id="youtube-player" class="youtube-player glass" hidden></div>
   <audio id="audio-player" preload="none"></audio>

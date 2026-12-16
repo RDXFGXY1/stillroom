@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {clockSeconds,shouldRollClock,digitReel} from '../js/motion-core.js';
 import {renderMotionClock,finishClockMotion} from '../js/motion-clock.js';
-import {exitDialog,playScreenMotion,initMotion} from '../js/motion.js';
+import {exitDialog,playScreenMotion,initMotion,screenMotionTargets} from '../js/motion.js';
 
 test('only a mode or duration jump rolls the timer; ordinary ticks stay calm',()=>{
  assert.equal(clockSeconds('01:00:00'),3600);assert.equal(clockSeconds('120:00'),7200);
@@ -90,4 +90,40 @@ test('dock resize handling keeps the fixed dock separate from timer tab position
  t.after(()=>{if(previousWindow)Object.defineProperty(globalThis,'window',previousWindow);else delete globalThis.window;if(previousObserver)Object.defineProperty(globalThis,'ResizeObserver',previousObserver);else delete globalThis.ResizeObserver;});
  initMotion();assert.ok(classes.has('motion-dock'));assert.equal(classes.has('motion-tabs'),false);
  active.offsetLeft=180;handlers.resize();assert.equal(selection.style.transform,'translate(180px,8px)');
+});
+
+test('page transitions keep nested glass surfaces and every backdrop ancestor fully painted',t=>{
+ const dom=mockDOM(t),root=dom.node,nodes=[];document.querySelector=()=>null;
+ const append=(parent,blur=false)=>{const node=document.createElement('div');node.parentElement=parent;node.blur=blur;parent.append(node);nodes.push(node);return node;};
+ const wrapper=append(root),card=append(wrapper,true),copy=append(card),button=append(card),search=append(wrapper,true),input=append(search),title=append(root);
+ root.querySelector=()=>null;root.querySelectorAll=()=>nodes;
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'getComputedStyle');Object.defineProperty(globalThis,'getComputedStyle',{value:node=>({backdropFilter:node.blur?'blur(28px)':'none'}),configurable:true});
+ t.after(()=>{if(previous)Object.defineProperty(globalThis,'getComputedStyle',previous);else delete globalThis.getComputedStyle;});
+ assert.deepEqual(screenMotionTargets(root),[copy,button,input,title]);
+ // A newly inserted clear-glass card has neither blur nor a renderer marker
+ // yet. Its body must already stay painted on the very first navigation frame.
+ card.blur=false;card.matches=selector=>selector.includes('.glass');
+ assert.deepEqual(screenMotionTargets(root),[copy,button,input,title]);
+ for(const node of [root,wrapper,card,search])node.animate=()=>assert.fail('A glass surface or its ancestor must not fade during navigation.');
+ playScreenMotion(root,{key:'timer//'},'sounds//');assert.equal(dom.animations.length,4);
+ for(const animation of dom.animations){assert.equal(animation.frames.at(-1).opacity,1);assert.equal(animation.options.duration,340);animation.finish();}
+ dom.reduce(true);playScreenMotion(root,{key:'sounds//'},'tasks//');assert.equal(dom.animations.length,4);
+});
+
+test('stopwatch format change rolls only changed digits and keeps seconds separate',async t=>{
+ const {node,animations,reduce}=mockDOM(t);
+ renderMotionClock(node,'00:00:00',{secret:true,from:'25:00',elapsed:true});
+ assert.equal(node.children[0].children.length,8);
+ assert.equal(animations.length,2);
+ assert.equal(node.children[0].children.slice(5).map(n=>n.textContent).join(''),':00');
+ assert.equal(node.attrs.get('aria-label'),'00:00:00 elapsed');
+ for(const animation of animations)animation.finish();
+ await Promise.resolve();
+ assert.equal(node.children[0].textContent,'00:00:00');
+ renderMotionClock(node,'25:00',{from:'00:00:00'});
+ assert.equal(animations.length,4);
+ reduce(true);
+ renderMotionClock(node,'01:02:03',{from:'25:00',elapsed:true});
+ assert.equal(animations.length,4);
+ assert.equal(node.children[0].textContent,'01:02:03');
 });

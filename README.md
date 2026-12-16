@@ -1,4 +1,4 @@
-# Stillroom 2.6 — a little space to focus
+# Stillroom 2.7 — a little space to focus
 
 [Open Stillroom online](https://rdxfgxy1.github.io/stillroom/app/) or [visit the website](https://rdxfgxy1.github.io/stillroom/) for setup, portable, and extension downloads. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
 
@@ -6,7 +6,11 @@ A calm focus timer and study workspace for the web, Windows, and Chrome/Brave. I
 
 **Connected study plans:** modules have chapters, tasks, and steps backed by the same tasks as the Tasks tab. Add work directly, assign a chapter when editing a task, or import a whole chapter tree from YAML. Existing files and notes remain available. See [STUDY-PLANS.md](STUDY-PLANS.md) and the [example YAML](examples/module-study-plan.yaml).
 
+**New in 2.7** Open Pip for reminders and local planning. On Windows or the [Python preview](PREVIEW.md), choose Gemini (Google AI Studio) or Groq Cloud for optional Chat and AI Plan. Your API key stays in memory until refresh or close. Only submit text you want to share with the selected provider. Usage fees may apply. Right-click Pip to chat beside the timer.
+
 **New in 2.6:** elastic timer-mode and navigation pills, rolling digits when the duration changes, and smoother page, panel, dialog and control transitions. Normal ticks stay quiet, and reduced motion is respected.
+
+**Windows music preview:** a replacement Sounds player with YouTube search, a saved queue, favorites, seeking, and a mini player that stays with you across the workspace. Playback runs through a local yt-dlp helper. See [music setup and requirements](WINDOWS-APP.md#youtube-music-windows-preview).
 
 **Together private beta:** activated members can invite friends into shared-timer rooms, see who is studying and chat in a sliding side drawer. It works from the website, Windows app and extension. Solo study requires no account. Local tasks and notes are not uploaded or synchronized by Together. See [TOGETHER.md](TOGETHER.md) for the beta entrance and access requirements.
 
@@ -74,10 +78,10 @@ Use **Backup** in the header to export or merge a JSON backup. It includes tasks
 ## Local preview
 
 ```powershell
-python -m http.server 4173 --bind 127.0.0.1
+python scripts/serve-preview.py
 ```
 
-Open http://127.0.0.1:4173/index.html#timer. Preview data is separate from extension data. Chrome alarms and browser notifications are available only in the installed extension.
+Open http://127.0.0.1:8000/#timer. Preview data is separate from extension data. Chrome alarms and browser notifications are available only in the installed extension.
 
 ## Development
 

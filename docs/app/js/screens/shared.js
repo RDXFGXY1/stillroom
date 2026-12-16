@@ -1,8 +1,8 @@
-import {h,button,inputDialog,toast,confirmAction} from '../dom.js?v=2.6.1';
-import {folderLabel,taskLocation} from '../module-core.js?v=2.6.1';
-import {state,refresh,changed,stepsFor} from '../store.js?v=2.6.1';
-import {put,remove,transact,uid} from '../db.js?v=2.6.1';
-import {running,timer,selectTask} from '../timer.js?v=2.6.1';
+import {h,button,inputDialog,toast,confirmAction} from '../dom.js?v=2.7.0';
+import {folderLabel,taskLocation} from '../module-core.js?v=2.7.0';
+import {state,refresh,changed,stepsFor} from '../store.js?v=2.7.0';
+import {put,remove,transact,uid} from '../db.js?v=2.7.0';
+import {running,timer,selectTask} from '../timer.js?v=2.7.0';
 export const moduleOptions=()=>[{value:'',label:'No module'},...state.modules.map(m=>({value:m.id,label:m.name}))];
 export const folderOptions=(moduleId=null)=>[{value:'',label:'Top level'},...state.nodes.filter(n=>n.type==='folder'&&!n.archived&&(moduleId===null||n.moduleId===moduleId)).map(n=>({value:n.id,label:folderLabel(state,n)}))];
 export const afterChange=async()=>{await refresh();changed();};
@@ -41,8 +41,13 @@ export function editStep(taskId,step) {
 export async function toggleTask(task,done){await transact(['tasks','subtasks'],'readwrite',tx=>{tx.objectStore('tasks').put({...task,status:done?'done':'todo'});stepsFor(task.id).forEach(step=>tx.objectStore('subtasks').put({...step,done}));});await afterChange();}
 export async function toggleStep(step,done){const task=state.tasks.find(t=>t.id===step.taskId);const allDone=stepsFor(step.taskId).every(s=>s.id===step.id?done:s.done);await transact(['tasks','subtasks'],'readwrite',tx=>{tx.objectStore('subtasks').put({...step,done});if(task)tx.objectStore('tasks').put({...task,status:allDone?'done':'todo'});});await afterChange();}
 export function deleteTask(task){if(running())return toast('Pause the timer before deleting a task.',true);confirmAction('Delete task?',`Delete “${task.title}” and its steps?`,async()=>{if(running())throw new Error('Pause the timer first.');await transact(['tasks','subtasks'],'readwrite',tx=>{tx.objectStore('tasks').delete(task.id);stepsFor(task.id).forEach(s=>tx.objectStore('subtasks').delete(s.id));});if(timer.taskId===task.id)await selectTask('');await afterChange();});}
-export function editModule(module) {
-  inputDialog(module?'Edit module':'Add a module',[{name:'name',label:'Module name',required:true,value:module?.name,maxlength:100},{name:'color',label:'Color',type:'color',value:module?.color||'#b9a7f0'},{name:'examDate',label:'Exam date',type:'date',value:module?.examDate}],async values=>{await put('modules',{...values,name:values.name.trim(),id:module?.id||uid()});await afterChange();});
+export function editModule(module,{importPlan=false}={}) {
+  inputDialog(module?'Edit module':importPlan?'New module for YAML import':'Add a module',[{name:'name',label:'Module name',required:true,value:module?.name,maxlength:100},{name:'color',label:'Color',type:'color',value:module?.color||'#b9a7f0'},{name:'examDate',label:'Exam date',type:'date',value:module?.examDate}],async values=>{
+    const id=module?.id||uid();
+    await put('modules',{...values,name:values.name.trim(),id});
+    await afterChange();
+    if(importPlan)location.hash='#import/'+id;
+  });
 }
 export function deadlineForm(moduleId=''){inputDialog('Add deadline',[{name:'title',label:'Deadline',required:true},{name:'date',label:'Date',type:'date',required:true},{name:'moduleId',label:'Module',value:moduleId,options:moduleOptions()}],async values=>{await put('deadlines',{id:uid(),...values});await afterChange();});}
 export function stepRow(step,{select=false}={}) {

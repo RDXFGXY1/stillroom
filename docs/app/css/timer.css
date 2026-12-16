@@ -1,0 +1,306 @@
+/* The solo desk leaves the scene clear. Only the controls get a surface. */
+body[data-route="timer"] {
+  --desk-paper:#fff1e5; --desk-muted:#d8c9c1; --desk-line:#ffe7d526;
+  --desk-surface:#201c1ef5; --desk-shadow:0 5px 18px #110c1324;
+  --desk-accent:#ffc59e;
+}
+body[data-route="timer"] .brand {color:var(--desk-paper);text-shadow:0 2px 9px #150f16a6}
+body[data-route="timer"] .header-actions {
+  padding:4px;gap:1px;background:var(--desk-surface);border:1px solid var(--desk-line);
+  box-shadow:var(--desk-shadow);border-radius:13px;
+}
+body[data-route="timer"] .header-pill {
+  padding:0;gap:1px;border:0;background:none;backdrop-filter:none;box-shadow:none;
+}
+body[data-route="timer"]:not(.immersive) .header-pill::before {
+  content:'';height:18px;width:1px;background:var(--desk-line);margin:0 5px;
+}
+body[data-route="timer"] .header-actions button {
+  min-height:36px;padding-block:6px;border-radius:8px;font-weight:500;
+  color:var(--desk-muted);text-shadow:none;
+}
+body[data-route="timer"] .header-actions button:hover {background:#ffffff10;color:white}
+body[data-route="timer"] .header-pill #fullscreen-toggle {
+  color:var(--desk-paper);background:#ffffff0f;
+}
+body[data-route="timer"] .header-pill #fullscreen-toggle:hover {background:#ffffff20}
+@media(min-width:701px) {
+  body[data-route="timer"] .header-actions button {padding-inline:13px;font-size:13px}
+}
+
+#screen .solo-layout {
+  container-type:size;grid-template-columns:100%;grid-template-rows:minmax(0,1fr);
+  align-content:center;gap:0;
+}
+#screen .solo-hero {
+  /* Subtract stacked accessories before sizing the clock on narrow screens. */
+  --extra:calc(var(--steps-space,0px) + var(--player-space,0px));
+  --room:calc(100cqh - var(--extra));
+  --clock-size:min(36cqw,calc(.37 * var(--room)),248px);
+  --separation:clamp(6px,calc(.036 * var(--room)),34px);
+  --button-size:clamp(42px,calc(.094 * var(--room)),58px);
+  width:min(100%,980px);padding:0 0 var(--extra);gap:0;
+}
+#screen .solo-hero[data-mode="short"] {--desk-accent:#90d9c6}
+#screen .solo-hero[data-mode="long"] {--desk-accent:#c8b8ff}
+#screen .solo-hero[data-mode="stopwatch"] {--desk-accent:#accffc}
+#screen .solo-hero::before {
+  inset:0 -6%;background:radial-gradient(ellipse at 50% 48%,#0e091653,transparent 69%);
+}
+.timer-icon {
+  width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+body[data-route="timer"] .mode-tabs, .solo-hero .session-tools,
+body[data-route="timer"] .fullscreen-session {
+  width:max-content;max-width:100%;border:1px solid var(--desk-line);border-radius:14px;
+  background:var(--desk-surface);box-shadow:var(--desk-shadow);backdrop-filter:none;
+}
+body[data-route="timer"] .mode-tabs {padding:5px;gap:2px}
+body[data-route="timer"] .mode-tabs button {
+  min-height:clamp(36px,6.7cqh,43px);padding:7px clamp(19px,1.6vw,24px);
+  font:480 15px/1.25 Outfit,sans-serif;color:var(--desk-muted);border-radius:9px;
+}
+body[data-route="timer"] .mode-tabs button:hover:not(.active) {background:#ffffff0d;color:white}
+body[data-route="timer"] .mode-tabs .motion-selection,
+body[data-route="timer"] .mode-tabs button.active {
+  background:color-mix(in srgb,var(--desk-accent) 18%,#272124);color:var(--desk-paper);border-radius:9px;
+}
+body[data-route="timer"] .mode-tabs button.active {font-weight:560}
+.solo-hero .mode-tabs .motion-selection::before, .solo-hero .fullscreen-session::before {
+  content:'';display:inline-block;vertical-align:.13em;margin-right:8px;
+  border-radius:50%;width:6px;height:6px;background:var(--desk-accent);
+}
+
+.solo-hero .mode-tabs .motion-selection::before {
+  position:absolute;top:calc(50% - 3px);left:9px;margin:0;
+}
+/* Keep the reel mask and the secret colon target intact at every duration. */
+#screen .solo-hero .clock {
+  display:flex;align-items:center;justify-content:center;
+  height:calc(1.12 * var(--clock-size));margin:var(--separation) 0;
+  font-size:var(--clock-size);font-weight:505;color:#fffaf5;
+  text-shadow:0 3px 14px #10091844,0 1px 4px #12091830;
+}
+#screen .solo-hero .clock:not(.stopwatch):has(.clock-face>:nth-child(6)) {font-size:min(30cqw,var(--clock-size))}
+#screen .solo-hero .clock.stopwatch {font-size:min(24cqw,calc(.72 * var(--clock-size)))}
+#screen .solo-hero .clock.stopwatch:has(.clock-face>:nth-child(9)) {font-size:min(19cqw,calc(.66 * var(--clock-size)))}
+.solo-hero .clock-colon {
+  position:relative;color:transparent;text-shadow:none;flex-basis:.24em;width:.24em;
+}
+.solo-hero .clock-colon::before,.solo-hero .clock-colon::after {
+  content:'';position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);
+  background:#fffaf5;width:.092em;height:.092em;border-radius:50%;
+  box-shadow:0 2px 8px #10091844;pointer-events:none;
+}
+.solo-hero .clock-colon::after {top:65%}
+.solo-hero .timer-progress {position:relative;height:3px;margin-top:-3px;width:min(72%,320px);flex:none}
+.solo-hero .timer-progress::before,.solo-hero .timer-progress span {
+  content:'';position:absolute;inset:auto 0 var(--separation);height:3px;
+  border-radius:3px;background:#18121866;
+}
+.solo-hero .timer-progress span {
+  background:var(--desk-accent);transform-origin:left;transition:transform 900ms linear;
+}
+
+#screen .solo-hero>.timer-actions {
+  width:auto;gap:clamp(8px,1vw,13px);padding:0;background:none;border:0;
+}
+#screen .solo-hero .timer-actions button:is(.soft,.primary) {
+  position:relative;height:var(--button-size);min-height:0;min-width:0;padding:0;
+  width:var(--button-size);border:1px solid var(--desk-line);border-radius:14px;
+  color:var(--desk-paper);background:var(--desk-surface);box-shadow:var(--desk-shadow);
+  font:550 18px/1 Outfit,sans-serif;filter:none;
+}
+#screen .solo-hero .timer-actions button:not([hidden]),.play-content {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+}
+#screen .solo-hero .timer-actions .soft:hover {background:#393134}
+#screen .solo-hero .timer-actions button.timer-toggle {
+  width:clamp(135px,40cqw,186px);background:var(--desk-paper);color:#251f22;
+  border-color:transparent;
+}
+#screen .solo-hero .timer-actions button.timer-toggle:hover {background:#fff}
+#screen .solo-hero[data-running="true"] .timer-actions button.timer-toggle {
+  background:color-mix(in srgb,var(--desk-accent) 65%,#fffaf5);
+}
+#screen .solo-hero[data-running="true"] .timer-actions button.timer-toggle:hover {background:var(--desk-accent)}
+.solo-hero .icon-play {fill:currentColor;stroke-width:1}
+.solo-hero .icon-pause {stroke-width:3.5}
+.solo-hero [data-tip]::after {
+  content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;translate:-50% 3px;
+  padding:7px 10px;font:500 12px/1.25 Outfit,sans-serif;background:#211b1e;color:var(--desk-paper);
+  border:1px solid var(--desk-line);border-radius:8px;opacity:0;pointer-events:none;transition:.16s;
+}
+.solo-hero [data-tip]:is(:hover,:focus-visible)::after {opacity:1;translate:-50% 0;transition-delay:.24s}
+
+.solo-hero .session-tools {
+  display:flex;align-items:center;padding:4px;gap:3px;margin-top:var(--separation);
+  font:460 14px/1.3 Outfit,sans-serif;flex:none;border-radius:12px;
+}
+#screen .solo-hero .current-task,body[data-route="timer"] .study-plan {
+  display:flex;flex-direction:row;align-items:center;gap:8px;margin:0;min-height:36px;
+  padding:6px 12px;border:0;border-radius:8px;min-width:0;
+  font:inherit;color:var(--desk-paper);text-decoration:none;text-shadow:none;background:none;
+}
+#screen .solo-hero .current-task {flex:0 1 auto;max-width:none;transition:background-color .18s}
+#screen .solo-hero .current-task:hover,body[data-route="timer"] .study-plan:hover {background:#ffffff10}
+.solo-hero .task-copy {display:grid;min-width:0;max-width:clamp(135px,18vw,320px);text-align:left}
+.solo-hero .task-copy span {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.solo-hero .task-copy .current-step {font-size:12px;color:var(--desk-muted)}
+.solo-hero .session-tools .timer-icon {color:var(--desk-accent)}
+body[data-route="timer"] .study-plan {
+  position:relative;gap:0;padding:0;flex:none;cursor:pointer;
+}
+.solo-hero .study-plan::before {
+  content:'';position:absolute;left:-2px;width:1px;height:18px;background:var(--desk-line);
+}
+body[data-route="timer"] .study-plan .timer-icon {position:absolute;left:12px;pointer-events:none}
+body[data-route="timer"] .study-plan select {
+  background:transparent;color:inherit;padding:6px 10px 6px 37px;border:0;box-shadow:none;
+  min-height:36px;max-width:none;cursor:pointer;font:inherit;
+}
+body[data-route="timer"] .study-plan option {background-color:#262225;color:var(--desk-paper)}
+body[data-route="timer"] .study-plan option:hover {background-color:#43393b}
+body[data-route="timer"].immersive .study-plan,body[data-route="timer"].immersive .dock.icon-dock {display:none}
+body[data-route="timer"].immersive .fullscreen-session {
+  padding:9px 17px;font:500 16px/1.4 Outfit,sans-serif;letter-spacing:0;text-shadow:none;color:var(--desk-paper);
+}
+body[data-route="timer"].immersive #screen .solo-hero {--clock-size:min(37cqw,calc(.42 * var(--room)),315px)}
+body[data-route="timer"].immersive .task-copy {max-width:min(480px,70vw)}
+
+/* Supporting information stays at the edges of the desk. */
+.solo-layout :is(.pinned-note,.next-steps) {
+  box-sizing:border-box;overflow:hidden;width:min(22vw,280px);max-height:none;
+  padding:15px 17px;color:var(--desk-paper);background:var(--desk-surface);
+  border:1px solid var(--desk-line);border-radius:15px;box-shadow:var(--desk-shadow);
+}
+.solo-layout .eyebrow {
+  display:flex;align-items:center;gap:7px;font:550 13px/1.3 Outfit,sans-serif;
+  color:var(--desk-accent);letter-spacing:0;text-transform:none;margin:0 0 8px;
+}
+.solo-layout .pinned-note h3,.solo-layout .step-title {
+  min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+}
+.solo-layout .pinned-note h3 {margin:0;font:550 16px/1.4 Outfit,sans-serif}
+.solo-layout .pinned-note p {
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:13px;line-height:1.45;color:var(--desk-muted);margin:5px 0 9px;
+}
+.solo-layout .pinned-note a {font-size:12px;color:var(--desk-paper)}
+.solo-layout .next-steps .step-row {display:flex;align-items:center;gap:8px;padding:6px 0}
+.solo-layout .step-title {flex:1;text-align:left}
+.solo-layout .session-count {flex:none}
+@media(max-width:1100px) {
+  .solo-layout .pinned-note,.solo-layout .next-steps {width:21vw;padding:12px}
+  .solo-layout .pinned-note p {-webkit-line-clamp:1}
+  .solo-hero .task-copy {max-width:150px}
+}
+@media(max-width:899px) {
+  .solo-layout .next-steps {bottom:var(--player-space,0px);width:min(100%,380px);max-width:none;left:50%;translate:-50% 0;right:auto}
+  .solo-layout .next-steps .step-row {min-height:0;padding:4px 0;font-size:12px}
+  .solo-layout .next-steps .eyebrow {margin-bottom:3px}
+  .solo-layout:has(.next-steps) {--steps-space:120px}
+  #screen .solo-layout .solo-hero {--clock-size:min(36cqw,calc(.36 * var(--room)),calc((var(--room) - 154px) * .72))}
+}
+@media(max-width:700px) {
+  body[data-route="timer"] .header-actions button {min-width:32px;min-height:32px;padding:4px 7px}
+  .solo-hero .mode-tabs .motion-selection::before {left:6px}
+  body[data-route="timer"] .header-pill::before {display:none}
+  body[data-route="timer"] .mode-tabs button {font-size:13px;padding-inline:17px}
+}
+@media(max-width:490px) {
+  body[data-route="timer"] .mode-tabs {gap:0;padding:4px}
+  body[data-route="timer"] .mode-tabs button {font-size:clamp(11px,3.35vw,14px);padding-inline:1.9vw}
+  .solo-hero .mode-tabs .motion-selection::before {display:none}
+  .solo-hero .session-tools {font-size:clamp(11px,3.35vw,14px)}
+  #screen .solo-hero .current-task {gap:5px;padding-inline:7px}
+  body[data-route="timer"] .study-plan .timer-icon {left:7px}
+  body[data-route="timer"] .study-plan select {padding-left:28px;padding-right:6px;gap:5px}
+  .solo-hero .timer-actions .soft {font-size:16px}
+  .solo-hero .task-copy .current-step {font-size:11px}
+}
+@media(max-height:550px) {
+  body[data-route="timer"] {--header-height:52px;--dock-space:64px}
+  body[data-route="timer"].immersive {--dock-space:8px}
+  body[data-route="timer"] .dock.icon-dock {bottom:7px;padding:4px}
+  body[data-route="timer"] .dock.icon-dock a {min-height:36px;height:36px;padding:7px}
+  #screen .solo-layout .solo-hero {--clock-size:min(34cqw,calc(.33 * var(--room)),calc((var(--room) - 140px) * .82));--separation:clamp(5px,2.3cqh,10px);--button-size:39px}
+  body[data-route="timer"] .mode-tabs,.solo-hero .session-tools {padding:3px}
+  body[data-route="timer"] .mode-tabs button,#screen .solo-hero .current-task,body[data-route="timer"] .study-plan,
+  body[data-route="timer"] .study-plan select {min-height:30px;padding-block:3px;font-size:12px}
+  #screen .solo-hero .timer-actions button:is(.soft,.primary) {border-radius:10px;font-size:16px}
+}
+@media(max-width:899px) and (max-height:550px) {
+  .solo-layout:has(.next-steps) {--steps-space:0px}
+  .solo-layout .next-steps {display:none}
+}
+
+@media(max-height:380px) {
+  body[data-route="timer"] {--header-height:45px;--dock-space:56px}
+  body[data-route="timer"] main {padding-top:0}
+  body[data-route="timer"] .header-actions {padding:2px}
+  body[data-route="timer"] .header-actions button {height:32px;min-height:32px;padding-block:1px}
+  body[data-route="timer"] .mode-tabs button,#screen .solo-hero .current-task,body[data-route="timer"] .study-plan,
+  body[data-route="timer"] .study-plan select {min-height:26px;padding-block:1px}
+  #screen .solo-layout .solo-hero {--button-size:33px;--clock-size:min(31cqh,calc((var(--room) - 118px) * .8))}
+}
+@media(prefers-reduced-motion:reduce) {
+  .solo-hero .timer-progress span,.solo-hero [data-tip]::after,#screen .solo-hero .current-task {transition:none}
+}
+
+/* A four-slot set belongs to the solo clock, independent of task estimates. */
+.solo-hero .rounds {
+ display:flex;align-items:center;gap:6px;flex:none;padding:6px 7px 6px 15px;
+ margin-top:clamp(9px,2cqh,18px);border:1px solid var(--desk-line);border-radius:15px;
+ color:var(--desk-paper);background:#1e1921e8;box-shadow:var(--desk-shadow);
+}
+.round-label {margin-right:8px;font:500 14px Outfit}
+#screen .rounds .round-slot {
+ width:32px;min-height:0;height:32px;padding:0;display:grid;place-items:center;opacity:1;
+ border-radius:50%;border:1px solid #ffffff26;color:var(--desk-muted);background:#ffffff09;
+ font:540 14px Outfit;transition:background .23s,color .23s,border-color .23s;
+}
+#screen .rounds .round-slot:hover:enabled {background:#ffffff26}
+#screen .rounds .round-slot[aria-pressed=true] {color:#231c24;background:var(--desk-accent);box-shadow:0 0 0 2px #ffd8bd24}
+#screen .rounds .round-slot.done {color:#98ead2;background:#31504a;border-color:#84e2c880}
+#screen .rounds .round-slot.done[aria-pressed=true] {outline:1px solid #9aedd4;outline-offset:1px}
+.round-slot .timer-icon {stroke-width:2.5}
+body.immersive .solo-hero .rounds {display:none}
+@media(min-width:900px) and (min-height:560px){
+ body[data-route=timer]:not(.immersive) {--dock-space:var(--header-height)}
+ body:not(.immersive) .solo-layout .next-steps {right:0;bottom:10px;width:min(22vw,270px)}
+ body:not(.immersive) .solo-layout .pinned-note {top:0;bottom:auto}
+ body:not(.immersive) #screen .solo-layout:has(.pinned-note) .clock:not(.stopwatch) {font-size:min(17cqw,var(--clock-size))}
+ body:not(.immersive) #screen .solo-layout:has(.pinned-note) .clock.stopwatch {font-size:min(11cqw,calc(.72 * var(--clock-size)))}
+ body:not(.immersive) #screen .solo-layout:has(.pinned-note) .clock:not(.stopwatch):has(.clock-face>:nth-child(6)) {font-size:min(14cqw,var(--clock-size))}
+}
+@media(min-width:900px) and (max-width:1010px) and (min-height:560px){
+ body:not(.immersive) .solo-hero .task-copy {max-width:85px}
+ body:not(.immersive) .solo-layout .next-steps {width:20vw}
+}
+@media(max-height:680px){
+ #screen .solo-layout .solo-hero {--clock-size:min(33cqw,calc(.35 * var(--room)),calc((var(--room) - 202px)*.78));--separation:clamp(5px,2cqh,12px)}
+ .solo-hero .rounds {padding:4px 5px 4px 12px;margin-top:8px}
+ #screen .rounds .round-slot {width:27px;height:27px;font-size:12px}
+ .round-label {font-size:12px}
+}
+@media(max-width:899px) and (max-height:775px){
+ .solo-layout:has(.next-steps){--steps-space:0px}
+ .solo-layout .next-steps {display:none}
+}
+@media(min-width:520px) and (max-height:480px){
+ body[data-route=timer]:not(.immersive) #screen .solo-hero {
+  display:grid;grid-template-columns:minmax(0,1fr) 54%;grid-template-rows:auto auto auto auto;
+  justify-items:center;align-content:center;row-gap:6px;--clock-size:min(14cqw,32cqh);--button-size:34px;
+ }
+ .solo-hero .mode-tabs {grid-area:1 / 1 / 2 / 3}
+ #screen .solo-hero .clock {grid-area:2 / 1 / 5 / 2;margin:0}
+ .solo-hero .timer-progress {grid-area:4 / 1;align-self:end}
+ #screen .solo-hero .timer-actions {grid-area:2 / 2;gap:6px}
+ #screen .solo-hero .session-tools {grid-area:3 / 2;margin-top:0}
+ #screen .solo-hero .rounds {grid-area:4 / 2;margin-top:0}
+ #screen .solo-hero .current-task {padding-inline:6px}
+ .solo-hero .task-copy .current-step {display:none}
+}
+

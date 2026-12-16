@@ -1,0 +1,136 @@
+@font-face{font-family:'Lilita One';src:url('../fonts/LilitaOne-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+.org-icon {width:18px;height:18px;flex:0 0 18px;vertical-align:middle}
+.org-icon-button {padding:6px;min-height:30px;height:30px;width:30px;border-radius:9px;box-shadow:none;flex:none;border:0;color:#c2b7ca;background:transparent}
+.org-icon-button:hover:not(:disabled) {background:#ffffff13;color:#fff3e9}
+.org-icon-button.is-pinned {color:#ffd1b5;background:#ffd1b51c}
+.org-icon-button.is-pinned svg {fill:currentColor}
+
+/* The same dialog frame is used for editing, confirmations and utilities. */
+dialog.modal.org-modal {
+  --paper:#fff3e9;--secondary:#c2b7ca;--border:#f4e0ff24;--apricot:#ffd1b5;
+  --peach:var(--paper);--accent-ink:#2b2025;--muted:var(--secondary);
+  --inset:24px;--gap:17px;--control:44px;
+  background:#221e24;border:1px solid var(--border);border-radius:23px;padding:0;
+  box-shadow:0 28px 94px #0b071066;color:var(--paper);font:420 15px/1.4 Outfit,system-ui,sans-serif;
+  width:min(560px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;
+  overscroll-behavior:contain;scrollbar-width:thin;
+}
+dialog.modal.org-modal::backdrop {background:#100c186b;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+dialog.modal.org-modal>.panel-heading {
+  padding:20px var(--inset);margin:0 0 var(--gap);gap:14px;
+  background:linear-gradient(95deg,#201a2afa 6%,#241d34da 47%,#38254091),var(--scene-poster,url('../assets/dusk.svg')) center 49%/cover;
+  border-bottom:1px solid var(--border)
+}
+.org-modal>.panel-heading h2 {font:580 25px/1.2 Outfit,system-ui,sans-serif;text-transform:none;letter-spacing:-.65px;color:var(--paper);margin:0}
+.org-modal>.panel-heading>.icon-button {
+  border:1px solid #ffffff22;background:#17131e80;border-radius:50%;min-height:33px;width:33px;height:33px;
+  font:400 22px/1 Outfit;color:var(--paper);flex:none
+}
+.org-modal>.panel-heading>.icon-button:hover:not(:disabled) {background:#ffffff26}
+.org-modal .field {margin:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.org-modal .field>span {font:500 14px/1.3 Outfit;color:#ebdfec}
+.org-modal :is(input:not([type=color],[type=checkbox],[type=range]),select,textarea,.picker-field>.picker-trigger) {
+  min-width:0;max-width:100%;min-height:var(--control);padding:10px 13px;background:#16131a9e;
+  color:var(--paper);border:1px solid #f4e0ff29;border-radius:12px;font:420 15px/1.35 Outfit,system-ui,sans-serif;
+  text-overflow:ellipsis;
+}
+.org-modal :is(input,textarea)::placeholder,.org-modal .picker-field>.picker-trigger.is-empty {color:#b1a5b8}
+.org-modal :is(input:not([type=color]),select,textarea,.picker-field>.picker-trigger):focus-visible {
+  outline:0;border-color:#ffd1b599;box-shadow:0 0 0 3px #ffd1b511
+}
+.org-modal select option {background:#2b252f}
+.org-modal :is(:where(.form-stack)>.actions,.org-confirm-actions,.org-editor-actions,.org-editor-footer) {
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:16px var(--inset);
+  margin:3px 0 0;border-top:1px solid var(--border);background:#17141e55
+}
+.org-modal :is(.actions,.org-confirm-actions,.org-editor-actions,.org-editor-footer)>button:not(.org-icon-button),
+.org-modal .org-new-folder,.org-modal button.full {
+  border-radius:12px;font:500 15px/1.2 Outfit;min-height:40px;padding:9px 18px;background:#ffffff0a;border:1px solid #ffffff20;color:var(--paper)
+}
+.org-modal :is(.actions,.org-confirm-actions,.org-editor-actions,.org-editor-footer)>button:not(.org-icon-button):hover:enabled,
+.org-modal .org-new-folder:hover:enabled,.org-modal button.full:hover:enabled {background:#ffffff1a}
+dialog.org-modal :is(.actions,.org-editor-actions,.org-confirm-actions,.org-editor-footer)>button:is(.primary,.org-action):not(.org-confirm-cancel,.org-confirm-danger),
+dialog.org-modal button.full.primary {background:var(--paper);border-color:transparent;color:var(--accent-ink);font-weight:600;min-width:100px}
+dialog.org-modal :is(.actions,.org-editor-actions,.org-confirm-actions,.org-editor-footer)>button:is(.primary,.org-action):not(.org-confirm-cancel,.org-confirm-danger):hover:enabled,
+dialog.org-modal button.full.primary:hover:enabled {background:var(--apricot)}
+.org-modal :is(.org-editor-actions,.org-confirm-actions)>button:is(.org-danger,.org-confirm-danger) {
+  color:#ffb8ad;border-color:#ff988e45;background:#ff867615
+}
+.org-modal :is(.org-editor-actions,.org-confirm-actions)>button:is(.org-danger,.org-confirm-danger):hover:enabled {background:#ff86762b}
+dialog.org-modal.org-confirm {width:min(460px,calc(100% - 28px))}
+dialog.org-modal .org-confirm-description {margin:0;padding:0 var(--inset) var(--gap);color:var(--secondary);line-height:1.6}
+.org-modal :is(.form-stack,.org-folder-form,.org-item-form)>:is(.actions,.org-editor-actions,.org-editor-footer) {margin-inline:calc(-1 * var(--inset))}
+
+/* Text fields span the row. Related dates, times and selectors sit together. */
+.org-modal>.form-stack,.org-item-form,.org-folder-form {
+  padding:0 var(--inset);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap) 12px
+}
+.org-modal :is(.form-stack,.org-item-form,.org-folder-form)>* {grid-column:1/-1;min-width:0}
+.org-modal .form-stack>.field:is([data-field=moduleId],[data-field=taskId],[data-field=priority],[data-field=due],[data-field=folderId],[data-field=parentId],[data-field=destination],[data-field=hours],[data-field=date]) {grid-column:span 6}
+.org-modal .form-stack:has([data-field=start])>[data-field=date] {grid-column:span 5}
+.org-modal .form-stack>[data-field=start] {grid-column:span 4}
+.org-modal .form-stack:has([data-field=start])>[data-field=minutes] {grid-column:span 3}
+.org-modal .form-stack:has([data-field=sessions])>[data-field=title] {grid-column:span 7}
+.org-modal .form-stack>[data-field=sessions] {grid-column:span 5}
+.org-modal .form-stack textarea {min-height:min(205px,35dvh);line-height:1.6}
+.org-folder-fields {display:flex;gap:14px;align-items:center}
+.org-folder-fields input:not([type=color]) {flex:1}
+.org-description {color:var(--secondary);margin:0}
+.org-editor-top {display:flex;align-items:end;gap:12px}
+.org-editor-top .field {flex:1}
+.org-modal .org-new-folder {display:flex;white-space:nowrap;flex:none;padding-inline:12px;min-height:var(--control);font-size:14px}
+.org-task-options {display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,.78fr) minmax(144px,1fr);gap:12px;align-items:end}
+dialog.modal.org-note-modal {width:min(690px,calc(100% - 28px))}
+.org-modal textarea.org-note-content {
+  width:100%;min-height:64px;height:clamp(64px,38dvh,calc(100dvh - 385px));resize:none;line-height:1.7;
+  padding:14px 16px;font-size:16px;scrollbar-width:thin
+}
+.org-spacer {flex:1}
+.org-count,.org-date {color:var(--secondary);font-size:13px;font-variant-numeric:tabular-nums}
+.org-date {display:inline-flex;gap:6px;align-items:center}
+.org-date svg {width:14px;height:14px}
+.org-submit:disabled {opacity:.48}
+.org-editor-footer .org-icon-button svg {rotate:30deg}
+@media(max-width:545px){
+  dialog.modal.org-modal {--inset:16px;--gap:13px;--control:40px;border-radius:18px}
+  dialog.modal.org-modal>.panel-heading {padding-block:13px}
+  .org-modal>.panel-heading h2 {font-size:21px}
+  .org-modal .form-stack:has([data-field=start])>[data-field=date],.org-modal .form-stack>[data-field=sessions],
+  .org-modal .form-stack:has([data-field=sessions])>[data-field=title] {grid-column:1/-1}
+  .org-modal .form-stack>[data-field=start],.org-modal .form-stack:has([data-field=start])>[data-field=minutes] {grid-column:span 6}
+  .org-task-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .org-task-options>.field:last-child {grid-column:1/-1}
+  .org-date,.org-submit svg,.org-danger svg {display:none}
+  .org-modal .org-new-folder {padding-inline:8px;font-size:13px}
+  .org-modal .org-editor-actions>button:not(.org-icon-button) {font-size:13px;padding-inline:9px}
+  .org-modal .field>span {font-size:13px}
+  .org-modal .field :is(select,.picker-trigger) {padding-inline:9px;font-size:13px}
+}
+@media(max-width:390px){
+  .org-modal .form-stack:has([data-field=date]):not(:has([data-field=start])) :is([data-field=date],[data-field=hours],[data-field=moduleId]),
+  .org-modal .form-stack :is([data-field=priority],[data-field=due]) {grid-column:1/-1}
+  .org-modal .org-new-folder svg {display:none}
+  .org-modal .org-confirm-actions {gap:6px;flex-wrap:wrap}
+}
+@media(max-height:610px) {
+  dialog.modal.org-modal {--gap:10px;--inset:15px;--control:36px;max-height:calc(100dvh - 14px)}
+  dialog.modal.org-modal>.panel-heading {padding-block:8px}
+  .org-modal :is(input:not([type=color]),select,.picker-field>.picker-trigger) {padding-block:6px}
+  .org-modal :is(.org-editor-actions,.org-editor-footer,.actions,.org-confirm-actions) {padding-block:8px}
+  .org-modal .field {gap:4px}
+  .org-modal textarea.org-note-content {height:min(36dvh,calc(100dvh - 290px));padding-block:6px}
+}
+@media(max-height:465px) and (min-width:546px){
+  .org-modal .org-item-form>.field,.org-modal .org-editor-top {grid-column:span 6}
+  .org-modal .org-editor-top {gap:7px}
+  .org-modal .org-new-folder svg {display:none}
+  .org-modal textarea.org-note-content {height:calc(100dvh - 240px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  dialog.org-modal::backdrop {animation:soften .22s ease-out both}
+  dialog.org-modal[inert]::backdrop {animation:soften .15s ease-in reverse both}
+  @keyframes soften {from{opacity:0}to{opacity:1}}
+}
+@media(forced-colors:active){
+  dialog.modal.org-modal,dialog.modal.org-modal>.panel-heading {color:CanvasText;background:Canvas;border-color:CanvasText}
+}

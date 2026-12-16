@@ -31,6 +31,7 @@ type localServer struct {
 	root    *os.Root
 	done    chan error
 	discord *discordService
+	music   *musicService
 }
 
 func findAssets(explicit, executable string) (string, error) {
@@ -102,7 +103,7 @@ func newHandler(root *os.Root, host, version string, discord ...*discordService)
 	}
 	return newApplicationHandler(root, host, version, presence, nil)
 }
-func newApplicationHandler(root *os.Root, host, version string, discord *discordService, workspace *workspaceService) http.Handler {
+func newApplicationHandler(root *os.Root, host, version string, discord *discordService, workspace *workspaceService, music ...*musicService) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// An exact Host check prevents a public hostname from being rebound to this
 		// loopback server. The launcher never listens on a LAN interface.
@@ -118,6 +119,14 @@ func newApplicationHandler(root *os.Root, host, version string, discord *discord
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
 		w.Header().Set("Cache-Control", "no-cache")
+		if r.URL.Path == "/_stillroom/chat" || r.URL.Path == "/_stillroom/plan" {
+			servePip(w, r)
+			return
+		}
+		if len(music) > 0 && music[0] != nil && (r.URL.Path == "/_stillroom/music" || strings.HasPrefix(r.URL.Path, "/_stillroom/music/")) {
+			music[0].serve(w, r)
+			return
+		}
 		if workspace != nil && (r.URL.Path == "/_stillroom/workspace" || r.URL.Path == "/_stillroom/workspace/snapshot") {
 			workspace.serve(w, r)
 			return
@@ -193,8 +202,9 @@ func startServer(folder string, port int) (*localServer, error) {
 	host := listener.Addr().String()
 	discord := newDiscordService(discordConfigPath())
 	go discord.run()
-	server := &http.Server{Handler: newApplicationHandler(root, host, meta.Version, discord, newWorkspaceService(workspaceFolder())), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 60 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
-	local := &localServer{URL: "http://" + host, server: server, root: root, done: make(chan error, 1), discord: discord}
+	music := newMusicService()
+	server := &http.Server{Handler: newApplicationHandler(root, host, meta.Version, discord, newWorkspaceService(workspaceFolder()), music), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 60 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	local := &localServer{URL: "http://" + host, server: server, root: root, done: make(chan error, 1), discord: discord, music: music}
 	go func() {
 		err := server.Serve(listener)
 		if errors.Is(err, http.ErrServerClosed) {
@@ -206,6 +216,9 @@ func startServer(folder string, port int) (*localServer, error) {
 }
 
 func (s *localServer) close() {
+	if s.music != nil {
+		s.music.close()
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	if s.server.Shutdown(ctx) != nil {

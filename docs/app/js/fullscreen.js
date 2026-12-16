@@ -1,6 +1,6 @@
 const ease='cubic-bezier(.22,1,.36,1)';
 const duration=560;
-const morphSelector='.clock,.current-task,.timer-hero>.timer-actions,.next-steps,.now-playing:not([hidden])';
+const morphSelector='.clock,.current-task:not(.session-tools *),.session-tools,.timer-progress,.timer-hero>.timer-actions,.next-steps,.now-playing:not([hidden])';
 const chromeSelector='.mode-tabs,.study-plan,.dock,.pinned-note,.app-header .brand,.app-header .utility';
 
 // Animate live elements. Fullscreen promises and video decoding never block painting.
