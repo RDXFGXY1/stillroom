@@ -1,11 +1,11 @@
 import {read,transact,uid} from './db.js';
 export const DEFAULT_TIMER={mode:'focus',focusMinutes:15,preset:'15',remaining:900,round:0,finishedRounds:0,endAt:null,segmentStart:null,segmentLimit:0,stopwatchElapsed:0,stopwatchStartedAt:null,completed:0,taskId:'',subtaskId:'',moduleId:''};
-export const ROUND_COUNT=4;
+export const ROUND_COUNT=4, LONG_BREAK_MINUTES=30;
 export const setComplete=t=>t.finishedRounds===(1<<ROUND_COUNT)-1;
 export const roundDone=(t,index)=>Boolean(t.finishedRounds & (1<<index));
 export const breakLength=t=>t.preset==='15'&&t.focusMinutes===15?10:
   t.preset==='custom'&&t.breakMinutes>0?t.breakMinutes:Math.max(1,Math.round(t.focusMinutes/5));
-export const duration = t => t.mode==='short'?breakLength(t)*60:t.mode==='long'?Math.max(15,Math.round(t.focusMinutes/5)*3)*60:t.focusMinutes*60;
+export const duration = t => t.mode==='short'?breakLength(t)*60:t.mode==='long'?LONG_BREAK_MINUTES*60:t.focusMinutes*60;
 // The four visible slots are independent of lifetime stats. Only a finished
 // countdown earns a check. After a break, visit the next unfinished slot.
 export function advanceRound(t,completed){
@@ -14,6 +14,10 @@ export function advanceRound(t,completed){
     if(completed)t.finishedRounds=(t.finishedRounds||0)|(1<<current);
     t.advanceAfterBreak=true;
     t.mode='short';
+  }else if(t.mode==='short' && completed && setComplete(t)){
+    // Keep all four rounds visible until the extra rest ends or is skipped.
+    t.mode='long';
+    t.advanceAfterBreak=true;
   }else{
     if(setComplete(t)){
       t.round=0;t.finishedRounds=0;

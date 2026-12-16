@@ -1,4 +1,4 @@
-import {dayKey} from './store.js?v=2.7.0';
+import {dayKey} from './store.js?v=2.7.1';
 
 export const journalPrefix='journal:';
 export const entryKey=day=>journalPrefix+'entry:'+day;

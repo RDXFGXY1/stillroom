@@ -251,21 +251,27 @@ body[data-route="timer"].immersive .task-copy {max-width:min(480px,70vw)}
 
 /* A four-slot set belongs to the solo clock, independent of task estimates. */
 .solo-hero .rounds {
- display:flex;align-items:center;gap:6px;flex:none;padding:6px 7px 6px 15px;
- margin-top:clamp(9px,2cqh,18px);border:1px solid var(--desk-line);border-radius:15px;
- color:var(--desk-paper);background:#1e1921e8;box-shadow:var(--desk-shadow);
+ display:flex;align-items:center;gap:8px;flex:none;width:min(266px,96%);height:28px;
+ margin-top:clamp(9px,2cqh,18px);filter:drop-shadow(0 1px 3px #100c10aa);
 }
-.round-label {margin-right:8px;font:500 14px Outfit}
+.round-track {
+ display:flex;align-items:center;flex:1;min-width:0;height:14px;padding:0 2px;
+ border:1px solid #ffecdc44;border-radius:12px;background:#181317a8;
+}
 #screen .rounds .round-slot {
- width:32px;min-height:0;height:32px;padding:0;display:grid;place-items:center;opacity:1;
- border-radius:50%;border:1px solid #ffffff26;color:var(--desk-muted);background:#ffffff09;
- font:540 14px Outfit;transition:background .23s,color .23s,border-color .23s;
+ display:flex;align-items:center;flex:1;gap:4px;min-width:0;min-height:0;height:28px;
+ padding:0 2px;border:0;border-radius:7px;background:none;box-shadow:none;opacity:1;
 }
-#screen .rounds .round-slot:hover:enabled {background:#ffffff26}
-#screen .rounds .round-slot[aria-pressed=true] {color:#231c24;background:var(--desk-accent);box-shadow:0 0 0 2px #ffd8bd24}
-#screen .rounds .round-slot.done {color:#98ead2;background:#31504a;border-color:#84e2c880}
-#screen .rounds .round-slot.done[aria-pressed=true] {outline:1px solid #9aedd4;outline-offset:1px}
-.round-slot .timer-icon {stroke-width:2.5}
+#screen .rounds .long-rest {flex:0 0 44px}
+.round-slot span {
+ flex:3;height:4px;border-radius:4px;background:#fff2e54d;transition:background-color .22s;
+}
+.round-slot .rest-mark {flex:1}
+.round-slot.done span {background:#86d8c0}
+.solo-hero[data-mode=focus] .round-slot[aria-pressed=true] .focus-mark,
+.solo-hero[data-mode=short] .round-slot[aria-pressed=true] .rest-mark,
+.long-rest[aria-pressed=true] .rest-mark {background:var(--desk-accent)}
+#screen .rounds .round-slot:hover:enabled span {background:var(--desk-paper)}
 body.immersive .solo-hero .rounds {display:none}
 @media(min-width:900px) and (min-height:560px){
  body[data-route=timer]:not(.immersive) {--dock-space:var(--header-height)}
@@ -281,9 +287,7 @@ body.immersive .solo-hero .rounds {display:none}
 }
 @media(max-height:680px){
  #screen .solo-layout .solo-hero {--clock-size:min(33cqw,calc(.35 * var(--room)),calc((var(--room) - 202px)*.78));--separation:clamp(5px,2cqh,12px)}
- .solo-hero .rounds {padding:4px 5px 4px 12px;margin-top:8px}
- #screen .rounds .round-slot {width:27px;height:27px;font-size:12px}
- .round-label {font-size:12px}
+ .solo-hero .rounds {margin-top:8px}
 }
 @media(max-width:899px) and (max-height:775px){
  .solo-layout:has(.next-steps){--steps-space:0px}

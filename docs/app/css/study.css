@@ -291,3 +291,45 @@
 @media(max-width:365px) {
  #screen .workspace-tools:has(.file-switch) .study-small {padding-inline:5px}
 }
+
+/* YAML import uses the module workspace, with independent document panes. */
+.yaml-desk {grid-template:minmax(0,1fr) / minmax(0,1.35fr) minmax(340px,1fr)}
+.yaml-desk .study-pane {gap:clamp(8px,2cqh,16px)}
+.yaml-source {background:linear-gradient(135deg,#8971c223,transparent 50%),var(--surface)}
+.yaml-source.drag-over {border-color:var(--mint)}
+.yaml-tools,.yaml-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.yaml-tools {grid-template-columns:auto minmax(0,1fr)}
+.yaml-fields .field {display:grid;gap:5px;font:400 13px Outfit;color:var(--secondary);margin:0}
+.yaml-fields .field:last-child {grid-column:1/-1}
+#screen .yaml-desk select {height:36px;min-height:0;padding:0 10px;background-color:#19171f;border:1px solid var(--border);color:var(--paper);font:450 14px Outfit;border-radius:9px;width:100%}
+#screen .yaml-desk .yaml-drop {height:36px;border:1px dashed #ffdac657;color:var(--apricot)}
+#screen .yaml-code {
+ flex:1;min-height:0;width:100%;resize:none;border-radius:12px;border:1px solid var(--border);
+ padding:16px;background:#110f18b8;color:#f4e9fa;font:14px/1.75 Consolas,monospace;tab-size:2;
+}
+.yaml-status,.yaml-count {margin:0;font:450 13px/1.4 Outfit;color:var(--mint)}
+.yaml-status.error {color:#ffb4aa;white-space:pre-wrap;max-height:18cqh;overflow:auto;overflow-wrap:anywhere}
+.yaml-output>.study-head:nth-child(3) {border-top:1px solid var(--border);padding-top:12px}
+.yaml-preview {flex:1;overflow:auto;min-height:0;overflow-wrap:anywhere;scrollbar-width:thin;padding-right:6px}
+.yaml-chapter {border-left:2px solid #b9a7f075;padding-left:12px;margin:0 0 14px}
+#screen .yaml-chapter h3 {font:550 16px Outfit;color:#d5c7ff;text-transform:none;margin:0 0 8px}
+.yaml-task {padding:10px 12px;background:#ffffff08;border:1px solid #ffffff0e;border-radius:10px;margin-bottom:8px}
+.yaml-task strong {font:520 15px Outfit}
+.yaml-task .muted,.yaml-step {color:var(--secondary);font:400 13px/1.5 Outfit}
+.yaml-step {display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.yaml-step .muted {flex:none;color:var(--apricot)}
+.yaml-tabs {display:none}
+@container desk (max-width:720px){
+ .yaml-desk {grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+ .yaml-tabs {display:flex;gap:6px}
+ .yaml-desk[data-view=Editor] .yaml-output,.yaml-desk[data-view=Preview] .yaml-source {display:none}
+ #screen .yaml-tabs [aria-pressed=true] {background:var(--paper);color:#241e23}
+ .yaml-desk .study-head h2 {font-size:16px;gap:5px}
+}
+@container desk (max-height:440px){
+ .yaml-desk .study-pane {padding:8px;gap:6px}
+ .yaml-fields {gap:5px}
+ .yaml-output>.study-head:nth-child(3) {padding-top:3px}
+ .yaml-fields .field:last-child {display:flex;align-items:center}
+ .yaml-fields .field:last-child span {flex:none}
+}

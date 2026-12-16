@@ -6,7 +6,7 @@
   "checkIntervalHours": 6,
   "together": {
     "apiBase": "https://stillroom-together.stillroom-together-server.workers.dev",
-    "webVersion": "2.7.0",
-    "webUrl": "https://rdxfgxy1.github.io/stillroom/app/?v=2.7.0"
+    "webVersion": "2.7.1",
+    "webUrl": "https://rdxfgxy1.github.io/stillroom/app/?v=2.7.1"
   }
 }

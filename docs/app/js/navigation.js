@@ -18,9 +18,9 @@ const items={
 };
 export function viewPresentation(route){
  const timer=route.name==='timer'||(route.name==='together'&&route.id==='room');
- const full=['planner','modules','module','journal','stats','sounds','scenes','pip'].includes(route.name);
+ const full=['planner','modules','module','import','journal','stats','sounds','scenes','pip'].includes(route.name);
  const floating=['notes','tasks'].includes(route.name);
- return {timer,full,floating,title:({pip:'Pip',module:'Module',inventory:'Files & archive',import:'Study plan'})[route.name]||items[route.name]?.[0]||'Stillroom'};
+ return {timer,full,floating,title:({pip:'Pip',module:'Module',inventory:'Files & archive',import:'Import YAML'})[route.name]||items[route.name]?.[0]||'Stillroom'};
 }
 export function navigationKey(id,hash){return id==='solo-timer-dock'?'timer':hash.replace(/^#/,'').split('/')[0];}
 export function syncNavigation(){

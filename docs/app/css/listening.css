@@ -295,3 +295,38 @@
 .listen-web .sounds-grid button.primary {background:var(--paper);color:#282124}
 .listen-web .sounds-grid button.primary:hover {background:var(--apricot)}
 
+/* The main player and timer mixer share a segmented level meter. */
+#screen .listen-footer .player-level {
+ padding:0 10px 0 3px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff12;
+ gap:6px;color:var(--paper);
+}
+#screen .listen-footer .player-level span {color:var(--apricot);font-variant-numeric:tabular-nums}
+#screen .listen-footer .player-level input[type=range],
+#screen input[aria-label="Audio volume"],.timer-mix input[type=range] {
+ --amount:var(--fill,var(--level,0%));
+ appearance:none;cursor:pointer;padding:0;margin:0;height:26px;min-height:0;border:0;
+ box-shadow:none;background:linear-gradient(90deg,#ffd3b6 var(--amount),#fff2 var(--amount)) center / 100% 12px no-repeat;
+ mask:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px) center / 100% 12px no-repeat;
+ transition:filter .16s;
+}
+:is(.player-level,.timer-mix) input[type=range]:is(:hover,:focus-visible),
+#screen input[aria-label="Audio volume"]:is(:hover,:focus-visible) {filter:brightness(1.45)}
+#screen .listen-footer .player-level input::-webkit-slider-thumb,
+#screen input[aria-label="Audio volume"]::-webkit-slider-thumb,
+.timer-mix input[type=range]::-webkit-slider-thumb {
+ appearance:none;width:2px;height:12px;opacity:0;
+}
+#screen .music-queue-heading .mix-auto {
+ display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:3px 7px;
+ background:#ffffff09;border:1px solid #ffffff19;color:var(--secondary);
+ border-radius:9px;font:500 12px Outfit;margin-left:auto;
+}
+#screen .mix-auto::before {content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
+#screen .music-queue-heading .mix-auto[aria-pressed=true] {color:var(--mint);background:#82dec316;border-color:#82dec334}
+#screen .mix-auto+.music-clear {margin-left:0}
+.extension-search {display:flex;gap:8px;padding:16px}
+.extension-search input {flex:1;min-width:0}
+.extension-results {display:grid;gap:6px;padding:0 16px 16px;max-height:50vh;overflow:auto}
+.extension-results button {text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px}
+#screen .listen-web .mix-auto[aria-pressed=true] {color:var(--mint);background:#82dec316}
+#screen .listen-web .mix-auto {display:flex;align-items:center;gap:5px}

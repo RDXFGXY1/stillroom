@@ -4,7 +4,7 @@ import {fitPages} from '../fit-pages.js';
 import {h,button} from '../dom.js';
 import {musicIcon as icon} from '../music-icons.js';
 import {musicTime,musicTitle} from '../music-core.js';
-import {music,currentMusic,isMusicPlaying,isFavorite,bindMusicView,searchMusic,playMusic,playMusicIndex,addMusic,toggleMusic,nextMusic,previousMusic,seekMusic,moveMusic,removeMusic,clearMusicQueue,favoriteMusic,musicVolume,musicTab,refreshMusicTools,playMusicRadio,playMusicFile,playMusicSaved} from '../windows-music.js';
+import {music,currentMusic,isMusicPlaying,isFavorite,bindMusicView,toggleAutoplay,previewMusic,searchMusic,playMusic,playMusicIndex,addMusic,toggleMusic,nextMusic,previousMusic,seekMusic,moveMusic,removeMusic,clearMusicQueue,favoriteMusic,musicVolume,musicTab,refreshMusicTools,playMusicRadio,playMusicFile,playMusicSaved} from '../windows-music.js';
 import {stations} from '../audio.js';
 
 const action=(name,label,run,style='')=>button(icon(name),run,'music-button '+style,{'aria-label':label,title:label});
@@ -66,7 +66,8 @@ export function musicScreen(){
   volumeLabel.textContent=Math.round(music.volume)+'%';
   volume.style.setProperty('--fill',volumeLabel.textContent);
  }
- const queuePanel=h('aside',{class:'glass music-queue'},h('div',{class:'music-queue-heading'},h('h2',{},icon('queue'),'Your queue'),queueCount,clear),h('div',{class:'music-queue-info'},queueCaption,queuePages.controls),queue);
+ const autoplay=button('Autoplay',toggleAutoplay,'mix-auto',{title:'Continue with similar songs when the queue ends'});
+ const queuePanel=h('aside',{class:'glass music-queue'},h('div',{class:'music-queue-heading'},h('h2',{},icon('queue'),'Your queue'),queueCount,autoplay,clear),h('div',{class:'music-queue-info'},queueCaption,queuePages.controls),queue);
  const file=h('input',{type:'file',accept:'audio/*,video/*',hidden:true,onchange:event=>playMusicFile(event.target.files[0])});
  const sourceActions=h('div',{class:'music-source-actions',hidden:true},file,
   button([icon('file'),'Choose audio file'],()=>file.click(),'small soft'),button('Play saved audio',playMusicSaved,'small soft'));
@@ -103,7 +104,7 @@ export function musicScreen(){
  let previousTab='',previousQuery='',previousTrack='';
  let resultSignature='',queueSignature='',artID='';
  function trackRow(track){
-  const key=track.id;return h('article',{class:'music-track-row','data-track-id':track.id},button(artwork(track),()=>playMusic(track),'music-track-cover',{'aria-label':'Play '+musicTitle(track)}),button(h('span',{},h('strong',{},musicTitle(track)),h('small',{},track.artist)),()=>playMusic(track),'music-track-copy'),h('span',{class:'music-track-duration'},track.live?'LIVE':musicTime(track.duration)),action('heart',isFavorite(key)?'Remove from favorites':'Save to favorites',()=>favoriteMusic(track),'music-favorite '+(isFavorite(key)?'is-saved':'')),action('plus','Add to queue',event=>{addMusic(track);const target=event.currentTarget;target.replaceChildren(icon('check'));target.setAttribute('aria-label','Added to queue');setTimeout(()=>{if(target.isConnected){target.replaceChildren(icon('plus'));target.setAttribute('aria-label','Add to queue');}},1200);},'music-add'),action('play','Play '+musicTitle(track),()=>playMusic(track),'music-row-play'));
+  const key=track.id;return h('article',{class:'music-track-row','data-track-id':track.id,onpointerenter:()=>previewMusic(track),onpointerleave:()=>previewMusic(null)},button(artwork(track),()=>playMusic(track),'music-track-cover',{'aria-label':'Play '+musicTitle(track)}),button(h('span',{},h('strong',{},musicTitle(track)),h('small',{},track.artist)),()=>playMusic(track),'music-track-copy'),h('span',{class:'music-track-duration'},track.live?'LIVE':musicTime(track.duration)),action('heart',isFavorite(key)?'Remove from favorites':'Save to favorites',()=>favoriteMusic(track),'music-favorite '+(isFavorite(key)?'is-saved':'')),action('plus','Add to queue',event=>{addMusic(track);const target=event.currentTarget;target.replaceChildren(icon('check'));target.setAttribute('aria-label','Added to queue');setTimeout(()=>{if(target.isConnected){target.replaceChildren(icon('plus'));target.setAttribute('aria-label','Add to queue');}},1200);},'music-add'),action('play','Play '+musicTitle(track),()=>playMusic(track),'music-row-play'));
  }
  function paintResults(){
   const tracks=music.tab==='favorites'?music.favorites:music.results;
@@ -216,6 +217,7 @@ export function musicScreen(){
   play.replaceChildren(icon(isMusicPlaying()||music.status==='buffering'?'pause':'play'));play.disabled=music.status==='loading'||(!track&&!music.queue.length&&!station);play.classList.toggle('is-loading',music.status==='loading');play.setAttribute('aria-label',music.status==='loading'?'Loading track':isMusicPlaying()?'Pause music':'Play music');
   previous.disabled=!music.queue.length;next.disabled=!music.queue.length;badge.classList.toggle('is-live',!!track?.live);badge.textContent=music.status==='loading'?'Finding your stream…':music.status==='buffering'?'Buffering…':isMusicPlaying()?'Playing':track?'Paused':'';
   error.textContent=music.error;error.title=music.error;youtube.hidden=!track||music.source!=='youtube';if(track&&music.source==='youtube')youtube.href='https://www.youtube.com/watch?v='+track.id;
+  autoplay.setAttribute('aria-pressed',String(music.autoplay));
   paintVolume();paintResults();paintQueue();paintProgress();
  }
  bindMusicView(root,paint,paintProgress);paint();return root;

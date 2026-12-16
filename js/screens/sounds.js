@@ -1,3 +1,5 @@
+import {extensionMusic,findVideos} from '../extension-music.js';
+import {mixEnabled,setMixEnabled} from '../audio.js';
 import {fitPages} from '../fit-pages.js';
 import {music} from '../windows-music.js';
 import {musicScreen} from './music.js';
@@ -23,11 +25,19 @@ export function soundsScreen(){
   addList(radio,'stations',stations.map(station=>h('div',{class:'station-row'},h('div',{},h('strong',{},station.name),h('small',{class:'muted'},station.description||'Your station')),h('div',{class:'actions wrap'},button(nowPlaying===station.name&&playing?'Playing':'Play',()=>playRadio(station),nowPlaying===station.name&&playing?'primary small':'small'),button('Edit',()=>stationForm(station),'small'),button('Remove',async()=>{await saveStations(stations.filter(s=>s.id!==station.id));window.dispatchEvent(new Event('render-screen'));},'small')))));
   radio.append(h('div',{class:'actions wrap'},button('Add station',()=>stationForm(),'primary'),button('Restore defaults',async()=>{await saveStations(defaultStations);window.dispatchEvent(new Event('render-screen'));})),h('h3',{},'Local audio & direct streams'));
   const local=h('input',{type:'file',accept:'audio/*,video/*',hidden:true,onchange:e=>playLocal(e.target.files[0])});radio.append(local,h('div',{class:'actions wrap'},button('Choose local audio',()=>local.click()),button('Play saved audio',playSavedLocal)),button('Play a direct stream',()=>inputDialog('Direct stream',[{name:'url',label:'HTTP or HTTPS audio/video URL',type:'url',required:true}],async values=>playRadio({name:'Your direct stream',url:mediaUrl(values.url)})),'full'));
-  const youtube=panel('YouTube live and videos',h('div',{class:'youtube-slot'},h('span',{},'YouTube player'),h('small',{class:'muted'},'Choose a video below to start watching.')));
+  const youtube=panel(extensionMusic?'YouTube':'YouTube live and videos',h('div',{class:'youtube-slot'},h('span',{},'YouTube player'),h('small',{class:'muted'},'Choose a video below to start watching.')));
   addList(youtube,'videos',videos.map(video=>h('div',{class:'station-row'},h('strong',{},video.name),h('div',{class:'actions wrap'},button('Play',()=>playYoutube(video),'primary small'),button('Edit',()=>videoForm(video),'small'),button('Remove',async()=>{await saveVideos(videos.filter(v=>v.id!==video.id));window.dispatchEvent(new Event('render-screen'));},'small')))));
   youtube.append(h('div',{class:'actions wrap'},button('Add YouTube link',()=>videoForm()),button('Restore defaults',async()=>{await saveVideos(defaultVideos);window.dispatchEvent(new Event('render-screen'));})));
-  radio.firstChild.after(field('Audio volume',h('input',{type:'range',min:0,max:100,value:volume,'aria-label':'Audio volume',oninput:e=>setVolume(e.target.value)})));
+  radio.firstChild.after(field('Audio volume',h('input',{type:'range',min:0,max:100,value:volume,'aria-label':'Audio volume',style:'--fill:'+volume+'%',oninput:e=>{e.target.style.setProperty('--fill',e.target.value+'%');setVolume(e.target.value);}})));
   youtube.append(h('p',{class:'muted small-text'},'YouTube volume is controlled inside its visible player. Live links can change; use Edit to update them.'));
+  if(extensionMusic){
+    const mix=button('Autoplay',()=>{
+      const save=setMixEnabled(!mixEnabled);
+      mix.setAttribute('aria-pressed',String(mixEnabled));
+      return save;
+    },'small mix-auto',{'aria-pressed':String(mixEnabled),title:'Include similar songs when you start a video'});
+    youtube.firstChild.append(button('Search',()=>findVideos(playYoutube),'small'),mix);
+  }
   const screen=h('div',{class:'sounds-grid'},radio,youtube);
   const switchSource=button('YouTube',()=>{
     const video=screen.classList.toggle('show-video');

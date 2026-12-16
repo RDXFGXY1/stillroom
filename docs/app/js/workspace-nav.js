@@ -1,8 +1,8 @@
-import {h,button,link} from './dom.js?v=2.7.0';
-import {musicIcon} from './music-icons.js?v=2.7.0';
-import {timer,seconds,running,formatTime,toggleTimer,duration} from './timer.js?v=2.7.0';
-import {ROUND_COUNT} from './timer-core.js?v=2.7.0';
-import {events} from './store.js?v=2.7.0';
+import {h,button,link} from './dom.js?v=2.7.1';
+import {musicIcon} from './music-icons.js?v=2.7.1';
+import {timer,seconds,running,formatTime,toggleTimer,duration} from './timer.js?v=2.7.1';
+import {ROUND_COUNT} from './timer-core.js?v=2.7.1';
+import {events} from './store.js?v=2.7.1';
 
 const modes={focus:'Focus',short:'Short break',long:'Long break',stopwatch:'Stopwatch'};
 
@@ -11,7 +11,7 @@ function miniTimer(){
   const open=link([h('i',{'aria-hidden':'true'}),mode,time,round],'#timer');
   // Keep drafts in place. Only rebuild pages with timer-dependent controls or totals.
   const toggle=button('',async()=>{
-    await toggleTimer({redraw:['stats','modules','module'].includes(document.body.dataset.route)});
+    await toggleTimer({redraw:['stats','modules','module','import'].includes(document.body.dataset.route)});
     document.querySelector('.music-screen,.listen-web')?.refreshListening();
   },'mini-toggle');
   const bar=h('div',{class:'workspace-timer'},open,toggle);

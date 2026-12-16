@@ -74,6 +74,7 @@ func TestMusicAPIRequiresLocalOriginAndTokenAndNeverExposesSourceURLs(t *testing
 }
 func TestMusicSearchBoundsResultsAndTreatsInputAsAnArgument(t *testing.T) {
 	m, _ := musicFixture(t)
+	m.quickSearch = nil
 	m.run = func(_ context.Context, args []string) ([]byte, error) {
 		if args[len(args)-1] != "ytsearch8:--exec calc.exe" {
 			t.Fatal(args)
@@ -164,5 +165,14 @@ func TestMusicRangeBoundsOpenEndedBrowserRequests(t *testing.T) {
 		if _, err := musicRange(value); err == nil {
 			t.Fatal(value)
 		}
+	}
+}
+func TestPublicMusicResults(t *testing.T) {
+	tracks := searchVideos([]byte(`{"videoRenderer":{"videoId":"lTRiuFIWV54","title":{"runs":[{"text":"Test"}]},"ownerText":{"runs":[{"text":"Artist"}]},"lengthText":{"simpleText":"1:02:03"}}}`))
+	if len(tracks) != 1 || tracks[0].Duration != 3723 || tracks[0].Artist != "Artist" {
+		t.Fatal(tracks)
+	}
+	if len(searchVideos([]byte("consent"))) > 0 {
+		t.Fatal("expected fallback")
 	}
 }

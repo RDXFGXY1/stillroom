@@ -162,7 +162,7 @@ class NativeMusicBridge:
 def start_music_bridge():
     if os.name != "nt":
         return None
-    for folder in ["Stillroom-Notes-Todos", "Stillroom-Clean-UI", "music-preview"]:
+    for folder in ["music-continuous", "Stillroom-Notes-Todos", "Stillroom-Clean-UI", "music-preview"]:
         executable = ROOT / "dist" / folder / "Stillroom.exe"
         if executable.is_file() and (executable.parent / "tools/yt-dlp.exe").is_file():
             return NativeMusicBridge(executable)

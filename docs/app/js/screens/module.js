@@ -1,11 +1,11 @@
-import {h,button,link,panel,empty,inputDialog} from '../dom.js?v=2.7.0';
-import {state,stepsFor} from '../store.js?v=2.7.0';
-import {put,uid} from '../db.js?v=2.7.0';
-import {add,blank,tool,heading,text,color,pagedList,deadlines,dateText} from './study.js?v=2.7.0';
-import {running,selectTask,timer} from '../timer.js?v=2.7.0';
-import {moduleFolders,moduleTasks,moduleProgress,folderLabel,chapterIds} from '../module-core.js?v=2.7.0';
-import {editTask,editModule,editStep,stepRow,afterChange,toggleTask,deleteTask} from './shared.js?v=2.7.0';
-import {filesScreen} from './files.js?v=2.7.0';
+import {h,button,link,panel,empty,inputDialog} from '../dom.js?v=2.7.1';
+import {state,stepsFor} from '../store.js?v=2.7.1';
+import {put,uid} from '../db.js?v=2.7.1';
+import {add,blank,tool,heading,text,color,pagedList,deadlines,dateText} from './study.js?v=2.7.1';
+import {running,selectTask,timer} from '../timer.js?v=2.7.1';
+import {moduleFolders,moduleTasks,moduleProgress,folderLabel,chapterIds} from '../module-core.js?v=2.7.1';
+import {editTask,editModule,editStep,stepRow,afterChange,toggleTask,deleteTask} from './shared.js?v=2.7.1';
+import {filesScreen} from './files.js?v=2.7.1';
 
 const selections=new Map();
 export function moduleScreen(moduleId,view=''){
@@ -52,7 +52,7 @@ export function moduleScreen(moduleId,view=''){
   }
   const chapterPage=pagedList('chapters',chapters,null,1+ordered.findIndex(row=>row.n.id===folder?.id));
   const sidebar=h('section',{class:'study-pane chapter-pane'},heading('folder','Chapters',chapterPage.controls),
-    chapterPage.list,add('Add chapter',addChapter,locked));
+    chapterPage.list,add('Add chapter',addChapter));
   function taskRow(task){
     const steps=stepsFor(task.id),where=folders.find(n=>n.id===task.folderId);
     const meta=[where?.name,task.priority,task.due&&dateText(task.due),steps.length?steps.filter(s=>s.done).length+'/'+steps.length+' steps':''].filter(Boolean);
@@ -63,11 +63,16 @@ export function moduleScreen(moduleId,view=''){
       tool('next','Open '+task.title,()=>choose(selection.folderId,task.id)));
   }
   function tasksPanel(){
-    const create=()=>editTask(null,{moduleId,folderId:selection.folderId});
+    const create=()=>editTask(null,{moduleId,folderId:selection.folderId},record=>{
+      if(record.moduleId!==moduleId)return;
+      selection.folderId=record.folderId;
+      selection.anchor=record.id;
+      selection.section='Tasks';
+    });
     const page=pagedList('tasks',tasks.map(taskRow),blank('book','No tasks yet','Add a task here or link one from To-dos.'),Math.max(0,tasks.findIndex(t=>t.id===selection.anchor)));
     return h('section',{class:'study-pane task-pane'},
       heading('book',folder?.name||'All tasks',folder&&tool('edit','Edit chapter',editChapter,locked),page.controls),
-      page.list,h('div',{class:'study-actions'},add('Add task',create,locked),link('Import YAML',importURL,'study-small')));
+      page.list,h('div',{class:'study-actions'},add('Add task',create),link('Import YAML',importURL,'study-small')));
   }
   function stepsPanel(){
     const steps=stepsFor(chosen.id);

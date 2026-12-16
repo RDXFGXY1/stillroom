@@ -1,4 +1,4 @@
-import {ROUND_COUNT,breakLength,roundDone} from '../timer-core.js';
+import {ROUND_COUNT,LONG_BREAK_MINUTES,breakLength,roundDone} from '../timer-core.js';
 import {h,button,link,inputDialog} from '../dom.js';
 import {state,stepsFor} from '../store.js';
 import {timer,running,toggleTimer,setMode,resetTimer,skipTimer,chooseRound,setPlan,seconds,formatTime,duration} from '../timer.js';
@@ -48,8 +48,7 @@ export function timerActions(solo=false){
 function studyPlan(){
   const option=(value,label)=>h('option',{value,selected:value===timer.preset},label);
   const choice=(minutes,value=String(minutes))=>{
-    const mode=timer.mode==='long'?'long':'short';
-    const rest=duration({...timer,mode,focusMinutes:minutes,preset:value})/60;
+    const rest=breakLength({...timer,focusMinutes:minutes,preset:value});
     return option(value,minutes+' min · '+rest+' min break');
   };
   const select=h('select',{'aria-label':'Study plan',onchange:()=>{
@@ -67,15 +66,20 @@ function studyPlan(){
 
 function rounds(){
   const complete=Array.from({length:ROUND_COUNT},(_,i)=>roundDone(timer,i));
-  const label=complete.every(Boolean)?'Set complete':'Session '+(timer.round+1)+' of '+ROUND_COUNT;
-  return h('div',{class:'rounds',role:'group','aria-label':'Focus sessions'},
-    h('span',{class:'round-label'},label),
-    complete.map((done,i)=>{
-      const active=timer.round===i;
-      const name='Session '+(i+1)+(done?', complete':'')+', '+timer.focusMinutes+' min focus, '+breakLength(timer)+' min break';
-      return button(done?icon('check'):String(i+1),()=>chooseRound(i),'round-slot'+(done?' done':''),{
-        'aria-pressed':String(active),'aria-label':name,title:running()?'Pause to switch sessions':name,disabled:running()
-      });
+  const rest=breakLength(timer);
+  const long=timer.mode==='long';
+  const label=LONG_BREAK_MINUTES+' min long break';
+  return h('div',{class:'rounds',role:'group','aria-label':'Four focus sessions and a '+label},
+    h('div',{class:'round-track'},complete.map((done,i)=>{
+      const active=!long&&timer.round===i;
+      const name='Session '+(i+1)+(done?', complete':'')+', '+timer.focusMinutes+' min focus, '+rest+' min break';
+      return button([h('span',{class:'focus-mark'}),h('span',{class:'rest-mark'})],
+        ()=>chooseRound(i),'round-slot'+(done?' done':''),{
+          'aria-pressed':String(active),'aria-label':name,title:name,disabled:running()
+        });
+    })),
+    button(h('span',{class:'rest-mark'}),()=>setMode('long'),'round-slot long-rest',{
+      'aria-label':label,title:label,'aria-pressed':String(long),disabled:running()||long
     }));
 }
 

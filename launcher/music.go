@@ -60,16 +60,17 @@ type musicSearch struct {
 	expires time.Time
 }
 type musicService struct {
-	token    string
-	mu       sync.Mutex
-	sources  map[string]musicSource
-	tickets  map[string]musicTicket
-	searches map[string]musicSearch
-	slots    chan struct{}
-	client   *http.Client
-	run      func(context.Context, []string) ([]byte, error)
-	ctx      context.Context
-	cancel   context.CancelFunc
+	token       string
+	mu          sync.Mutex
+	sources     map[string]musicSource
+	tickets     map[string]musicTicket
+	searches    map[string]musicSearch
+	quickSearch func(context.Context, string) []musicTrack
+	slots       chan struct{}
+	client      *http.Client
+	run         func(context.Context, []string) ([]byte, error)
+	ctx         context.Context
+	cancel      context.CancelFunc
 }
 
 func musicKey() string {
@@ -91,6 +92,7 @@ func newMusicService() *musicService {
 		return nil
 	}}}
 	m.run = m.runExtractor
+	m.quickSearch = quickMusicSearch
 	return m
 }
 func (m *musicService) close() { m.cancel(); m.client.CloseIdleConnections() }
@@ -258,24 +260,31 @@ func (m *musicService) search(ctx context.Context, query string) ([]musicTrack, 
 		return []musicTrack{source.track}, nil
 	}
 	m.mu.Lock()
-	cached := m.searches[query]
+	key := strings.ToLower(query)
+	cached := m.searches[key]
 	m.mu.Unlock()
 	if time.Now().Before(cached.expires) {
 		return cached.tracks, nil
 	}
-	info, err := m.extract(ctx, []string{"--flat-playlist", "--dump-single-json", "--playlist-end", "8", "ytsearch8:" + query})
-	if err != nil {
-		return nil, err
+	var tracks []musicTrack
+	if m.quickSearch != nil {
+		tracks = m.quickSearch(ctx, query)
 	}
-	tracks := []musicTrack{}
-	seen := map[string]bool{}
-	for _, entry := range info.Entries {
-		if musicVideoID.MatchString(entry.ID) && !seen[entry.ID] {
-			tracks = append(tracks, entry.track())
-			seen[entry.ID] = true
+	if len(tracks) == 0 {
+		info, err := m.extract(ctx, []string{"--flat-playlist", "--dump-single-json", "--playlist-end", "8", "ytsearch8:" + query})
+		if err != nil {
+			return nil, err
 		}
-		if len(tracks) == 8 {
-			break
+		tracks = []musicTrack{}
+		seen := map[string]bool{}
+		for _, entry := range info.Entries {
+			if musicVideoID.MatchString(entry.ID) && !seen[entry.ID] {
+				tracks = append(tracks, entry.track())
+				seen[entry.ID] = true
+			}
+			if len(tracks) == 8 {
+				break
+			}
 		}
 	}
 	m.mu.Lock()
@@ -285,7 +294,7 @@ func (m *musicService) search(ctx context.Context, query string) ([]musicTrack, 
 			break
 		}
 	}
-	m.searches[query] = musicSearch{tracks: tracks, expires: time.Now().Add(5 * time.Minute)}
+	m.searches[key] = musicSearch{tracks: tracks, expires: time.Now().Add(5 * time.Minute)}
 	m.mu.Unlock()
 	return tracks, nil
 }
@@ -366,6 +375,23 @@ func (m *musicService) serve(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			musicJSONError(w, err, 422)
 			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"tracks": tracks})
+	case "mix":
+		if !musicVideoID.MatchString(input.ID) {
+			http.Error(w, "Invalid track", 400)
+			return
+		}
+		info, err := m.extract(r.Context(), []string{"--flat-playlist", "--yes-playlist", "--playlist-end", "14", "--dump-single-json", "https://www.youtube.com/watch?v=" + input.ID + "&list=RD" + input.ID})
+		if err != nil {
+			musicJSONError(w, err, 422)
+			return
+		}
+		var tracks []musicTrack
+		for _, entry := range info.Entries {
+			if musicVideoID.MatchString(entry.ID) && entry.ID != input.ID {
+				tracks = append(tracks, entry.track())
+			}
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"tracks": tracks})
 	case "resolve":

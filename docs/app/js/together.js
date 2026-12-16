@@ -1,10 +1,10 @@
-import {renderMotionClock} from './motion-clock.js?v=2.7.0';
-import {togetherIcon} from './together-icons.js?v=2.7.0';
-import {h,button,field,dialog,toast,inputDialog} from './dom.js?v=2.7.0';
-import {formatTime,running,toggleTimer} from './timer.js?v=2.7.0';
-import {BetaUnlock,sharedSeconds,inviteFromHash} from './together-core.js?v=2.7.0';
-import {attachRoomChat,updateRoomChat,clearRoomChats,detachRoomChat} from './together-chat.js?v=2.7.0';
-export {captureChatFocus,restoreChatFocus,syncRoomChatPortal} from './together-chat.js?v=2.7.0';
+import {renderMotionClock} from './motion-clock.js?v=2.7.1';
+import {togetherIcon} from './together-icons.js?v=2.7.1';
+import {h,button,field,dialog,toast,inputDialog} from './dom.js?v=2.7.1';
+import {formatTime,running,toggleTimer} from './timer.js?v=2.7.1';
+import {BetaUnlock,sharedSeconds,inviteFromHash} from './together-core.js?v=2.7.1';
+import {attachRoomChat,updateRoomChat,clearRoomChats,detachRoomChat} from './together-chat.js?v=2.7.1';
+export {captureChatFocus,restoreChatFocus,syncRoomChatPortal} from './together-chat.js?v=2.7.1';
 
 const tokenKey='stillroom-together-session';
 const unlock=new BetaUnlock();

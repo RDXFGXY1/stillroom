@@ -4,7 +4,7 @@ import {musicLibrary,musicTrack,moveMusicQueue,removeMusicQueue} from './music-c
 import {stopAudio,playRadio,playLocal,playSavedLocal,toggleAudio,setVolume,volume,audioEvents,playing as legacyPlaying} from './audio.js';
 
 export const musicEvents=new EventTarget();
-export const music={available:false,ready:false,liveReady:false,missing:[],queue:[],favorites:[],index:-1,position:0,duration:0,volume:45,status:'idle',source:'youtube',external:null,seekable:false,error:'',query:'',results:[],searching:false,searchError:'',tab:'search'};
+export const music={autoplay:true,available:false,ready:false,liveReady:false,missing:[],queue:[],favorites:[],index:-1,position:0,duration:0,volume:45,status:'idle',source:'youtube',external:null,seekable:false,error:'',query:'',results:[],searching:false,searchError:'',tab:'search'};
 let token='',media,requestId=0,loading,searchRequest,searchId=0,saving=Promise.resolve(),view=null,lastSavedPosition=0;
 export const currentMusic=()=>music.source==='youtube'?music.queue[music.index]||null:music.external;
 export const isMusicPlaying=()=>music.status==='playing';
@@ -19,22 +19,92 @@ async function api(body,signal,retry=true){
  if(response.status===403&&retry){await connection();return api(body,signal,false);}
  const data=await response.json().catch(()=>({error:'The Windows music service is unavailable.'}));if(!response.ok)throw new Error(data.error||'This track could not be loaded.');return data;
 }
+// One speculative resolution at a time. A click adopts the same in-flight request.
+let warm,upcoming,hoverTimer,queuedWarm;
+function cancelWarm(){
+ clearTimeout(hoverTimer);
+ warm?.controller.abort();
+ warm=null;
+}
+function prepare(track){
+ if(!track||track.live||music.status==='loading')return;
+ if(warm?.id===track.id&&warm.until>Date.now())return;
+ cancelWarm();
+ const controller=new AbortController();
+ const entry={id:track.id,controller,until:Date.now()+600000};
+ warm=entry;
+ entry.result=api({action:'resolve',id:track.id},controller.signal).catch(()=>{
+  if(warm===entry)warm=null;
+  return null;
+ });
+}
+export function previewMusic(track){
+ clearTimeout(hoverTimer);
+ if(track)hoverTimer=setTimeout(()=>prepare(track),220);
+}
+function cancelUpcoming(){
+ upcoming?.controller.abort();
+ upcoming=null;
+ queuedWarm=null;
+}
+export function toggleAutoplay(){
+ music.autoplay=!music.autoplay;
+ if(!music.autoplay){
+  cancelUpcoming();cancelWarm();
+ }
+ emit();
+ return setSetting('music-autoplay',music.autoplay);
+}
+async function related(track,signal){
+ const filter=data=>{
+  const used=new Set(music.queue.map(item=>item.id));
+  return (data.tracks||[]).map(musicTrack).filter(item=>!used.has(item.id)&&!item.live);
+ };
+ try{
+  const mix=filter(await api({action:'mix',id:track.id},signal));
+  if(mix.length)return mix;
+ }catch(error){if(signal.aborted)throw error;}
+ const artist=track.artist.replace(/ - Topic$/i,'').trim();
+ const query=((artist&&artist!=='YouTube'?artist:track.title)+' songs').slice(0,160);
+ return filter(await api({action:'search',query},signal));
+}
+function planNext(){
+ const track=currentMusic();
+ if(music.source!=='youtube'||!track)return;
+ const queued=music.queue[music.index+1];
+ if(queued){
+  if(queued.qid!==queuedWarm){queuedWarm=queued.qid;prepare(queued);}
+  return;
+ }
+ if(!music.autoplay||music.queue.length>=200)return;
+ if(upcoming?.qid===track.qid)return upcoming;
+ cancelUpcoming();
+ const controller=new AbortController();
+ const plan=upcoming={controller,qid:track.qid};
+ plan.tracks=related(track,controller.signal).then(tracks=>{
+  if(plan===upcoming&&!music.queue[music.index+1])prepare(tracks[0]);
+  return tracks;
+ }).catch(()=>[]);
+ return plan;
+}
 export async function searchMusic(value){
  const query=value.trim();if(!query)return;const id=++searchId;searchRequest?.abort();searchRequest=new AbortController();music.query=query;music.tab='search';music.searching=true;music.searchError='';emit();
- try{const data=await api({action:'search',query},searchRequest.signal);if(id!==searchId)return;music.results=(data.tracks||[]).map(musicTrack);}
+ try{const data=await api({action:'search',query},searchRequest.signal);if(id!==searchId)return;music.results=(data.tracks||[]).map(musicTrack);prepare(music.results[0]);}
  catch(error){if(id===searchId&&error.name!=='AbortError'){music.searchError=error.message;music.results=[];}}
  finally{if(id===searchId){music.searching=false;emit();}}
 }
-function stopNative(){requestId++;loading?.abort();if(media){media.pause();media.removeAttribute('src');media.load();}}
+function stopNative(){cancelUpcoming();cancelWarm();requestId++;loading?.abort();if(media){media.pause();media.removeAttribute('src');media.load();}}
 export function stopMusic(){stopNative();stopAudio();music.index=-1;music.source='youtube';music.external=null;music.status='idle';music.position=0;music.duration=0;music.error='';persist();emit();}
 export function addMusic(raw){if(music.queue.length>=200)throw new Error('Your queue is full. Remove a few tracks first.');const track={...musicTrack(raw),qid:crypto.randomUUID()};music.queue.push(track);persist();emit();return music.queue.length-1;}
 export async function playMusic(raw,options){const track=musicTrack(raw);let index=music.queue.findIndex(item=>item.id===track.id);if(index<0)index=addMusic(track);return playMusicIndex(index,options);}
-export async function playMusicIndex(index,{resume=false,from=0}={}){
+export async function playMusicIndex(index,{resume=false,from=0,resolved=null}={}){
  if(index<0||index>=music.queue.length)return;
- stopNative();const id=requestId;loading=new AbortController();const track=music.queue[index],position=resume?music.position:from;
+ const prepared=warm?.id===music.queue[index].id&&warm.until>Date.now()?warm:null;
+ if(prepared)warm=null;
+ stopNative();const id=requestId;loading=prepared?.controller||new AbortController();const track=music.queue[index],position=resume?music.position:from;
  music.source='youtube';music.external=null;stopAudio();music.index=index;music.position=position;music.duration=track.duration;music.status='loading';music.error='';music.seekable=false;persist();emit();
  try{
-  const result=await api({action:'resolve',id:track.id},loading.signal);if(id!==requestId)return;
+  const result=resolved||(prepared&&await prepared.result)||(id===requestId&&await api({action:'resolve',id:track.id},loading.signal));if(id!==requestId)return;
   const resolvedIndex=music.queue.findIndex(item=>item.qid===track.qid);if(resolvedIndex<0)return;music.index=resolvedIndex;music.queue[resolvedIndex]={...musicTrack(result.track),qid:track.qid};music.seekable=result.seekable===true;music.duration=result.track.duration||0;media.src=result.url;media.volume=music.volume/100;
   if(position>0&&music.seekable)media.addEventListener('loadedmetadata',()=>{if(id===requestId&&media.duration>position)media.currentTime=position;},{once:true});
   await media.play();if(id!==requestId)return;music.status='playing';persist();emit();
@@ -48,14 +118,41 @@ export async function toggleMusic(force){
  if(!media.hasAttribute('src')||music.status==='error'||music.status==='ended'){await playMusicIndex(music.index,{resume:music.status!=='ended'});return;}
  await media.play();music.status='playing';music.error='';emit();
 }
-export async function nextMusic(){if(music.source!=='youtube'&&music.queue.length){await playMusicIndex(0);return;}if(music.index+1<music.queue.length){await playMusicIndex(music.index+1);return;}if(music.source!=='youtube'&&music.queue.length){await playMusicIndex(0);return;}media?.pause();music.status='ended';music.position=0;persist();emit();}
+export async function nextMusic(){
+ if(music.index+1<music.queue.length||music.source!=='youtube'&&music.queue.length){
+  return playMusicIndex(music.source==='youtube'?music.index+1:0);
+ }
+ const plan=planNext();
+ if(plan){
+  const id=requestId;
+  music.status='loading';emit();
+  const tracks=await plan.tracks;
+  if(id!==requestId)return;
+  if(music.index+1<music.queue.length)return playMusicIndex(music.index+1);
+  if(plan===upcoming&&music.autoplay&&music.queue.length<200){
+   // Only append a recommendation after it resolves. A queue edit wins even mid-request.
+   for(const next of tracks.slice(0,3)){
+    if(music.queue.some(t=>t.id===next.id))continue;
+    const ready=warm?.id===next.id&&warm.until>Date.now()?warm:null;
+    const result=await (ready?ready.result:api({action:'resolve',id:next.id},plan.controller.signal).catch(()=>null));
+    if(id!==requestId)return;
+    if(music.index+1<music.queue.length)return playMusicIndex(music.index+1);
+    if(plan!==upcoming||!music.autoplay||music.queue.length>=200)break;
+    if(!result?.url||result.track.live)continue;
+    return playMusicIndex(addMusic(result.track),{resolved:result});
+   }
+   if(music.autoplay)music.error='No playable recommendations found. Try another song.';
+  }
+ }
+ cancelUpcoming();media?.pause();music.status='ended';music.position=0;persist();emit();
+}
 export async function previousMusic(){if(music.source==='youtube'&&music.seekable&&music.position>3){seekMusic(0);return;}if(music.index>0)await playMusicIndex(music.index-1);else if(music.queue.length)await playMusicIndex(0);}
 export function seekMusic(seconds){if(!music.seekable||music.source!=='youtube'||!media?.hasAttribute('src'))return;const value=Math.max(0,Math.min(music.duration||0,Number(seconds)||0));media.currentTime=value;music.position=value;progress();persist();}
 export function moveMusic(from,to){const changed=moveMusicQueue(music.queue,from,to,music.index);Object.assign(music,changed);persist();emit();}
 export async function removeMusic(at){const playing=isMusicPlaying(),changed=removeMusicQueue(music.queue,at,music.index);music.queue=changed.queue;music.index=changed.index;if(changed.removedCurrent&&music.source==='youtube'){stopNative();music.position=0;music.duration=currentMusic()?.duration||0;music.status=music.index<0?'idle':'paused';if(playing&&music.index>=0){await playMusicIndex(music.index);return;}}persist();emit();}
 export function clearMusicQueue(){if(music.source==='youtube')stopMusic();music.queue=[];music.index=-1;persist();emit();}
 export function favoriteMusic(raw){const track=musicTrack(raw);if(isFavorite(track.id))music.favorites=music.favorites.filter(item=>item.id!==track.id);else{if(music.favorites.length>=500)throw new Error('Your favorites are full. Remove a track first.');music.favorites.push(track);}persist();emit();}
-export async function musicVolume(value){music.volume=Math.max(0,Math.min(100,Number(value)||0));if(media)media.volume=music.volume/100;await setVolume(music.volume);emit();}
+export async function musicVolume(value){music.volume=Math.max(0,Math.min(100,Number(value)||0));if(media)media.volume=music.volume/100;const saved=setVolume(music.volume);emit();await saved;}
 export async function playMusicRadio(station){stopNative();music.source='radio';music.external={id:station.id,title:station.name,artist:'Radio station',live:true,duration:0};music.error='';music.seekable=false;music.position=0;music.duration=0;await playRadio(station);music.status=legacyPlaying?'playing':'error';if(!legacyPlaying)music.error='This station could not connect. Try another one.';emit();}
 export async function playMusicFile(file){if(!file)return;if(!file.type.startsWith('audio/')&&!file.type.startsWith('video/'))throw new Error('Choose an audio or video file.');stopNative();music.source='local';music.external={id:'local',title:file.name,artist:'Your local audio',duration:0};music.error='';music.seekable=false;music.position=0;music.duration=0;await playLocal(file);music.status=legacyPlaying?'playing':'paused';emit();}
 export async function playMusicSaved(){const saved=await setting('local-audio',null);if(!saved||!await read('blobs',saved.id))throw new Error('Choose a local audio file first.');stopNative();music.source='local';music.external={id:'local',title:saved.name,artist:'Your local audio',duration:0};music.seekable=false;music.position=0;music.duration=0;music.error='';await playSavedLocal();music.status=legacyPlaying?'playing':'paused';emit();}
@@ -69,12 +166,15 @@ export async function initWindowsMusic(){
  if(location.protocol!=='http:'||!['127.0.0.1','localhost'].includes(location.hostname))return false;
  try{await connection();}catch{return false;}if(!music.available)return false;
  media=document.createElement('audio');media.preload='metadata';media.id='windows-music-audio';document.body.append(media);document.body.classList.add('windows-music');
+ music.autoplay=await setting('music-autoplay',true);
  const saved=await setting('music-library-v1',null),library=musicLibrary(saved||{});if(!saved){const old=await setting('youtube-videos',null);library.favorites=musicLibrary({favorites:Array.isArray(old)?old:[]}).favorites;}
  Object.assign(music,library);music.volume=volume;music.duration=currentMusic()?.duration||0;music.status=currentMusic()?'paused':'idle';media.volume=music.volume/100;
- media.addEventListener('timeupdate',()=>{if(music.source!=='youtube')return;music.position=media.currentTime||0;progress();if(Math.abs(music.position-lastSavedPosition)>=10){lastSavedPosition=music.position;persist();}});
+ media.addEventListener('timeupdate',()=>{if(music.source!=='youtube')return;music.position=media.currentTime||0;progress();
+ if(isMusicPlaying()&&music.duration>0&&music.duration-music.position<=45&&!currentMusic()?.live)planNext();
+ if(Math.abs(music.position-lastSavedPosition)>=10){lastSavedPosition=music.position;persist();}});
  media.addEventListener('durationchange',()=>{if(music.source==='youtube'){music.duration=Number.isFinite(media.duration)?media.duration:currentMusic()?.duration||0;progress();}});
  media.addEventListener('playing',()=>{if(music.source!=='youtube')return;music.status='playing';music.error='';emit();});
- media.addEventListener('pause',()=>{if(music.source!=='youtube'||music.status==='loading'||music.status==='idle'||music.status==='error')return;music.status='paused';emit();});
+ media.addEventListener('pause',()=>{if(music.source!=='youtube'||music.status==='loading'||music.status==='idle'||music.status==='ended'||music.status==='error')return;music.status='paused';emit();});
  media.addEventListener('waiting',()=>{if(music.source==='youtube'&&music.status==='playing'){music.status='buffering';emit();}});
  media.addEventListener('ended',()=>{if(music.source!=='youtube')return;nextMusic().catch(error=>{music.status='error';music.error=error.message;emit();});});
  media.addEventListener('error',()=>{if(music.source!=='youtube'||!media.hasAttribute('src'))return;music.status='error';music.error='This stream could not play. Press play to reconnect, or choose another track.';emit();});

@@ -6,16 +6,18 @@ import {running,timer,selectTask} from '../timer.js';
 export const moduleOptions=()=>[{value:'',label:'No module'},...state.modules.map(m=>({value:m.id,label:m.name}))];
 export const folderOptions=(moduleId=null)=>[{value:'',label:'Top level'},...state.nodes.filter(n=>n.type==='folder'&&!n.archived&&(moduleId===null||n.moduleId===moduleId)).map(n=>({value:n.id,label:folderLabel(state,n)}))];
 export const afterChange=async()=>{await refresh();changed();};
-export function editTask(task,defaults={}) {
-  if(running())return toast('Pause the timer before editing tasks.',true);
+export function editTask(task,defaults={},onCreated) {
+  if(task&&running())return toast('Pause the timer before editing tasks.',true);
   const moduleId=task?.moduleId??defaults.moduleId??'',folderId=task?.folderId??defaults.folderId??'';
   const form=inputDialog(task?'Edit task':'Add a task',[{name:'title',label:'What do you want to work on?',required:true,value:task?.title,maxlength:200},{name:'priority',label:'Priority',value:task?.priority||'medium',options:['high','medium','low'].map(v=>({value:v,label:v}))},{name:'due',label:'Due date',type:'date',value:task?.due},{name:'moduleId',label:'Module',value:moduleId,options:moduleOptions()},{name:'folderId',label:'Chapter / folder',value:folderId,options:folderOptions(moduleId)}],async values=>{
-    if(running())throw new Error('Pause the timer before editing tasks.');
+    if(task&&running())throw new Error('Pause the timer before editing tasks.');
     if(!values.title.trim())throw new Error('Give the task a title.');
     taskLocation(state,values);
     const record={...(task||{}),...values,title:values.title.trim(),id:task?.id||uid(),status:task?.status||'todo',order:task?.order??state.tasks.length};
     if(task?.moduleId!==values.moduleId)delete record.nodeId;
-    await put('tasks',record);await afterChange();
+    await put('tasks',record);
+    if(!task)onCreated?.(record);
+    await afterChange();
     if(timer?.taskId===record.id)await selectTask(record.id,timer.subtaskId);
   });
   const moduleSelect=form.querySelector('[name=moduleId]'),folderSelect=form.querySelector('[name=folderId]');

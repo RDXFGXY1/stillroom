@@ -12,6 +12,12 @@ test('four focus periods use the chosen break and return to a clean set',()=>{
       assert.equal(t.remaining,rest*60);
       assert.ok(roundDone(t,i));
       advanceRound(t,true);
+      if(i===3){
+        assert.equal(t.mode,'long');
+        assert.equal(t.remaining,1800);
+        assert.equal(t.finishedRounds,15);
+        advanceRound(t,true);
+      }
       assert.equal(t.mode,'focus');
       assert.equal(t.remaining,minutes*60);
     }

@@ -31,7 +31,7 @@ test('icon links retain accessible names, stable tooltips, and late-created Room
 });
 
 test('main pages fill the desk while personal organizers stay in windows',()=>{
- for(const name of ['planner','modules','module','journal','stats','sounds','scenes','pip']){
+ for(const name of ['planner','modules','module','import','journal','stats','sounds','scenes','pip']){
   assert.equal(viewPresentation({name}).full,true,name);
   assert.equal(viewPresentation({name}).floating,false,name);
  }
@@ -39,5 +39,5 @@ test('main pages fill the desk while personal organizers stay in windows',()=>{
   assert.equal(viewPresentation({name}).floating,true,name);
   assert.equal(viewPresentation({name}).full,false,name);
  }
- for(const name of ['timer','together','inventory','import'])assert.equal(viewPresentation({name}).full,false,name);
+ for(const name of ['timer','together','inventory'])assert.equal(viewPresentation({name}).full,false,name);
 });

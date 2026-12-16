@@ -11,7 +11,7 @@ function miniTimer(){
   const open=link([h('i',{'aria-hidden':'true'}),mode,time,round],'#timer');
   // Keep drafts in place. Only rebuild pages with timer-dependent controls or totals.
   const toggle=button('',async()=>{
-    await toggleTimer({redraw:['stats','modules','module'].includes(document.body.dataset.route)});
+    await toggleTimer({redraw:['stats','modules','module','import'].includes(document.body.dataset.route)});
     document.querySelector('.music-screen,.listen-web')?.refreshListening();
   },'mini-toggle');
   const bar=h('div',{class:'workspace-timer'},open,toggle);

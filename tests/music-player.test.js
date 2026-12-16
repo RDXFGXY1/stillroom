@@ -40,3 +40,57 @@ test('favorites and queue persist, and missing local audio leaves current playba
  let saved;for(let i=0;i<20;i++){saved=await setting('music-library-v1');if(saved?.favorites?.length)break;await new Promise(done=>setTimeout(done,10));}
  assert.equal(saved.favorites[0].id,a.id);assert.equal(saved.queue[0].id,a.id);player.clearMusicQueue();assert.equal(player.music.source,'radio');assert.equal(oldAudio.paused,false);player.stopMusic();
 });
+test('autoplay skips repeats, live streams and unavailable songs, then uses a playable mix result',async()=>{
+ const c=track('09R8_2nJtjg'),live={...track('KRaWnd3LJfs'),live:true};
+ await player.playMusic(a);
+ const resolved=[];
+ pending=input=>{
+  if(input.action==='mix')return Response.json({tracks:[a,live,b,c]});
+  resolved.push(input.id);
+  return input.id===b.id?Response.json({error:'Unavailable'},{status:422}):response(input.id);
+ };
+ await player.nextMusic();
+ assert.deepEqual(resolved,[b.id,c.id]);
+ assert.equal(player.currentMusic().id,c.id);
+ assert.equal(player.music.status,'playing');
+ player.clearMusicQueue();pending=null;
+});
+test('a manual queue addition beats late recommendations and disabling autoplay stops at the end',async()=>{
+ await player.playMusic(a);
+ let finish;
+ pending=input=>input.action==='mix'?new Promise(done=>{finish=done;}):response(input.id);
+ const advance=player.nextMusic();
+ player.addMusic(b);
+ finish(Response.json({tracks:[track('09R8_2nJtjg')]}));
+ await advance;
+ assert.equal(player.currentMusic().id,b.id);
+ await player.toggleAutoplay();
+ await player.nextMusic();
+ assert.equal(player.music.status,'ended');
+ await player.toggleAutoplay();
+ player.clearMusicQueue();pending=null;
+});
+test('search prefetch and an immediate play share a single extraction',async()=>{
+ let count=0;
+ pending=input=>{
+  if(input.action==='search')return Response.json({tracks:[a,b]});
+  count++;return response(input.id);
+ };
+ await player.searchMusic('jazz');
+ await player.playMusic(a);
+ assert.equal(count,1);
+ assert.equal(player.music.status,'playing');
+ player.clearMusicQueue();pending=null;
+});
+test('clearing the queue cancels late autoplay results',async()=>{
+ await player.playMusic(a);
+ let finish;
+ pending=()=>new Promise(done=>{finish=done;});
+ const advance=player.nextMusic();
+ player.clearMusicQueue();
+ finish(Response.json({tracks:[b]}));
+ await advance;
+ assert.equal(player.music.queue.length,0);
+ assert.equal(player.music.status,'idle');
+ pending=null;
+});
