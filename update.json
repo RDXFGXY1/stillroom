@@ -1,23 +1,20 @@
 {
   "schema_version": 1,
-  "version": "2.7.1",
-  "title": "Four rounds and continuous music",
+  "version": "2.7.2",
+  "title": "Pip brings the news",
   "published_at": "2026-12-16",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.7.1",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.7.1/stillroom.zip",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.7.2",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.7.2/stillroom.zip",
   "changes": [
-    "Track four focus sessions and four short breaks with a compact progress strip. After the fourth short break, take an extra 30 minutes to recharge.",
-    "Add chapters and tasks while your timer runs. Newly created tasks appear on the correct page.",
-    "Import YAML in a full workspace with live validation, chapter previews, templates and a persistent import button.",
-    "Windows Sounds now searches faster and prepares the next song during playback. Your queue plays first, then Autoplay looks for similar tracks. Switch it off in Queue.",
-    "Chrome and Brave add YouTube search and optional related playlists in the embedded player. Availability depends on YouTube and browser playback settings.",
-    "New segmented volume controls for the player and ambient sounds."
+    "Pip now appears on the Windows executable, tray, website and browser extension icons.",
+    "A custom Pip card replaces the standard Windows update balloon. Click it to review the release before installing, or dismiss it without interrupting your work.",
+    "On the website, Pip announces new releases with a link to the release notes. Open Online and choose Updates to check manually."
   ],
   "windows": {
-    "sha256": "77b68488096a860b63a5d5c9d0fd6ff41e13de733376e7e33d9e8a18e2903a94",
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.7.1/Stillroom-Update-x64.zip",
-    "size": 4819715,
-    "version": "2.7.1",
-    "format": 1
+    "version": "2.7.2",
+    "sha256": "ee27e3c7813eb547440cabf5e81e51af67dec268292901485f9476ef880064bb",
+    "format": 1,
+    "size": 4862884,
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.7.2/Stillroom-Update-x64.zip"
   }
 }
