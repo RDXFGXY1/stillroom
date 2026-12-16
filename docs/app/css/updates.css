@@ -28,3 +28,23 @@
   .update-summary h3 { font-size: 18px; }
   .release-notes ul { font-size: 13px; }
 }
+
+.pip-release {
+  position: fixed; z-index: 10000; right: 18px; top: 76px;
+  display: grid; grid-template-columns: 50px minmax(0,1fr) 32px;
+  gap: 14px; align-items: center; padding: 15px 12px 15px 18px;
+  width: min(360px, 100vw - 36px); border: 1px solid #6b5455;
+  border-radius: 20px; background: #231d26; color: #fff3e9;
+  box-shadow: 0 16px 54px #10091966;
+}
+.pip-release small,.pip-release strong { display:block; margin-bottom:4px; }
+.pip-release small { color:#ffcdad; font-weight:600; }
+.pip-release button { background:transparent; border:none; min-height:28px; padding:0; color:#9de0cc; }
+.pip-release .pip-release-close { align-self:start; color:#ffeada; font-size:21px; }
+.pip-release button:hover { color:white; text-decoration:underline; }
+@media (prefers-reduced-motion:no-preference) {
+  .pip-release { animation:pip-release-in .32s ease-out; }
+  .pip-release img { animation:pip-release-wave .68s ease-in-out; }
+}
+@keyframes pip-release-in { from { opacity:0; transform:translateY(-10px); } }
+@keyframes pip-release-wave { 35% {transform:rotate(-12deg) translateY(-5px)} 70% {transform:rotate(8deg)} }

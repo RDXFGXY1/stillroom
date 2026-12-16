@@ -1,6 +1,6 @@
-import {put,read,transact} from './db.js?v=2.7.1';
-import {refresh,changed,events,stepsFor} from './store.js?v=2.7.1';
-import {advanceRound,setComplete,ROUND_COUNT,getTimer,displaySeconds,duration,formatTime,logSegment,finishDue} from './timer-core.js?v=2.7.1';
+import {put,read,transact} from './db.js?v=2.7.2';
+import {refresh,changed,events,stepsFor} from './store.js?v=2.7.2';
+import {advanceRound,setComplete,ROUND_COUNT,getTimer,displaySeconds,duration,formatTime,logSegment,finishDue} from './timer-core.js?v=2.7.2';
 export {duration,formatTime};
 export let timer;
 let busy=false;

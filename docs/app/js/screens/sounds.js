@@ -1,13 +1,13 @@
-import {extensionMusic,findVideos} from '../extension-music.js?v=2.7.1';
-import {mixEnabled,setMixEnabled} from '../audio.js?v=2.7.1';
-import {fitPages} from '../fit-pages.js?v=2.7.1';
-import {music} from '../windows-music.js?v=2.7.1';
-import {musicScreen} from './music.js?v=2.7.1';
-import {featurePanel,ritualCard,streakBadge} from './discover.js?v=2.7.1';
-import {listeningEvents} from '../listening.js?v=2.7.1';
-import {audioEvents} from '../audio.js?v=2.7.1';
-import {h,button,panel,field,inputDialog} from '../dom.js?v=2.7.1';
-import {positionYoutube,stations,videos,volume,nowPlaying,playing,playRadio,playLocal,playSavedLocal,playYoutube,setVolume,saveStations,saveVideos,defaultStations,defaultVideos,youtubeId,mediaUrl} from '../audio.js?v=2.7.1';
+import {extensionMusic,findVideos} from '../extension-music.js?v=2.7.2';
+import {mixEnabled,setMixEnabled} from '../audio.js?v=2.7.2';
+import {fitPages} from '../fit-pages.js?v=2.7.2';
+import {music} from '../windows-music.js?v=2.7.2';
+import {musicScreen} from './music.js?v=2.7.2';
+import {featurePanel,ritualCard,streakBadge} from './discover.js?v=2.7.2';
+import {listeningEvents} from '../listening.js?v=2.7.2';
+import {audioEvents} from '../audio.js?v=2.7.2';
+import {h,button,panel,field,inputDialog} from '../dom.js?v=2.7.2';
+import {positionYoutube,stations,videos,volume,nowPlaying,playing,playRadio,playLocal,playSavedLocal,playYoutube,setVolume,saveStations,saveVideos,defaultStations,defaultVideos,youtubeId,mediaUrl} from '../audio.js?v=2.7.2';
 function refreshDesk(){document.querySelector('.listen-web')?.refreshListening();}
 listeningEvents.addEventListener('change',refreshDesk);
 audioEvents.addEventListener('change',refreshDesk);

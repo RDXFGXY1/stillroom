@@ -1,8 +1,9 @@
 import {h,button,dialog,toast} from './dom.js';
-import {createUpdateChecker} from './updates-core.js';
+import {createUpdateChecker,compareVersions} from './updates-core.js';
 import {setting,setSetting} from './db.js';
 import {flushWorkspace} from './workspace.js';
 
+const webVersion=document.querySelector('meta[name="stillroom-version"]')?.content;
 let latestStatus=null,previewChecker,refreshDialog=null;
 let desktopLauncher=false,desktopVersion='',reloadNotice=false;
 let pendingVersion='',reloadTimer,lastInput=0;
@@ -25,7 +26,7 @@ async function request(type,extra={}){
   if(!previewChecker){
     const response=await fetch(new URL('../update-config.json',import.meta.url)),config=await response.json();
     const manifest=await(await fetch(new URL('../manifest.json',import.meta.url))).json();
-    previewChecker=createUpdateChecker({loadConfig:async()=>({...config,enabled:await setting('updates-enabled',config.enabled!==false)}),getVersion:()=>manifest.version,readState:()=>setting('update-state',{}),saveState:state=>setSetting('update-state',state),broadcast:async status=>applyStatus(status)});
+    previewChecker=createUpdateChecker({loadConfig:async()=>({...config,enabled:await setting('updates-enabled',config.enabled!==false)}),getVersion:()=>webVersion||manifest.version,readState:()=>setting('update-state',{}),saveState:state=>setSetting('update-state',state),broadcast:async status=>applyStatus(status)});
   }
   if(type==='updates:get')return previewChecker.status();
   if(type==='updates:check')return previewChecker.check({force:extra.force===true});
@@ -35,6 +36,12 @@ async function request(type,extra={}){
 function applyStatus(status){
   latestStatus=status;const node=document.getElementById('updates-toggle');
   const unseen=status.available&&status.dismissedVersion!==status.latest.version;
+  if(webVersion){
+    node.classList.toggle('has-update',unseen);
+    node.setAttribute('aria-label',unseen?'About Stillroom online, update available':'About Stillroom online');
+    refreshDialog?.(status);
+    return;
+  }
   node.classList.toggle('has-update',unseen);node.setAttribute('aria-label',unseen?`Updates: version ${status.latest.version} available`:'Updates');
   refreshDialog?.(status);
 }
@@ -54,10 +61,11 @@ export async function showUpdates(){
       else if(!status.lastCheckedAt)content.append(h('p',{class:'muted'},'Check GitHub to see the latest release.'));
       if(release){
         content.append(h('div',{class:'release-notes'},h('span',{class:'eyebrow'},available?'WHAT’S NEW':'LATEST RELEASE'),h('h3',{},release.title),release.published_at?h('time',{class:'muted small-text',datetime:release.published_at},release.published_at.slice(0,10)):null,h('ul',{},release.changes.map(note=>h('li',{},note)))));
-        if(available)content.append(h('div',{class:'actions wrap'},link(desktopLauncher?'View release':release.download_url?'Download update':'View release',desktopLauncher?release.release_url:release.download_url||release.release_url,'primary'),button('Remind me next version',async()=>applyStatus(await request('updates:dismiss')),'small')));
+        if(available&&webVersion)content.append(h('p',{class:'muted'},'Refresh after the new web version is live. Your workspace stays in this browser.'),link('View release',release.release_url,'primary'));
+        else if(available)content.append(h('div',{class:'actions wrap'},link(desktopLauncher?'View release':release.download_url?'Download update':'View release',desktopLauncher?release.release_url:release.download_url||release.release_url,'primary'),button('Remind me next version',async()=>applyStatus(await request('updates:dismiss')),'small')));
         else content.append(link('View release on GitHub ↗',release.release_url,'update-source'));
       }
-      if(available)content.append(h('p',{class:'muted small-text'},desktopLauncher?'To install automatically, choose Check for updates in the Windows launcher or its tray menu, then approve Update and restart. Your browser workspace stays saved.':'For a browser extension, replace its files in the same folder and click Reload on the extensions page. Windows app users can install with Check for updates in the launcher. Keep the same browser profile to return to your saved workspace.'));
+      if(available&&!webVersion)content.append(h('p',{class:'muted small-text'},desktopLauncher?'To install automatically, choose Check for updates in the Windows launcher or its tray menu, then approve Update and restart. Your browser workspace stays saved.':'For a browser extension, replace its files in the same folder and click Reload on the extensions page. Windows app users can install with Check for updates in the launcher. Keep the same browser profile to return to your saved workspace.'));
       content.append(check,desktopLauncher?h('p',{class:'muted small-text'},'The Windows launcher also checks automatically every six hours, including while hidden in the tray.'):h('label',{class:'update-automatic'},automatic,h('span',{},`Check automatically every ${status.config.checkIntervalHours} hours`)),h('p',{class:'muted small-text update-last-check'},status.lastCheckedAt?`Last checked ${new Date(status.lastCheckedAt).toLocaleString()}`:'No successful checks yet'),link(status.config.repository,status.config.repositoryUrl,'update-source'));
     }
     refreshDialog=paint;paint(latestStatus);
@@ -75,4 +83,36 @@ export async function initUpdates(){
       const url=new URL(location.href);url.searchParams.delete('updates');history.replaceState(null,'',url);await showUpdates();
     }
   }catch{/* Offline GitHub or a stale service worker must not block the timer. */}
+}
+
+// Remember the first version seen, including visits between a web deploy and feed publication.
+export function initWebReleases(){
+  const key='stillroom.pip.release';
+  try{if(!localStorage.getItem(key))localStorage.setItem(key,webVersion);}catch{return;}
+  async function check(){
+    if(document.hidden)return;
+    try{
+      const status=await request('updates:check');
+      applyStatus(status);
+      const release=status.latest;
+      if(document.hidden||!status.config.enabled||!release||status.error||
+        status.dismissedVersion===release.version||compareVersions(release.version,webVersion)<0)return;
+      const announce=()=>{
+        if(document.hidden||compareVersions(release.version,localStorage.getItem(key)||webVersion)<=0)return;
+        localStorage.setItem(key,release.version);
+        document.querySelector('.pip-release')?.remove();
+        const card=h('aside',{class:'pip-release',role:'status','aria-label':'Pip release news'},
+          h('img',{src:'assets/pip-happy.svg',alt:'',width:50,height:50}),
+          h('div',{},h('small',{},'Pip  ·  New release'),h('strong',{},'Stillroom '+release.version+' is here!'),
+            button('See what’s new  →',()=>{card.remove();return showUpdates();},'pip-release-link')),
+          button('×',()=>card.remove(),'pip-release-close',{'aria-label':'Dismiss release news'}));
+        document.body.append(card);
+        setTimeout(()=>{if(!card.matches(':hover,:focus-within'))card.remove();},15000);
+      };
+      if(navigator.locks)await navigator.locks.request(key,announce);else announce();
+    }catch{/* Offline visits and blocked storage must never interrupt the timer. */}
+  }
+  check();
+  document.addEventListener('visibilitychange',check);
+  setInterval(check,15*60*1000); // The checker enforces the configured six-hour interval.
 }

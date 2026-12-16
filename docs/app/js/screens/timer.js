@@ -1,9 +1,9 @@
-import {ROUND_COUNT,LONG_BREAK_MINUTES,breakLength,roundDone} from '../timer-core.js?v=2.7.1';
-import {h,button,link,inputDialog} from '../dom.js?v=2.7.1';
-import {state,stepsFor} from '../store.js?v=2.7.1';
-import {timer,running,toggleTimer,setMode,resetTimer,skipTimer,chooseRound,setPlan,seconds,formatTime,duration} from '../timer.js?v=2.7.1';
-import {stepRow} from './shared.js?v=2.7.1';
-import {renderSoloClock} from '../together.js?v=2.7.1';
+import {ROUND_COUNT,LONG_BREAK_MINUTES,breakLength,roundDone} from '../timer-core.js?v=2.7.2';
+import {h,button,link,inputDialog} from '../dom.js?v=2.7.2';
+import {state,stepsFor} from '../store.js?v=2.7.2';
+import {timer,running,toggleTimer,setMode,resetTimer,skipTimer,chooseRound,setPlan,seconds,formatTime,duration} from '../timer.js?v=2.7.2';
+import {stepRow} from './shared.js?v=2.7.2';
+import {renderSoloClock} from '../together.js?v=2.7.2';
 
 const modes={focus:'Focus',short:'Short break',long:'Long break',stopwatch:'Stopwatch'};
 const symbols={

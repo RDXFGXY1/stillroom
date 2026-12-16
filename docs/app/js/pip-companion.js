@@ -1,9 +1,9 @@
-import {h,button} from './dom.js?v=2.7.1';
-import {events,state} from './store.js?v=2.7.1';
-import {running,timer} from './timer.js?v=2.7.1';
-import {milestones,winsSince,walkingLane,chatSpot} from './pip-wins.js?v=2.7.1';
-import {shakeGesture} from './pip-gestures.js?v=2.7.1';
-import {pipAI} from './pip-ai.js?v=2.7.1';
+import {h,button} from './dom.js?v=2.7.2';
+import {events,state} from './store.js?v=2.7.2';
+import {running,timer} from './timer.js?v=2.7.2';
+import {milestones,winsSince,walkingLane,chatSpot} from './pip-wins.js?v=2.7.2';
+import {shakeGesture} from './pip-gestures.js?v=2.7.2';
+import {pipAI} from './pip-ai.js?v=2.7.2';
 
 export function character(){
   // The character is static artwork. User text only goes in the separate speech bubble.

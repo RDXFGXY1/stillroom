@@ -1,9 +1,9 @@
-import {h,button,confirmAction} from '../dom.js?v=2.7.1';
-import {read} from '../db.js?v=2.7.1';
-import {musicIcon as icon} from '../music-icons.js?v=2.7.1';
-import {fitPages} from '../fit-pages.js?v=2.7.1';
-import {cursorButton} from '../cursor.js?v=2.7.1';
-import {builtInScenes,scenes,activeScene,loadScene,deleteScene,toggleScene,setBlur,setDim} from '../video.js?v=2.7.1';
+import {h,button,confirmAction} from '../dom.js?v=2.7.2';
+import {read} from '../db.js?v=2.7.2';
+import {musicIcon as icon} from '../music-icons.js?v=2.7.2';
+import {fitPages} from '../fit-pages.js?v=2.7.2';
+import {cursorButton} from '../cursor.js?v=2.7.2';
+import {builtInScenes,scenes,activeScene,loadScene,deleteScene,toggleScene,setBlur,setDim} from '../video.js?v=2.7.2';
 
 const collection=builtInScenes.map(([id,name,image])=>({id,name,src:'assets/'+image}));
 const upload=()=>document.getElementById('video-file').click();

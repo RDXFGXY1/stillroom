@@ -1,4 +1,4 @@
-import {h,button,dialog} from './dom.js?v=2.7.1';
+import {h,button,dialog} from './dom.js?v=2.7.2';
 
 export const extensionMusic=globalThis.location?.protocol==='chrome-extension:';
 const cache=new Map();

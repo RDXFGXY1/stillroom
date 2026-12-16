@@ -64,17 +64,7 @@ if (!$WithoutVideos) {
     Get-ChildItem -LiteralPath (Join-Path $projectFolder 'wallpapers') -File -Filter '*.mp4' | ForEach-Object {$packagedSiteFiles.Add('wallpapers/'+$_.Name)}
 }
 
-# Windows can load PNG image data inside an ICO container. Reuse Stillroom's icon.
-$png = [System.IO.File]::ReadAllBytes((Join-Path $projectFolder 'icon-128.png'))
-$icon = [System.IO.MemoryStream]::new()
-$writer = [System.IO.BinaryWriter]::new($icon)
-try {
-    $writer.Write([uint16]0); $writer.Write([uint16]1); $writer.Write([uint16]1)
-    $writer.Write([byte]128); $writer.Write([byte]128); $writer.Write([byte]0); $writer.Write([byte]0)
-    $writer.Write([uint16]1); $writer.Write([uint16]32); $writer.Write([uint32]$png.Length); $writer.Write([uint32]22)
-    $writer.Write($png)
-    [System.IO.File]::WriteAllBytes((Join-Path $siteFolder 'favicon.ico'), $icon.ToArray())
-} finally { $writer.Dispose(); $icon.Dispose() }
+Copy-Item -LiteralPath (Join-Path $projectFolder 'launcher/pip.ico') -Destination (Join-Path $siteFolder 'favicon.ico') -Force
 $packagedSiteFiles.Add('favicon.ico')
 
 Copy-Item -LiteralPath (Join-Path $projectFolder 'WINDOWS-APP.md') -Destination (Join-Path $outputFolder 'README.md') -Force
