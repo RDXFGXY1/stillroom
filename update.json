@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "version": "2.9.2",
-  "title": "Stay together across tabs",
+  "version": "2.9.3",
+  "title": "Pip's interactive guide",
   "published_at": "2026-12-17",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.2",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.2/stillroom.zip",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.3",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.3/stillroom.zip",
   "changes": [
-    "Stay online in Together while working in Modules, Planner, Notes or any other tab. Click the shared timer to return.",
-    "Join by link, switch rooms, or leave and rejoin from the redesigned room list. Click the avatars to see who is online."
+    "Follow Pip through the real controls, from creating a module to scheduling a linked task in Planner. Select Guide to replay the tour.",
+    "Select a question mark for a quick hint, then choose Show me to jump to that step."
   ],
   "windows": {
-    "sha256": "924ce1e48ed57ed6779009b8bfcf18519d4062b3f69a664495ceb6b64e492351",
+    "sha256": "392fa1816ff508faa47dfa9fbe258bf6611979956a9900cd2f941d45cf3399f9",
     "format": 1,
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.2/Stillroom-Update-x64.zip",
-    "size": 4904291,
-    "version": "2.9.2"
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.3/Stillroom-Update-x64.zip",
+    "size": 4913585,
+    "version": "2.9.3"
   }
 }
