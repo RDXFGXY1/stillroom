@@ -1,3 +1,4 @@
+import {rankMusic} from './dj.js';
 import {extensionMusic,relatedVideos} from './extension-music.js';
 import {setting,setSetting,put,read,uid} from './db.js';
 import {h,button,toast} from './dom.js';
@@ -30,13 +31,18 @@ export async function playYoutube(video){
  let playlist='';
  if(extensionMusic&&mixEnabled){
   update();
-  const ids=await relatedVideos(video.id).catch(()=>[]);
+  const ids=await relatedVideos(video.id,video).catch(()=>[]);
   if(id!==playbackId)return;
   if(ids.length)playlist='&playlist='+ids.join(',');
  }
- yt.hidden=false;const frame=h('iframe',{src:`https://www.youtube.com/embed/${encodeURIComponent(video.id)}?autoplay=1${playlist}`,title:video.name,allow:'autoplay; encrypted-media; picture-in-picture',referrerpolicy:'strict-origin-when-cross-origin',allowfullscreen:true});yt.append(frame,h('p',{class:'youtube-help'},'If YouTube is unavailable, ',h('a',{href:`https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`,target:'_blank',rel:'noopener'},'open on YouTube ↗')));playing=true;update();}
+ if(!extensionMusic&&mixEnabled&&!playlist){
+  const saved=videos.filter(v=>v.id!==video.id&&/^[a-zA-Z0-9_-]{11}$/.test(v.id));
+  const next=rankMusic(saved,video).slice(0,24);
+  if(next.length)playlist='&playlist='+next.map(t=>t.id).join(',');
+ }
+ yt.hidden=false;const frame=h('iframe',{src:`https://www.youtube.com/embed/${encodeURIComponent(video.id)}?autoplay=1${playlist}`,title:video.name,allow:'autoplay; encrypted-media; picture-in-picture',referrerpolicy:'strict-origin-when-cross-origin',allowfullscreen:true});yt.append(frame,h('p',{class:'youtube-help'},'If YouTube is unavailable, ',h('a',{href:`https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`,target:'_blank',rel:'noopener'},'open on YouTube ↗')));playing=true;update();audioEvents.dispatchEvent(new CustomEvent('video-selected',{detail:video}));}
 export async function toggleAudio(){if(sourceType==='youtube'){stopSources();sourceType='';nowPlaying='';}else if(!media.src){await playRadio(stations[0]||defaultStations[0]);return;}else if(media.paused){await media.play().catch(()=>toast('This audio source could not be played.',true));}else media.pause();playing=sourceType==='audio'&&!media.paused;update();}
 export async function setVolume(value){volume=Number(value);media.volume=volume/100;await setSetting('volume',volume);}
 export async function saveStations(value){stations=value;await setSetting('stations',stations);}
 export async function saveVideos(value){videos=value;await setSetting('youtube-videos',videos);}
-export async function initAudio(){if(extensionMusic)mixEnabled=await setting('music-autoplay',true);stations=await setting('stations',defaultStations);videos=await setting('youtube-videos',defaultVideos);volume=await setting('volume',45);media=document.getElementById('audio-player');yt=document.getElementById('youtube-player');media.volume=Math.max(0,Math.min(1,volume/100));media.addEventListener('play',()=>{playing=true;update();});media.addEventListener('pause',()=>{playing=false;update();});media.addEventListener('error',()=>{playing=false;toast('This stream is unavailable. You can edit its URL in Sounds.',true);update();});document.getElementById('now-playing-toggle').addEventListener('click',()=>toggleAudio().catch(e=>toast(e.message,true)));window.addEventListener('resize',positionYoutube);document.addEventListener('scroll',positionYoutube,true);}
+export async function initAudio(){mixEnabled=await setting('music-autoplay',extensionMusic);stations=await setting('stations',defaultStations);videos=await setting('youtube-videos',defaultVideos);volume=await setting('volume',45);media=document.getElementById('audio-player');yt=document.getElementById('youtube-player');media.volume=Math.max(0,Math.min(1,volume/100));media.addEventListener('play',()=>{playing=true;update();});media.addEventListener('pause',()=>{playing=false;update();});media.addEventListener('error',()=>{playing=false;toast('This stream is unavailable. You can edit its URL in Sounds.',true);update();});document.getElementById('now-playing-toggle').addEventListener('click',()=>toggleAudio().catch(e=>toast(e.message,true)));window.addEventListener('resize',positionYoutube);document.addEventListener('scroll',positionYoutube,true);}

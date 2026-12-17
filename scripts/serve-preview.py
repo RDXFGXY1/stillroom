@@ -4,7 +4,9 @@ import http.client
 import json
 import os
 import re
+import select
 import socket
+import sys
 import subprocess
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -128,6 +130,7 @@ class NativeMusicBridge:
             self.port = reservation.getsockname()[1]
         self.host = f"127.0.0.1:{self.port}"
         environment = os.environ.copy()
+        environment["STILLROOM_PYTHON"] = sys.executable
         environment["LOCALAPPDATA"] = str(ROOT / "dist/python-music-data")
         self.process = subprocess.Popen(
             [str(executable), "--assets", str(ROOT), "--headless", "--no-browser", "--port", str(self.port)],
@@ -162,7 +165,7 @@ class NativeMusicBridge:
 def start_music_bridge():
     if os.name != "nt":
         return None
-    for folder in ["music-continuous", "Stillroom-Notes-Todos", "Stillroom-Clean-UI", "music-preview"]:
+    for folder in ["fast-music", "release-2.8.2-windows", "music-continuous", "Stillroom-Notes-Todos", "Stillroom-Clean-UI", "music-preview"]:
         executable = ROOT / "dist" / folder / "Stillroom.exe"
         if executable.is_file() and (executable.parent / "tools/yt-dlp.exe").is_file():
             return NativeMusicBridge(executable)
@@ -225,6 +228,14 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         started = False
         try:
             upstream.request(self.command, self.path, body=body, headers=headers)
+            # Forward browser cancellation while yt-dlp is still resolving.
+            # Closing the upstream request releases the helper's extraction slot.
+            if self.command == "POST":
+                readable, _, _ = select.select([self.connection, upstream.sock], [], [], 90)
+                if self.connection in readable and not self.connection.recv(1, socket.MSG_PEEK):
+                    return
+                if not readable:
+                    raise TimeoutError()
             response = upstream.getresponse()
             self.send_response(response.status)
             for name in ["Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"]:

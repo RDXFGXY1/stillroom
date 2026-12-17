@@ -285,7 +285,10 @@
  .workspace-bar .fallback-switch {display:flex;justify-content:flex-end}
  .fallback-switch .listening-streak {font-size:12px;padding:4px 7px}
 }
-@media(min-width:901px){.fallback-switch button {display:none}}
+@media(min-width:901px){
+ .workspace-bar .workspace-tools.fallback-switch {display:flex;justify-content:flex-end}
+ .fallback-switch button.small,.fallback-switch>.listening-streak {display:none}
+}
 @media(max-width:400px){.fallback-switch .listening-streak svg {display:none}}
 
 
@@ -330,3 +333,58 @@
 .extension-results button {text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px}
 #screen .listen-web .mix-auto[aria-pressed=true] {color:var(--mint);background:#82dec316}
 #screen .listen-web .mix-auto {display:flex;align-items:center;gap:5px}
+
+/* Pip DJ shares the music desk's warm surfaces and mint playback accent. */
+.pip-headphones {display:none}
+:is(.pip-listening,.dj-button,.dj-intro) .pip-headphones {display:block}
+#screen .workspace-tools .dj-button,.workspace-bar .workspace-tools .dj-button {
+ display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 8px;
+ background:#332a30;color:var(--paper);border:1px solid #ffdfc62e;border-radius:10px;
+ white-space:nowrap;flex:none;font:550 14px Outfit;
+}
+.dj-button .pip-art {width:30px;height:30px}
+.dj-intro .pip-art {width:64px;height:64px;flex:none}
+.dj-dialog {width:min(500px,94vw)}
+dialog.dj-dialog.org-modal :is(.dj-genres,.dj-tabs) button[aria-pressed=true]{background:#ffdfca;color:#30212b;border-color:#ffdfca}
+dialog.dj-dialog.org-modal .dj-remember input{accent-color:#94e1ce}
+@media(max-width:480px){.dj-intro strong{display:none}.dj-dialog .dj-intro{justify-content:space-between}.dj-dialog .dj-body{gap:9px;padding:10px 14px}.dj-dialog .dj-genres button{padding:4px 7px}}
+.dj-dialog :is(.dj-intro,.dj-pages,.dj-tabs,.dj-remember,.dj-row){display:flex;align-items:center;gap:10px}
+.dj-dialog .dj-intro {padding:10px 18px;background:linear-gradient(110deg,#523742,#302635);color:#ffe6d5}
+.dj-intro strong {flex:1;font:550 16px Outfit}
+.dj-dialog .dj-tabs {padding:14px 20px 0}
+.dj-dialog .dj-body {padding:18px 20px 20px;display:grid;gap:14px}
+.dj-dialog .dj-genres {display:flex;gap:7px;flex-wrap:wrap}
+.dj-dialog :is(.dj-genres,.dj-tabs,.dj-pages,.dj-intro) button {min-height:32px;padding:6px 11px;font-size:14px;border-radius:10px}
+.dj-body input:not([type=checkbox]) {width:100%;margin-top:8px}
+.dj-body input[type=checkbox] {width:17px;height:17px;accent-color:var(--mint)}
+.dj-dialog small {color:var(--secondary);line-height:1.45}
+.dj-dialog .dj-row {text-align:left;min-width:0;justify-content:flex-start}
+.dj-row strong,.dj-row small {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dj-row small {margin-left:auto;max-width:35%}
+.dj-pages button:first-child {margin-right:auto}
+.dj-body:has(.dj-row){grid-template-columns:minmax(0,1fr);gap:8px}
+.listen-desk .feature-copy p,.listen-desk .mood-card strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:800px){.dj-button>span:last-child{display:none}.workspace-bar .workspace-tools .dj-button{padding:3px}}
+@container mix (width < 560px){#screen .listen-desk .feature-actions button{padding:0 8px;font-size:12px;gap:3px}.feature-actions .mix-save:last-child:has(svg){font-size:0!important;gap:0!important}}
+@media(prefers-reduced-motion:no-preference){
+ .pip-listening .dj-button .pip-art,.pip-listening .pip-walker:not(.walking,.grabbed,.celebrating) .pip-body {animation:pip-groove .75s ease-in-out infinite alternate;transform-origin:50% 75%}
+ @keyframes pip-groove{from{transform:rotate(-5deg)}to{transform:translateY(3%) rotate(5deg)}}
+}
+
+.workspace-tools button.music-timing{
+ min-width:108px;flex:none;padding:7px 10px;border-radius:10px;
+ background:#21332f;color:var(--mint);border:1px solid #94e1ce38;
+ font:550 13px Outfit;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.workspace-tools button.music-timing:hover{background:#305047}
+.timing-dialog :is(p,small){color:var(--muted);line-height:1.5}
+.timing-log{display:grid;gap:10px;margin:14px 0}
+.timing-log>div{display:grid;grid-template-columns:1fr auto;gap:5px 16px;padding:11px 14px;background:#ffffff08;border-radius:10px}
+.timing-log strong{grid-column:2;grid-row:1;color:var(--mint);font-variant-numeric:tabular-nums}
+.timing-log span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timing-log small{grid-column:1/-1}
+.timing-log small:empty{display:none}
+@media(max-width:700px){.workspace-tools button.music-timing{min-width:0;font-size:11px;padding:5px}}
+dialog.timing-dialog .timing-log{margin:12px 22px}
+dialog.timing-dialog>small{display:block;padding:4px 22px 20px;line-height:1.45}
+dialog.timing-dialog .timing-log strong{color:#94e1ce}

@@ -155,7 +155,7 @@ func TestMusicCancellationReleasesExtractorCapacity(t *testing.T) {
 	}
 }
 func TestMusicRangeBoundsOpenEndedBrowserRequests(t *testing.T) {
-	for _, sample := range []struct{ input, want string }{{"", "bytes=0-262143"}, {"bytes=0-", "bytes=0-262143"}, {"bytes=1048576-", "bytes=1048576-1310719"}, {"bytes=2-5", "bytes=2-5"}, {"bytes=0-9999999", "bytes=0-262143"}, {"bytes=-500", "bytes=-500"}} {
+	for _, sample := range []struct{ input, want string }{{"", "bytes=0-65535"}, {"bytes=0-", "bytes=0-65535"}, {"bytes=65536-", "bytes=65536-327679"}, {"bytes=1048576-", "bytes=1048576-1310719"}, {"bytes=2-5", "bytes=2-5"}, {"bytes=0-9999999", "bytes=0-65535"}, {"bytes=-500", "bytes=-500"}} {
 		got, err := musicRange(sample.input)
 		if err != nil || got != sample.want {
 			t.Fatal(sample.input, got, err)
@@ -174,5 +174,34 @@ func TestPublicMusicResults(t *testing.T) {
 	}
 	if len(searchVideos([]byte("consent"))) > 0 {
 		t.Fatal("expected fallback")
+	}
+}
+
+func TestFirstReadDelay(t *testing.T) {
+	for age, want := range map[time.Duration]time.Duration{0: 800, 900: 1500, 4900: 100, 5100: 0} {
+		if got := firstReadDelay(age * time.Millisecond); got != want*time.Millisecond {
+			t.Errorf("age %dms: %v", age, got)
+		}
+	}
+}
+
+func TestInitialReadRetriesFreshURLWithoutAnotherExtraction(t *testing.T) {
+	m, h := musicFixture(t)
+	id := "lTRiuFIWV54"
+	m.tickets["fresh"] = musicTicket{id: id, expires: time.Now().Add(time.Minute)}
+	m.sources[id] = musicSource{url: "https://rr1.googlevideo.com/test", resolvedAt: time.Now().Add(-4900 * time.Millisecond), expires: time.Now().Add(time.Minute)}
+	m.run = func(context.Context, []string) ([]byte, error) { t.Fatal("re-extracted a fresh link"); return nil, nil }
+	calls := 0
+	m.client = &http.Client{Transport: musicRoundTrip(func(r *http.Request) (*http.Response, error) {
+		calls++
+		code := http.StatusPartialContent
+		if calls == 1 {
+			code = http.StatusForbidden
+		}
+		return &http.Response{StatusCode: code, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("audio"))}, nil
+	})}
+	w := musicRequest(h, "GET", "/_stillroom/music/stream/fresh", "", "", "")
+	if w.Code != 206 || calls != 2 {
+		t.Fatal(w.Code, calls)
 	}
 }

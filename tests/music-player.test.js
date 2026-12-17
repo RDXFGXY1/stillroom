@@ -6,6 +6,7 @@ import {setting} from '../js/db.js';
 class AudioStub extends EventTarget {
  constructor(){super();this.paused=true;this.attrs=new Map();this.volume=.45;this.currentTime=0;this.duration=300;}
  set src(value){this.attrs.set('src',value);} get src(){return this.attrs.get('src')||'';}
+ getAttribute(key){return this.attrs.get(key);} replaceWith(node){elements.set(this.id,node);}
  hasAttribute(key){return this.attrs.has(key);} removeAttribute(key){this.attrs.delete(key);} load(){}
  async play(){this.paused=false;this.dispatchEvent(new Event('playing'));}
  pause(){this.paused=true;this.dispatchEvent(new Event('pause'));}
@@ -13,7 +14,7 @@ class AudioStub extends EventTarget {
 const inert=()=>({textContent:'',hidden:false,style:{},classList:{add(){},toggle(){}},replaceChildren(){}});
 const oldAudio=new AudioStub(),elements=new Map([['audio-player',oldAudio],['youtube-player',inert()],['now-playing',inert()],['now-playing-label',inert()],['now-playing-toggle',{...inert(),addEventListener(){}}]]);
 globalThis.location={protocol:'http:',hostname:'127.0.0.1'};
-globalThis.document={createElement:()=>new AudioStub(),getElementById:id=>elements.get(id),querySelector:()=>null,addEventListener(){},body:{append(){},classList:{add(){}}}};
+globalThis.document={createElement:()=>new AudioStub(),getElementById:id=>elements.get(id),querySelector:()=>null,addEventListener(){},body:{append(node){elements.set(node.id,node);},classList:{add(){}}}};
 globalThis.window=new EventTarget();
 let pending;
 const track=id=>({id,title:id,artist:'Test artist',duration:300});
@@ -70,17 +71,51 @@ test('a manual queue addition beats late recommendations and disabling autoplay 
  await player.toggleAutoplay();
  player.clearMusicQueue();pending=null;
 });
-test('search prefetch and an immediate play share a single extraction',async()=>{
- let count=0;
+test('search prepares two results immediately and shares the second extraction with play',async()=>{
+ const ids=[];
  pending=input=>{
   if(input.action==='search')return Response.json({tracks:[a,b]});
-  count++;return response(input.id);
+  ids.push(input.id);return response(input.id);
  };
  await player.searchMusic('jazz');
- await player.playMusic(a);
- assert.equal(count,1);
+ assert.deepEqual(ids,[a.id,b.id]);
+ await player.playMusic(b);
+ assert.deepEqual(ids,[a.id,b.id]);
  assert.equal(player.music.status,'playing');
  player.clearMusicQueue();pending=null;
+});
+test('third unique non-live result waits for capacity and reuses its buffer',async()=>{
+ const c=track('09R8_2nJtjg'),ids=[];
+ let release;
+ pending=input=>{
+  if(input.action==='search')return Response.json({tracks:[a,a,{...track('KRaWnd3LJfs'),live:true},b,c,track('abcdefghijk')]});
+  ids.push(input.id);
+  if(input.id===a.id)return new Promise(done=>{release=()=>done(response(a.id));});
+  return response(input.id);
+ };
+ await player.searchMusic('night');
+ assert.deepEqual(ids,[a.id,b.id]);
+ await new Promise(done=>setImmediate(done));
+ assert.deepEqual(ids,[a.id,b.id,c.id]);
+ await player.playMusic(c);
+ release();
+ assert.deepEqual(ids,[a.id,b.id,c.id]);
+ assert.equal(player.currentMusic().id,c.id);
+ player.clearMusicQueue();pending=null;
+});
+test('a newer search prevents stale third-result work',async()=>{
+ const ids=[],finish=[];
+ pending=input=>{
+  if(input.action==='search')return Response.json({tracks:input.query==='old'?[a,b,track('09R8_2nJtjg')]:[]});
+  ids.push(input.id);
+  return new Promise(done=>finish.push(()=>done(response(input.id))));
+ };
+ await player.searchMusic('old');
+ await player.searchMusic('new');
+ finish.forEach(done=>done());
+ await new Promise(done=>setImmediate(done));
+ assert.deepEqual(ids,[a.id,b.id]);
+ pending=null;
 });
 test('clearing the queue cancels late autoplay results',async()=>{
  await player.playMusic(a);
@@ -93,4 +128,92 @@ test('clearing the queue cancels late autoplay results',async()=>{
  assert.equal(player.music.queue.length,0);
  assert.equal(player.music.status,'idle');
  pending=null;
+});
+
+test('smart autoplay prefers the chosen genre and falls back to the local library',async()=>{
+ const {dj}=await import('../js/dj.js');
+ dj.genres=['Jazz'];
+ const jazz={...track('abcdefghijk'),title:'Late jazz'};
+ player.music.autoplay=true;
+ pending=input=>input.action==='mix'?Response.json({tracks:[b,jazz]}):response(input.id);
+ await player.playMusic(a);
+ await player.nextMusic();
+ assert.equal(player.currentMusic().id,jazz.id);
+ player.clearMusicQueue();
+ player.music.favorites=[b];
+ pending=input=>input.action==='resolve'?response(input.id):Response.json({tracks:[]});
+ await player.playMusic(a);
+ await player.nextMusic();
+ assert.equal(player.currentMusic().id,b.id);
+ player.clearMusicQueue();pending=null;
+});
+test('queued audio survives search predictions and hands off without reloading',async()=>{
+ player.clearMusicQueue();
+ await player.playMusic(a);
+ player.addMusic(b);
+ const first=elements.get('windows-music-audio');
+ const ids=[];
+ pending=input=>{
+  if(input.action==='search')return Response.json({tracks:[track('abcdefghijk')]});
+  ids.push(input.id);return response(input.id);
+ };
+ first.currentTime=2;first.dispatchEvent(new Event('timeupdate'));
+ await player.searchMusic('another search');
+ await player.nextMusic();
+ const second=elements.get('windows-music-audio');
+ assert.notEqual(second,first);
+ assert.equal(second.preload,'auto');
+ assert.equal(player.currentMusic().id,b.id);
+ assert.deepEqual(ids,[b.id,'abcdefghijk']);
+ first.dispatchEvent(new Event('pause'));
+ assert.equal(player.music.status,'playing');
+ player.clearMusicQueue();pending=null;
+});
+test('timings distinguish search, play and automatic handoff with no stream tickets',async()=>{
+ const {history,currentTiming,details}=await import('../js/music-timing.js');
+ pending=input=>input.action==='search'?Response.json({tracks:[a]}):response(input.id);
+ await player.searchMusic('a test');
+ await player.playMusic(player.music.results[0]);
+ assert.equal(history[0].kind,'Play');
+ assert.equal(history[0].outcome,'Done');
+ assert.equal(history[0].search,history[1]);
+ assert.match(details(history[0]),/Search to playback/);
+ assert.ok(history[0].resolved>=history[0].start);
+ assert.ok(history[0].end>=history[0].resolved);
+ player.addMusic(b);
+ await player.nextMusic(true);
+ assert.equal(history[0].kind,'Gap');
+ assert.equal(currentTiming(),undefined);
+ assert.ok(!JSON.stringify(history).includes('local-ticket'));
+ player.clearMusicQueue();pending=null;
+});
+test('failed resolution leaves a failed measurement, not a running timer',async()=>{
+ const {history,currentTiming}=await import('../js/music-timing.js');
+ pending=()=>Response.json({error:'Unavailable'},{status:422});
+ await player.playMusic(a);
+ assert.equal(history[0].outcome,'Failed');
+ assert.equal(currentTiming(),undefined);
+ player.clearMusicQueue();pending=null;
+});
+test('readiness follows playable audio, failures and canceled search results',async()=>{
+ const create=document.createElement,decks=[];
+ document.createElement=()=>{const deck=new AudioStub();decks.push(deck);return deck;};
+ pending=input=>input.action==='search'?Response.json({tracks:[a,b]}):response(input.id);
+ try{
+  await player.searchMusic('ready check');
+  await new Promise(done=>setImmediate(done));
+  const [first,second]=decks;
+  first.readyState=2;
+  assert.equal(player.trackReadiness(a.id),'loading');
+  first.readyState=3;
+  first.dispatchEvent(new Event('canplay'));
+  assert.equal(player.trackReadiness(a.id),'ready');
+  second.error=new Error('Failed');
+  second.dispatchEvent(new Event('error'));
+  assert.equal(player.trackReadiness(b.id),'idle');
+  await player.playMusic(a);
+  assert.equal(player.trackReadiness(a.id),'playing');
+  player.clearMusicQueue();
+  assert.equal(player.trackReadiness(a.id),'idle');
+ }finally{document.createElement=create;pending=null;}
 });

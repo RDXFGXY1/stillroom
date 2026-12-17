@@ -1,3 +1,4 @@
+import {djButton} from './dj.js?v=2.8.2';
 import {extensionMusic,findVideos} from '../extension-music.js?v=2.8.2';
 import {mixEnabled,setMixEnabled} from '../audio.js?v=2.8.2';
 import {fitPages} from '../fit-pages.js?v=2.8.2';
@@ -30,13 +31,14 @@ export function soundsScreen(){
   youtube.append(h('div',{class:'actions wrap'},button('Add YouTube link',()=>videoForm()),button('Restore defaults',async()=>{await saveVideos(defaultVideos);window.dispatchEvent(new Event('render-screen'));})));
   radio.firstChild.after(field('Audio volume',h('input',{type:'range',min:0,max:100,value:volume,'aria-label':'Audio volume',style:'--fill:'+volume+'%',oninput:e=>{e.target.style.setProperty('--fill',e.target.value+'%');setVolume(e.target.value);}})));
   youtube.append(h('p',{class:'muted small-text'},'YouTube volume is controlled inside its visible player. Live links can change; use Edit to update them.'));
-  if(extensionMusic){
+  {
     const mix=button('Autoplay',()=>{
       const save=setMixEnabled(!mixEnabled);
       mix.setAttribute('aria-pressed',String(mixEnabled));
       return save;
-    },'small mix-auto',{'aria-pressed':String(mixEnabled),title:'Include similar songs when you start a video'});
-    youtube.firstChild.append(button('Search',()=>findVideos(playYoutube),'small'),mix);
+    },'small mix-auto',{'aria-pressed':String(mixEnabled),title:extensionMusic?'Include similar songs when you start a video':'Play saved videos next, ranked by Pip DJ'});
+    if(extensionMusic)youtube.firstChild.append(button('Search',()=>findVideos(playYoutube),'small'));
+    youtube.firstChild.append(mix);
   }
   const screen=h('div',{class:'sounds-grid'},radio,youtube);
   const switchSource=button('YouTube',()=>{
@@ -44,7 +46,7 @@ export function soundsScreen(){
     switchSource.textContent=video?'Radio & files':'YouTube';
     positionYoutube();
   },'small');
-  const toolbar=h('div',{class:'workspace-tools fallback-switch'},streakBadge(),switchSource);
+  const toolbar=h('div',{class:'workspace-tools fallback-switch'},streakBadge(),djButton(),switchSource);
   const desk=h('div',{class:'listen-desk listen-web'},toolbar,featurePanel(),ritualCard(),screen);
   desk.refreshListening=()=>{
     toolbar.firstChild.replaceWith(streakBadge());

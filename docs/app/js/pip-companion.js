@@ -45,6 +45,13 @@ export function character(){
         <path d="M23 43h5m26 0h5" stroke="#f78d87" stroke-width="5"/>
       </g>
       <path d="M52 53l2.4 4.3 4.8.9-3.5 3.1.7 4.6-4.4-2.1-4.4 2.1.7-4.6-3.5-3.1 4.8-.9Z" transform="translate(4 -3)" fill="#ffd975" stroke-width="1.8"/>
+      <g class="pip-headphones" fill="#413346">
+        <path d="M11 39C8 0 70 0 69 39" fill="none" stroke-width="8"/>
+        <path d="M11 39C8 0 70 0 69 39" fill="none" stroke="#94e1ce" stroke-width="3.6"/>
+        <rect x="5" y="31" width="13" height="21" rx="6" transform="rotate(8 12 42)"/>
+        <rect x="62" y="31" width="13" height="21" rx="6" transform="rotate(-8 68 42)"/>
+        <path d="M10 37l-1 8m61-8 1 8" stroke="#94e1ce" stroke-width="3"/>
+      </g>
       <g class="pip-sprout" fill="#96e7c7" stroke-width="2.1">
         <path d="M43 16Q40 4 30 5Q29 14 43 16ZM43 16Q44 2 57 3Q56 14 43 16Z"/>
       </g>

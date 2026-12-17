@@ -1,9 +1,11 @@
+import {stationPicks,surprise} from './dj.js?v=2.8.2';
+import {dj,rankMusic} from '../dj.js?v=2.8.2';
 import {h,button} from '../dom.js?v=2.8.2';
 import {musicIcon as icon} from '../music-icons.js?v=2.8.2';
 import {listening,listeningWeek,toggleStation} from '../listening.js?v=2.8.2';
 import {state,dayKey} from '../store.js?v=2.8.2';
 import {timer,running} from '../timer.js?v=2.8.2';
-import {music,currentMusic,isMusicPlaying,toggleMusic,playMusicRadio} from '../windows-music.js?v=2.8.2';
+import {music,currentMusic,isMusicPlaying,toggleMusic,playMusicRadio,playMusic,favoriteMusic,isFavorite} from '../windows-music.js?v=2.8.2';
 import {stations,nowPlaying,playing as audioPlaying,playRadio,toggleAudio} from '../audio.js?v=2.8.2';
 
 const moods=[
@@ -14,7 +16,13 @@ const moods=[
 ];
 
 export function moodGrid(search,ready){
- return h('div',{class:'mood-grid'},moods.map(([name,style,image,query])=>button([
+ const cards=moods.map(([name,style,image,query])=>({name,style,image,query}));
+ const covers=['lanterns','piano','stargaze','midnight','ivy','lofi'];
+ const genres=dj.genres.filter(g=>!['Jazz','Piano','Lo-fi','Ambient'].includes(g));
+ genres.forEach((name,i)=>cards.push({name,style:'Your genres',image:covers[i%covers.length],query:name+' study music'}));
+ const picks=rankMusic(cards,{},music.favorites);
+ const artists=dj.artists.slice(0,2).map((name,i)=>({name,style:'Your artists',image:['study','neon'][i],query:name+' music'}));
+ return h('div',{class:'mood-grid'},[...artists,...picks].slice(0,4).map(({name,style,image,query})=>button([
    h('img',{alt:'',src:'assets/'+image+'.webp'}),
    h('span',{},h('strong',{},name),h('small',{},style)),icon('search')
  ],()=>search(query),'mood-card',{'aria-label':'Search YouTube for '+query,disabled:!ready})));
@@ -22,7 +30,14 @@ export function moodGrid(search,ready){
 
 const covers={groove:'study',fluid:'midnight',classic:'ivy',drone:'stargaze'};
 export const coverFor=station=>'assets/'+(covers[station?.id]||'moonlight')+'.webp';
-export const dailyStation=()=>stations.length?stations[Math.floor(Date.parse(dayKey())/86400000)%stations.length]:null;
+export function dailyStation(){
+ const active=stations.find(s=>music.available?music.source==='radio'&&currentMusic()?.id===s.id:nowPlaying===s.name);
+ if(active)return active;
+ const choices=stationPicks();
+ if(!choices.length)return null;
+ if(dj.genres.length||listening.saved.length||dj.recent.length)return choices[0];
+ return choices[Math.floor(Date.parse(dayKey())/86400000)%choices.length];
+}
 export function stationButton(station){
  return button([
   h('img',{alt:'',src:coverFor(station)}),
@@ -57,18 +72,31 @@ export function ritualCard(){
    h('div',{class:'listen-week','aria-label':'Listening days this week'},week.map(({key,listened,today},i)=>
     h('span',{class:listened?'listened':'','aria-current':today?'date':null,title:key+(listened?' · Listened':'')},'MTWTFSS'[i]))));
 }
+export function featuredTrack(){
+ if(!music.available||!music.ready)return null;
+ if(music.source==='radio'&&currentMusic())return null;
+ const saved=music.favorites;
+ const pool=new Map([...saved,...dj.recent.filter(r=>r.source==='youtube').map(r=>r.track)].map(t=>[t.id,t]));
+ if(!pool.size)return null;
+ if(music.source==='youtube'&&currentMusic()&&isMusicPlaying())return currentMusic();
+ const tracks=rankMusic([...pool.values()],{},saved);
+ const match=tracks.find(t=>dj.artists.some(a=>(t.artist+' '+t.title).toLowerCase().includes(a.toLowerCase())));
+ return match||tracks[0];
+}
 export function featurePanel(){
- const station=dailyStation(),saved=listening.saved.includes(station?.id);
- const playing=station&&(music.available?music.source==='radio'&&currentMusic()?.id===station.id&&isMusicPlaying():audioPlaying&&nowPlaying===station.name);
+ const track=featuredTrack();
+ const station=dailyStation(),saved=track?isFavorite(track.id):listening.saved.includes(station?.id);
+ const playing=track?currentMusic()?.id===track.id&&isMusicPlaying():station&&(music.available?music.source==='radio'&&currentMusic()?.id===station.id&&isMusicPlaying():audioPlaying&&nowPlaying===station.name);
  const toggle=music.available?toggleMusic:toggleAudio,start=music.available?playMusicRadio:playRadio;
- const stack=h('div',{class:'album-stack','aria-hidden':'true'},['assets/piano.webp','assets/lanterns.webp',coverFor(station)].map(src=>h('img',{src,alt:''})));
+ const stack=h('div',{class:'album-stack','aria-hidden':'true'},['assets/piano.webp','assets/lanterns.webp',track?.thumbnail||coverFor(station)].map(src=>h('img',{src,alt:'',referrerpolicy:'no-referrer',onerror:e=>{if(src.startsWith('https:')&&e.target.src===src)e.target.src='assets/lofi.webp';}})));
  return h('section',{class:'music-feature'},
   h('img',{src:'assets/moonlight.webp',alt:''}),stack,
-  h('div',{class:'feature-copy'},streakBadge(),h('h2',{},'Today’s focus mix'),
-    h('p',{},station?station.name+' · Live radio for your '+timer.focusMinutes+' min session':'Explore your music library'),
-    station&&h('div',{class:'feature-actions'},
-     button([icon(playing?'pause':'play'),playing?'Pause mix':'Play mix'],()=>playing?toggle():start(station),'feature-play'),
-     music.available&&button([icon('heart'),saved?'Saved':'Save'],()=>toggleStation(station.id),'mix-save',{'aria-pressed':String(saved)}))));
+  h('div',{class:'feature-copy'},streakBadge(),h('h2',{},'Made for you'),
+    h('p',{title:track?.title},track?(track.artist+' · '+track.title):station?station.name+' · Live radio for '+timer.focusMinutes+' min of focus':'Explore your music library'),
+    (track||station)&&h('div',{class:'feature-actions'},
+     button([icon(playing?'pause':'play'),playing?'Pause':track?'Play pick':'Play mix'],()=>playing||(track&&currentMusic()?.id===track.id&&music.status==='paused')?toggle():track?playMusic(track):start(station),'feature-play'),
+     button('Surprise me',surprise,'mix-save'),
+     button([icon('heart'),saved?'Saved':'Save'],()=>track?favoriteMusic(track):toggleStation(station.id),'mix-save',{'aria-pressed':String(saved),'aria-label':saved?'Remove featured pick from favorites':'Save featured pick'}))));
 }
 
 export function continueGrid(items,play,format){

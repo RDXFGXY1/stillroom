@@ -46,6 +46,7 @@ type musicInfo struct {
 	Entries    []musicInfo       `json:"entries"`
 }
 type musicSource struct {
+	resolvedAt         time.Time
 	track              musicTrack
 	url, protocol, ext string
 	headers            map[string]string
@@ -60,6 +61,7 @@ type musicSearch struct {
 	expires time.Time
 }
 type musicService struct {
+	workers     [2]extractorWorker
 	token       string
 	mu          sync.Mutex
 	sources     map[string]musicSource
@@ -202,6 +204,15 @@ func (m *musicService) runExtractor(ctx context.Context, args []string) ([]byte,
 	if tools["yt-dlp"] == "" {
 		return nil, errors.New("yt-dlp is missing. Install the music tools and restart Stillroom.")
 	}
+	if len(args) == 5 && args[0] == "--no-playlist" && args[2] == "-f" {
+		id := strings.TrimPrefix(args[4], "https://www.youtube.com/watch?v=")
+		if data := m.resolveWithWorker(ctx, tools, id); data != nil {
+			return data, nil
+		}
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+	}
 	base := []string{"--ignore-config", "--no-warnings", "--no-progress", "--no-colors", "--skip-download", "--socket-timeout", "15", "--retries", "1", "--extractor-retries", "1"}
 	if tools["deno"] != "" {
 		base = append(base, "--js-runtimes", "deno:"+tools["deno"])
@@ -259,6 +270,7 @@ func (m *musicService) search(ctx context.Context, query string) ([]musicTrack, 
 		}
 		return []musicTrack{source.track}, nil
 	}
+	go m.warmExtractors()
 	m.mu.Lock()
 	key := strings.ToLower(query)
 	cached := m.searches[key]
@@ -315,7 +327,7 @@ func (m *musicService) resolve(ctx context.Context, id string) (musicSource, err
 	if info.ID != id || !musicStreamURL(info.URL) {
 		return source, errors.New("YouTube did not return a supported audio stream.")
 	}
-	source = musicSource{track: info.track(), url: info.URL, protocol: info.Protocol, ext: info.Ext, headers: info.Headers, expires: time.Now().Add(20 * time.Minute)}
+	source = musicSource{resolvedAt: time.Now(), track: info.track(), url: info.URL, protocol: info.Protocol, ext: info.Ext, headers: info.Headers, expires: time.Now().Add(20 * time.Minute)}
 	m.mu.Lock()
 	if len(m.sources) >= 50 {
 		for key := range m.sources {
@@ -449,7 +461,7 @@ func musicHeaders(headers map[string]string) http.Header {
 func musicRange(value string) (string, error) {
 	const chunk = int64(256 << 10)
 	if value == "" {
-		return "bytes=0-262143", nil
+		value = "bytes=0-"
 	}
 	if !strings.HasPrefix(value, "bytes=") || strings.Contains(value, ",") {
 		return "", errors.New("Unsupported audio range.")
@@ -470,6 +482,10 @@ func musicRange(value string) (string, error) {
 		return "", errors.New("Invalid audio range.")
 	}
 	end := start + chunk - 1
+	// Start with a small read for the container header and first audio frames.
+	if start == 0 {
+		end = (64 << 10) - 1
+	}
 	if endText != "" {
 		requested, err := strconv.ParseInt(endText, 10, 64)
 		if err != nil || requested < start {
@@ -481,6 +497,15 @@ func musicRange(value string) (string, error) {
 	}
 	return fmt.Sprintf("bytes=%d-%d", start, end), nil
 }
+func firstReadDelay(age time.Duration) time.Duration {
+	for _, at := range []time.Duration{800 * time.Millisecond, 2400 * time.Millisecond, 5 * time.Second} {
+		if age < at {
+			return at - age
+		}
+	}
+	return 0
+}
+
 func (m *musicService) stream(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		w.WriteHeader(405)
@@ -513,7 +538,7 @@ func (m *musicService) stream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var response *http.Response
-	for attempt := 0; attempt < 2; attempt++ {
+	for attempt := 0; ; attempt++ {
 		request, _ := http.NewRequestWithContext(ctx, r.Method, source.url, nil)
 		request.Header = musicHeaders(source.headers)
 		request.Header.Set("Range", byteRange)
@@ -530,7 +555,25 @@ func (m *musicService) stream(w http.ResponseWriter, r *http.Request) {
 			musicJSONError(w, errors.New("The audio stream could not connect. Press play to retry."), 502)
 			return
 		}
-		if (response.StatusCode != 403 && response.StatusCode != 410 && response.StatusCode != 429 && response.StatusCode < 500) || attempt == 1 {
+		status := response.StatusCode
+		if status != 403 && status != 410 && status < 500 || response.Header.Get("Retry-After") != "" {
+			break
+		}
+		// Fresh URLs sometimes become available shortly after extraction.
+		// Keep the same link and give early recovery a chance before 5s.
+		if status == http.StatusForbidden && strings.HasPrefix(byteRange, "bytes=0-") {
+			delay := firstReadDelay(time.Since(source.resolvedAt))
+			if delay > 0 && attempt < 3 {
+				response.Body.Close()
+				select {
+				case <-time.After(delay):
+					continue
+				case <-ctx.Done():
+					return
+				}
+			}
+		}
+		if attempt > 0 {
 			break
 		}
 		response.Body.Close()
@@ -562,7 +605,11 @@ func (m *musicService) stream(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(response.StatusCode)
 	if r.Method != http.MethodHead {
-		_, _ = io.Copy(w, response.Body)
+		var output io.Writer = w
+		if strings.HasPrefix(byteRange, "bytes=0-") {
+			output = musicFlushWriter{w}
+		}
+		_, _ = io.Copy(output, response.Body)
 	}
 }
 

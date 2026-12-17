@@ -1,4 +1,4 @@
-param([switch]$WithoutVideos,[string]$OutputDirectory='',[string]$MusicToolsDirectory='')
+param([switch]$WithoutVideos,[string]$OutputDirectory='',[string]$MusicToolsDirectory='',[switch]$FolderOnly,[switch]$IncludeMusicWorker)
 
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'sync-together-config.ps1')
@@ -25,6 +25,15 @@ if ($MusicToolsDirectory) {
     if (!(Test-Path -LiteralPath (Join-Path $musicSource 'yt-dlp.exe'))) { throw 'The music tools folder must contain yt-dlp.exe.' }
     $musicDestination = Join-Path $outputFolder 'tools'
     New-Item -ItemType Directory -Path $musicDestination -Force | Out-Null
+    if ($IncludeMusicWorker) {
+        $archive = Join-Path $musicDestination 'yt-dlp.pyz'
+        $digest = '64dc23fcd1838b1c085d20b4e60c63add7d8847f93348f58f28dc91ddf9a07cf'
+        if (!(Test-Path -LiteralPath $archive) -or (Get-FileHash -LiteralPath $archive).Hash -ne $digest) {
+            Invoke-WebRequest 'https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp' -OutFile $archive
+        }
+        if ((Get-FileHash -LiteralPath $archive).Hash -ne $digest) { throw 'Music worker checksum mismatch.' }
+        $packagedMusicFiles += Get-Item -LiteralPath $archive
+    }
     foreach ($name in @('yt-dlp.exe','deno.exe','ffmpeg.exe','yt-dlp-LICENSE.txt','yt-dlp-THIRD-PARTY-LICENSES.txt','yt-dlp-NOTICES.txt','deno-LICENSE.txt','ffmpeg-LICENSE.txt','SHA2-256SUMS')) {
         $sourceFile = Join-Path $musicSource $name
         if (Test-Path -LiteralPath $sourceFile) {
@@ -71,6 +80,7 @@ Copy-Item -LiteralPath (Join-Path $projectFolder 'WINDOWS-APP.md') -Destination 
 $goRootPath = (& go env GOROOT).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Could not locate the Go runtime license.' }
 Copy-Item -LiteralPath (Join-Path $goRootPath 'LICENSE') -Destination (Join-Path $outputFolder 'GO-LICENSE.txt') -Force
+if ($FolderOnly) { Write-Output "Built $outputFolder"; return }
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zipPath = Join-Path $projectFolder 'dist/Stillroom-Windows-x64.zip'

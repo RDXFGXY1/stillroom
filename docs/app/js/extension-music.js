@@ -1,3 +1,4 @@
+import {rankMusic} from './dj.js?v=2.8.2';
 import {h,button,dialog} from './dom.js?v=2.8.2';
 
 export const extensionMusic=globalThis.location?.protocol==='chrome-extension:';
@@ -35,10 +36,10 @@ async function lookup(path,kind){
  }
  return rows;
 }
-export async function relatedVideos(id){
+export async function relatedVideos(id,seed={}){
  if(!extensionMusic||!valid(id))return [];
  const tracks=await lookup('watch?v='+id+'&list=RD'+id,'playlistPanelVideoRenderer');
- return tracks.filter(track=>track.id!==id).map(track=>track.id);
+ return rankMusic(tracks.filter(track=>track.id!==id),seed).map(track=>track.id);
 }
 
 export function findVideos(play){

@@ -1,10 +1,12 @@
+import {timingButton} from './music-timing.js';
+import {djButton} from './dj.js';
 import {listening,listeningEvents,toggleStation} from '../listening.js';
 import {featurePanel,quickStations,moodGrid,ritualCard,dailyStation,coverFor,stationButton,continueGrid} from './discover.js';
 import {fitPages} from '../fit-pages.js';
 import {h,button} from '../dom.js';
 import {musicIcon as icon} from '../music-icons.js';
 import {musicTime,musicTitle} from '../music-core.js';
-import {music,currentMusic,isMusicPlaying,isFavorite,bindMusicView,toggleAutoplay,previewMusic,searchMusic,playMusic,playMusicIndex,addMusic,toggleMusic,nextMusic,previousMusic,seekMusic,moveMusic,removeMusic,clearMusicQueue,favoriteMusic,musicVolume,musicTab,refreshMusicTools,playMusicRadio,playMusicFile,playMusicSaved} from '../windows-music.js';
+import {music,currentMusic,isMusicPlaying,isFavorite,bindMusicView,trackReadiness,toggleAutoplay,previewMusic,searchMusic,playMusic,playMusicIndex,addMusic,toggleMusic,nextMusic,previousMusic,seekMusic,moveMusic,removeMusic,clearMusicQueue,favoriteMusic,musicVolume,musicTab,refreshMusicTools,playMusicRadio,playMusicFile,playMusicSaved} from '../windows-music.js';
 import {stations} from '../audio.js';
 
 const action=(name,label,run,style='')=>button(icon(name),run,'music-button '+style,{'aria-label':label,title:label});
@@ -12,7 +14,7 @@ const artwork=track=>h('img',{src:track.thumbnail,alt:'',loading:'lazy',referrer
 listeningEvents.addEventListener('change',()=>document.querySelector('.music-screen')?.refreshListening());
 export function musicScreen(){
  const root=h('section',{class:'music-screen'}),results=h('div',{class:'music-results'}),queue=h('div',{class:'music-queue-list'});
- const status=h('span',{class:'music-connection'}),tools=h('div',{class:'music-tools glass',hidden:music.ready});
+ const status=timingButton(),tools=h('div',{class:'music-tools glass',hidden:music.ready});
  const search=h('input',{type:'search',maxlength:160,value:music.query,placeholder:'Search YouTube, or paste a link…','aria-label':'Search YouTube music',autocomplete:'off'});
  const submit=h('button',{type:'submit',class:'primary music-search-submit'},'Search');
  const form=h('form',{class:'music-search',onsubmit:event=>{event.preventDefault();showQueue(false);showRitual(false);searchMusic(search.value);}},icon('search'),search,submit);
@@ -44,8 +46,8 @@ export function musicScreen(){
   return columns*Math.max(1,Math.floor(height/56));
  }
  const radioTab=button('Radio & files',()=>musicTab('radio'),'music-tab');
- const recentTab=button('Continue',()=>musicTab('recent'),'music-tab');
- const searchTab=button('Discover',()=>{search.value='';musicTab('discover');},'music-tab'),
+ const recentTab=button('Jump back in',()=>musicTab('recent'),'music-tab');
+ const searchTab=button('For you',()=>{search.value='';musicTab('discover');},'music-tab'),
   resultsTab=button('Results',()=>{search.value=music.query;musicTab('search');},'music-tab'),favoritesTab=button('Favorites',()=>musicTab('favorites'),'music-tab');
  const resultLabel=h('p',{class:'music-result-label',role:'status'}),listHeader=h('div',{class:'music-library-heading'},h('div',{class:'music-library-tabs',role:'group','aria-label':'Music library'},searchTab,recentTab,resultsTab,favoritesTab,radioTab),resultLabel,libraryPages.controls);
  const queueCaption=h('p',{class:'music-queue-caption'},'Music for the way ahead.'),queueCount=h('span',{class:'music-queue-count'}),clear=button('Clear',clearMusicQueue,'small music-clear');
@@ -66,7 +68,7 @@ export function musicScreen(){
   volumeLabel.textContent=Math.round(music.volume)+'%';
   volume.style.setProperty('--fill',volumeLabel.textContent);
  }
- const autoplay=button('Autoplay',toggleAutoplay,'mix-auto',{title:'Continue with similar songs when the queue ends'});
+ const autoplay=button('Smart autoplay',toggleAutoplay,'mix-auto',{title:'Continue with similar songs when the queue ends'});
  const queuePanel=h('aside',{class:'glass music-queue'},h('div',{class:'music-queue-heading'},h('h2',{},icon('queue'),'Your queue'),queueCount,autoplay,clear),h('div',{class:'music-queue-info'},queueCaption,queuePages.controls),queue);
  const file=h('input',{type:'file',accept:'audio/*,video/*',hidden:true,onchange:event=>playMusicFile(event.target.files[0])});
  const sourceActions=h('div',{class:'music-source-actions',hidden:true},file,
@@ -93,26 +95,40 @@ export function musicScreen(){
   queueSwitch.replaceChildren(icon(open?'close':'queue'),open?'Close':'Queue '+music.queue.length);
  }
  const library=h('section',{class:'music-library'},listHeader,results,sourceActions);
- root.append(h('div',{class:'workspace-tools'},form,status,ritualSwitch),tools,
+ root.append(h('div',{class:'workspace-tools'},form,status,djButton(),ritualSwitch),tools,
   h('div',{class:'listen-desk'},feature,library,quickRadio,now,ritual,queuePanel));
  root.refreshListening=()=>{
   featureKey='';resultSignature='';
   ritual.replaceWith(ritual=ritualCard());
   paint();
  };
- const initialRecents=listening.recent.length>0;
+
  let previousTab='',previousQuery='',previousTrack='';
  let resultSignature='',queueSignature='',artID='';
+ const indicators=[];
+ const statusLabels={idle:'Loads on play',loading:'Preparing audio�',ready:'Ready to play',playing:'Now playing'};
+ function paintReadiness(){
+  for(const {id,node} of indicators){
+   const state=trackReadiness(id);
+   if(node.dataset.state===state)continue;
+   node.dataset.state=state;
+   node.title=statusLabels[state];
+   node.setAttribute('aria-label',node.title);
+  }
+ }
  function trackRow(track){
-  const key=track.id;return h('article',{class:'music-track-row','data-track-id':track.id,onpointerenter:()=>previewMusic(track),onpointerleave:()=>previewMusic(null)},button(artwork(track),()=>playMusic(track),'music-track-cover',{'aria-label':'Play '+musicTitle(track)}),button(h('span',{},h('strong',{},musicTitle(track)),h('small',{},track.artist)),()=>playMusic(track),'music-track-copy'),h('span',{class:'music-track-duration'},track.live?'LIVE':musicTime(track.duration)),action('heart',isFavorite(key)?'Remove from favorites':'Save to favorites',()=>favoriteMusic(track),'music-favorite '+(isFavorite(key)?'is-saved':'')),action('plus','Add to queue',event=>{addMusic(track);const target=event.currentTarget;target.replaceChildren(icon('check'));target.setAttribute('aria-label','Added to queue');setTimeout(()=>{if(target.isConnected){target.replaceChildren(icon('plus'));target.setAttribute('aria-label','Add to queue');}},1200);},'music-add'),action('play','Play '+musicTitle(track),()=>playMusic(track),'music-row-play'));
+  const indicator=h('span',{class:'music-readiness',role:'img'});
+  indicators.push({id:track.id,node:indicator});
+  const key=track.id;return h('article',{class:'music-track-row','data-track-id':track.id,onpointerenter:()=>previewMusic(track),onpointerleave:()=>previewMusic(null)},button(artwork(track),()=>playMusic(track),'music-track-cover',{'aria-label':'Play '+musicTitle(track)}),button(h('span',{},h('strong',{},musicTitle(track)),h('small',{},track.artist)),()=>playMusic(track),'music-track-copy'),indicator,h('span',{class:'music-track-duration'},track.live?'LIVE':musicTime(track.duration)),action('heart',isFavorite(key)?'Remove from favorites':'Save to favorites',()=>favoriteMusic(track),'music-favorite '+(isFavorite(key)?'is-saved':'')),action('plus','Add to queue',event=>{addMusic(track);const target=event.currentTarget;target.replaceChildren(icon('check'));target.setAttribute('aria-label','Added to queue');setTimeout(()=>{if(target.isConnected){target.replaceChildren(icon('plus'));target.setAttribute('aria-label','Add to queue');}},1200);},'music-add'),action('play','Play '+musicTitle(track),()=>playMusic(track),'music-row-play'));
  }
  function paintResults(){
   const tracks=music.tab==='favorites'?music.favorites:music.results;
   const signature=JSON.stringify([listening.saved,listening.recent.map(item=>item.track.id),music.tab,music.ready,music.query,music.searching,music.searchError,tracks,music.favorites.map(track=>track.id)]);if(signature===resultSignature)return;resultSignature=signature;
-  const recent=listening.recent.map(item=>item.source==='radio'?{...item,track:stations.find(s=>s.id===item.track.id)}:item).filter(item=>item.track);
+  indicators.length=0;
+  const recent=listening.recent.slice(0,4).map(item=>item.source==='radio'?{...item,track:stations.find(s=>s.id===item.track.id)}:item).filter(item=>item.track);
   const home=music.tab==='search'&&!music.query&&!music.searching&&!music.searchError&&!tracks.length;
   recentTab.hidden=!recent.length;
-  const resume=recent.length&&(music.tab==='recent'||home&&initialRecents);
+  const resume=recent.length&&(music.tab==='recent');
   const discover=music.tab==='discover'||(!resume&&(home||music.tab==='recent'));
   const radio=music.tab==='radio';
   resultsTab.hidden=!music.query&&!music.searching&&!music.searchError&&!music.results.length;
@@ -129,7 +145,7 @@ export function musicScreen(){
    return;
   }
   if(discover){
-   resultLabel.textContent='Search by mood';
+   resultLabel.textContent='Explore on YouTube';
    libraryPages.update([],moodGrid(query=>{search.value=query;return searchMusic(query);},music.ready));
    return;
   }
@@ -195,14 +211,14 @@ export function musicScreen(){
  function paint(){
   const track=currentMusic(),preview=track||music.queue[0];
   const station=dailyStation();
-  const key=[music.source,track?.id,isMusicPlaying()].join('/');
+  const key=[music.source,track?.id,isMusicPlaying(),music.favorites.map(t=>t.id).join(',')].join('/');
   if(key!==featureKey){featureKey=key;feature.replaceWith(feature=featurePanel());}
   eyebrow.textContent=track?(isMusicPlaying()?'Now playing':'Selected'):preview?'First in queue':'Ready to play';
-  status.textContent=music.ready?'Local playback':'Music setup';status.classList.toggle('is-ready',music.ready);tools.hidden=music.ready;
+  tools.hidden=music.ready;
   if(!music.ready&&!tools.children.length)tools.append(icon('note'),h('div',{},h('strong',{},'Your player is almost ready.'),h('p',{},'Install '+music.missing.join(' and ')+' on Windows, then check again. The Windows guide has the setup steps.')),button('Check again',refreshMusicTools,'small primary'),h('a',{href:'https://github.com/RDXFGXY1/stillroom/blob/main/WINDOWS-APP.md',target:'_blank',rel:'noopener noreferrer'},'Setup guide ↗'));
   submit.disabled=!music.ready||music.searching;submit.textContent=music.searching?'Searching…':'Search';search.disabled=!music.ready;
   root.dataset.playback=music.status;title.textContent=preview?musicTitle(preview):station?.name||'Choose a track';title.title=title.textContent;artist.textContent=preview?.artist||station?.description||'';
-  const artKey=music.source+':'+(preview?.id||'station');
+  const artKey=music.source+':'+(preview?.id||station?.id);
   if(artKey!==artID){
    artID=artKey;
    art.replaceChildren(preview?.thumbnail?artwork(preview):h('img',{alt:'',src:coverFor(preview||station)}));
@@ -218,7 +234,7 @@ export function musicScreen(){
   previous.disabled=!music.queue.length;next.disabled=!music.queue.length;badge.classList.toggle('is-live',!!track?.live);badge.textContent=music.status==='loading'?'Finding your stream…':music.status==='buffering'?'Buffering…':isMusicPlaying()?'Playing':track?'Paused':'';
   error.textContent=music.error;error.title=music.error;youtube.hidden=!track||music.source!=='youtube';if(track&&music.source==='youtube')youtube.href='https://www.youtube.com/watch?v='+track.id;
   autoplay.setAttribute('aria-pressed',String(music.autoplay));
-  paintVolume();paintResults();paintQueue();paintProgress();
+  paintVolume();paintResults();paintReadiness();paintQueue();paintProgress();
  }
- bindMusicView(root,paint,paintProgress);paint();return root;
+ bindMusicView(root,paint,paintProgress,paintReadiness);paint();return root;
 }
