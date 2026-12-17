@@ -1,9 +1,9 @@
-import {begin,finish,currentTiming} from './music-timing.js?v=2.9.1';
-import {rankMusic,djEvents,dj} from './dj.js?v=2.9.1';
-import {setting,setSetting,read} from './db.js?v=2.9.1';
-import {toast} from './dom.js?v=2.9.1';
-import {musicLibrary,musicTrack,moveMusicQueue,removeMusicQueue} from './music-core.js?v=2.9.1';
-import {stopAudio,playRadio,playLocal,playSavedLocal,toggleAudio,setVolume,volume,audioEvents,playing as legacyPlaying} from './audio.js?v=2.9.1';
+import {begin,finish,currentTiming} from './music-timing.js?v=2.9.2';
+import {rankMusic,djEvents,dj} from './dj.js?v=2.9.2';
+import {setting,setSetting,read} from './db.js?v=2.9.2';
+import {toast} from './dom.js?v=2.9.2';
+import {musicLibrary,musicTrack,moveMusicQueue,removeMusicQueue} from './music-core.js?v=2.9.2';
+import {stopAudio,playRadio,playLocal,playSavedLocal,toggleAudio,setVolume,volume,audioEvents,playing as legacyPlaying} from './audio.js?v=2.9.2';
 
 export const musicEvents=new EventTarget();
 export const music={autoplay:true,available:false,ready:false,liveReady:false,missing:[],queue:[],favorites:[],index:-1,position:0,duration:0,volume:45,status:'idle',source:'youtube',external:null,seekable:false,error:'',query:'',results:[],searching:false,searchError:'',tab:'search'};

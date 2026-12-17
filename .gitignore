@@ -7,3 +7,5 @@ stillroom/
 dist/
 __pycache__/
 *.exe
+
+/.wrangler/

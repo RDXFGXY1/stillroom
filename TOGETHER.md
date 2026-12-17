@@ -21,6 +21,10 @@ Create a room with a 25/5 or 50/10 plan, then choose **Invite** and copy its lin
 
 Room time comes from the server. Browsers count down locally using the authoritative end timestamp; the server does not send a message every second. Room state survives disconnects, refreshing and server restarts. Controls are disabled while reconnecting. Stopwatches, focus sessions and breaks are synchronized independently of your solo timer.
 
+Switching to Modules, Planner, Notes or another workspace keeps you connected. Select the room name and shared time in the header to return. The host can change the shared plan between 25/5 and 50/10. Select the avatars to see who is online.
+
+**Leave room** disconnects this tab and keeps the room in your list. Choose **Join room** to return without a new invitation. Switching rooms, signing out or closing the tab also ends your current connection.
+
 Invite links expire after seven days. Opening **Invite** generates a replacement link and invalidates the previous one. Already joined members retain membership. Beta limits are thirty rooms per account, thirty members per room and ninety simultaneous connections per room. These are application limits, not a promise that every workload fits the hosting quota.
 
 ## Room chat

@@ -1,5 +1,5 @@
-import {all,transact,uid} from './db.js?v=2.9.1';
-import {taskLocation} from './module-core.js?v=2.9.1';
+import {all,transact,uid} from './db.js?v=2.9.2';
+import {taskLocation} from './module-core.js?v=2.9.2';
 
 const key=value=>value.trim().toLocaleLowerCase();
 export function preparePlanImport(plan,data,{moduleId='',folderId='',policy='skip'}={},makeId=uid){

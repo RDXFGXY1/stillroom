@@ -1,4 +1,4 @@
-import {setting,setSetting} from './db.js?v=2.9.1';
+import {setting,setSetting} from './db.js?v=2.9.2';
 
 export const genres={
  'Lo-fi':/lo[ -]?fi|chillhop/i, Jazz:/jazz|bossa nova|swing/i, Piano:/piano|keys/i,

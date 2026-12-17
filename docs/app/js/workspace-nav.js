@@ -1,8 +1,8 @@
-import {h,button,link} from './dom.js?v=2.9.1';
-import {musicIcon} from './music-icons.js?v=2.9.1';
-import {timer,seconds,running,formatTime,toggleTimer,duration} from './timer.js?v=2.9.1';
-import {ROUND_COUNT} from './timer-core.js?v=2.9.1';
-import {events} from './store.js?v=2.9.1';
+import {h,button,link} from './dom.js?v=2.9.2';
+import {musicIcon} from './music-icons.js?v=2.9.2';
+import {timer,seconds,running,formatTime,toggleTimer,duration} from './timer.js?v=2.9.2';
+import {ROUND_COUNT} from './timer-core.js?v=2.9.2';
+import {events} from './store.js?v=2.9.2';
 
 const modes={focus:'Focus',short:'Short break',long:'Long break',stopwatch:'Stopwatch'};
 

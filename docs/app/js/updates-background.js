@@ -1,5 +1,5 @@
-import {setting,setSetting} from './db.js?v=2.9.1';
-import {createUpdateChecker,UPDATE_ALARM,UPDATE_NOTIFICATION} from './updates-core.js?v=2.9.1';
+import {setting,setSetting} from './db.js?v=2.9.2';
+import {createUpdateChecker,UPDATE_ALARM,UPDATE_NOTIFICATION} from './updates-core.js?v=2.9.2';
 
 let packaged;
 async function config(){

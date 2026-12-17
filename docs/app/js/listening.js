@@ -1,9 +1,9 @@
-import {setting,setSetting} from './db.js?v=2.9.1';
-import {dayKey} from './store.js?v=2.9.1';
-import {dj,initDJ,djEvents} from './dj.js?v=2.9.1';
-import {audioEvents,stations,nowPlaying,playing} from './audio.js?v=2.9.1';
-import {music,currentMusic,musicEvents,isMusicPlaying} from './windows-music.js?v=2.9.1';
-import {musicTrack} from './music-core.js?v=2.9.1';
+import {setting,setSetting} from './db.js?v=2.9.2';
+import {dayKey} from './store.js?v=2.9.2';
+import {dj,initDJ,djEvents} from './dj.js?v=2.9.2';
+import {audioEvents,stations,nowPlaying,playing} from './audio.js?v=2.9.2';
+import {music,currentMusic,musicEvents,isMusicPlaying} from './windows-music.js?v=2.9.2';
+import {musicTrack} from './music-core.js?v=2.9.2';
 
 export const listening={days:new Set(),get recent(){return dj.recent;},saved:[]};
 export const listeningEvents=new EventTarget();

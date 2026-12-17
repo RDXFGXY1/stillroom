@@ -33,3 +33,99 @@
 .together-room-card{transition:transform .25s var(--together-drawer-ease),background .25s,border-color .25s}.together-room-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--peach) 35%,var(--stroke));background:var(--header-glass)}
 @media(max-width:600px){.together-mode .app-header{padding-inline:14px;gap:8px}.together-mode .brand{font-size:22px}.together-mode .header-actions{gap:1px}.together-access{font-size:10px;padding:8px 5px}.together-mode .header-pill{padding:3px}.together-mode .header-pill button{padding:9px 8px;font-size:10px;gap:5px}.together-header-control .together-icon{width:14px;height:14px}.together-mode #fullscreen-toggle{font-size:0;width:32px;padding:8px}.together-mode #fullscreen-toggle:before{width:15px;height:15px}.together-mode .together-dock-divider{display:none}.together-mode .dock #together-dock{gap:4px}.together-mode .dock #together-dock .together-icon{width:14px;height:14px}.together-live .together-room-label{gap:8px}}
 @media(prefers-reduced-motion:reduce){.together-room-card{transition:none}}
+
+/* Shared sessions stay available while working on another screen. */
+.app-header .room-return {
+ display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:13px;
+ background:#221d21e8;border:1px solid #ffffff29;color:#fff1e5;text-decoration:none;
+ box-shadow:0 4px 20px #10081029;min-width:0;font-size:13px;margin-right:auto
+}
+.room-return span,.room-card h2,.room-summary strong {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.room-return span {max-width:14vw}
+.room-return strong {color:#8cdeca;font-variant-numeric:tabular-nums}
+.room-return[data-connected=false] strong {color:#ffcfac}
+body:has(.room-return) .workspace-timer:not([data-running=true]) {display:none}
+body[data-route=together] .workspace-view:has(.room-hub,.together-entry) {
+ width:min(760px,94vw);max-height:calc(100dvh - 120px);height:auto;align-self:center;
+ background:#1b171bed;border:1px solid #ffffff24;border-radius:22px;backdrop-filter:blur(26px)
+}
+body[data-route=together] .workspace-view:has(.together-entry) {width:min(510px,94vw)}
+body[data-route=together] .workspace-view .workspace-bar {min-height:48px;padding:8px 18px}
+body[data-route=together] .workspace-view .workspace-bar h1 {text-transform:none}
+body[data-route=together] .workspace-content:has(.room-hub,.together-entry) {display:block;overflow:auto;padding:0;max-height:calc(100dvh - 180px)}
+body[data-route=together] .together-entry.glass {width:100%;margin:0;padding:24px;border:0;background:none;gap:14px}
+.room-hub {display:grid;gap:18px;padding:16px 18px}
+.room-banner {
+ background:linear-gradient(95deg,#211924fa,#241c30c7 47%,#19152320),url('../assets/lofi.webp') center 56%/cover;
+ border-radius:16px;padding:clamp(18px,3vh,32px);border:1px solid #ffffff18
+}
+.room-banner .eyebrow {color:#ffd0b2;font-size:11px;letter-spacing:.14em}
+.room-banner h1 {font-size:clamp(30px,4vw,44px);margin:8px 0 4px;line-height:1.08}
+.room-banner p {margin:0 0 20px;color:#eadedc;font-size:14px}
+.room-hub .actions,.room-dialog .actions {display:flex;gap:9px;flex-wrap:wrap}
+.room-banner .actions {justify-content:flex-start}
+.room-hub button,.room-dialog button,.together-live .room-leave {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;border-radius:10px;font-weight:550;font-size:13px;padding:8px 14px}
+.room-hub button.room-primary,.room-dialog button.room-primary,.together-live .timer-actions button.primary {
+ background:#ffecdd;color:#281c20;border-color:transparent
+}
+.room-hub button.room-primary:hover,.room-dialog button.room-primary:hover {background:#ffd4b6}
+.room-list {display:grid;gap:8px}
+.room-list>h2 {font-size:16px;margin:0 0 4px}
+.room-card,.room-member,.room-summary {display:flex;align-items:center;gap:12px;min-width:0}
+.room-card {background:#ffffff06;border:1px solid #ffffff1c;border-radius:14px;padding:13px}
+.room-card.here {background:#7dddc50b;border-color:#8cdeca66}
+.room-symbol {display:grid;place-items:center;width:40px;height:40px;border-radius:11px;color:#ffd2bb;background:#ffd2bb19}
+.here .room-symbol,.room-count {color:#8cdeca;background:#8cdeca16}
+.room-card>div,.room-member>div {min-width:0;flex:1}
+.room-card h2 {font-size:17px;margin:0 0 3px}
+.room-member small,.room-card small {display:block;font-size:12px;color:#c3b7bc}
+.room-hub .together-account-actions {margin:0;padding-top:12px;border-top:1px solid #ffffff1c;justify-content:flex-end}
+.together-account-actions>span {margin-right:auto}
+dialog.modal.room-dialog {width:min(450px,94vw);background:linear-gradient(150deg,#30262b,#211c21 70%);border:1px solid #ffffff26;border-radius:20px;padding:22px;color:#fff0e7}
+dialog.room-dialog .panel-heading {margin:0 0 18px;padding:0 0 14px}
+dialog.room-dialog .panel-heading h2,body[data-route=together] .workspace-view .workspace-bar h1 {font-family:inherit;font-weight:600;letter-spacing:-.03em;text-transform:none;font-size:21px}
+.room-dialog .form-stack {gap:14px}
+.room-dialog .muted {line-height:1.5;font-size:13px;margin:0}
+.room-dialog .actions {justify-content:space-between;margin-top:14px}
+.room-summary {justify-content:space-between}
+.room-count,.room-role {white-space:nowrap;padding:5px 10px;border-radius:20px;font-size:12px}
+.room-role {background:#ffd0ac1c;color:#ffd2bb}
+.room-members {margin-top:8px;max-height:43dvh;overflow:auto}
+.room-member {padding:13px 2px;border-bottom:1px solid #ffffff14}
+.room-member strong {display:block;overflow-wrap:anywhere;font-size:15px}
+.room-member .together-avatar {width:38px;height:38px;background:#51414a;border-color:#ffffff14;font-size:15px}
+.room-member:nth-child(even) .together-avatar {background:#435758}
+.room-dialog button.room-leave,.room-hub button.room-leave,.together-live .together-room-label button.room-leave {color:#ffbeae;background:#49292ae0;border:1px solid #ffb99d38}
+.together-live .timer-hero .room-plan,.together-live .timer-hero .together-company-button,.together-live .together-room-label,.together-live .mode-tabs {
+ display:inline-flex;align-items:center;gap:5px;background:#201a20d9;backdrop-filter:blur(18px);border:1px solid #ffffff26;padding:5px;border-radius:15px
+}
+.together-live .together-room-label .together-connection {padding-inline:9px;color:#f9e5d9}
+.together-live .room-plan {margin-top:14px}
+.together-live .room-plan button,.together-live .mode-tabs button {min-height:32px;padding:7px 14px;border:0;color:#f6e6df;background:transparent;border-radius:10px;opacity:1;font-size:13px}
+.together-live .room-plan button[aria-pressed=true],.together-live .mode-tabs button.active {background:#ffe4cf;color:#281c20}
+.together-live .timer-hero .together-company-button {padding:6px 16px;min-height:40px}
+.together-live .together-company {font-size:13px;color:#fff1e6}
+.together-live .together-host-hint {color:#fff1e6;text-shadow:0 1px 5px #10090a;font-size:12px}
+@media(max-width:1100px){.room-return span{display:none}}
+@media(max-width:740px){
+ .app-header .room-return {padding:7px;font-size:12px;gap:5px}
+ .room-symbol,.together-live .together-room-label .together-connection {display:none}
+ .room-card {gap:6px;flex-wrap:wrap}
+ .room-card>div {flex-basis:100%}
+ .room-banner .actions button,.room-hub button,.together-live .mode-tabs button {padding:6px 8px;font-size:12px}
+ .room-hub {padding-inline:10px}
+}
+dialog.modal.org-modal.room-dialog>.room-summary {padding-inline:22px}
+dialog.modal.org-modal.room-dialog>.room-members {margin:0;padding:0 22px}
+dialog.modal.org-modal.room-dialog .actions button.room-primary {background:#ffe5d0;color:#2f2020}
+dialog.modal.org-modal.room-dialog .actions button.room-leave {color:#ffbdad;background:#ff896416}
+body.together-mode .together-live .mode-tabs button.active:disabled {opacity:1}
+body.together-mode .together-live .mode-tabs .motion-selection {background:#ffe4cf}
+body.together-mode .together-live .mode-tabs button.active {color:#281c20}
+body.together-mode .together-live .timer-actions button:disabled {opacity:.78}
+body.together-mode .together-live .together-room-label>button:first-child {max-width:min(45vw,290px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:650px){
+ .together-live .timer-hero .clock {font-size:clamp(52px,15dvh,94px);margin:3px 0}
+ .together-live .timer-hero .current-task {display:none}
+ .together-live .timer-hero .together-company-button,.together-live .room-plan {margin-top:6px}
+}

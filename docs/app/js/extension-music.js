@@ -1,5 +1,5 @@
-import {rankMusic} from './dj.js?v=2.9.1';
-import {h,button,dialog} from './dom.js?v=2.9.1';
+import {rankMusic} from './dj.js?v=2.9.2';
+import {h,button,dialog} from './dom.js?v=2.9.2';
 
 export const extensionMusic=globalThis.location?.protocol==='chrome-extension:';
 const cache=new Map();
