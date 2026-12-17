@@ -153,7 +153,7 @@ export async function transitionWorkspace(name,presentation,commit){
  const body=document.body,root=document.documentElement,previous=body.dataset.route;
  const changing=lastKey!==null&&previous!==name&&
   (presentation.full||presentation.floating||body.classList.contains('studio-desk'));
- if(!changing||reduced()||!document.startViewTransition||document.hidden)return commit(false);
+ if(!changing||reduced()||!document.startViewTransition||document.hidden||document.querySelector('.pip-tour'))return commit(false);
  pageTransition?.skipTransition();
  const dock=document.querySelector('.dock a[href="#'+name+'"]');
  if(presentation.floating&&dock){

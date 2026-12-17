@@ -1,0 +1,73 @@
+body:has(.pip-tour) .pip-walker {visibility:hidden}
+html body dialog.pip-tour[open] {
+  display:block;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  background:transparent;border:0;box-shadow:none;padding:0;margin:0;overflow:hidden;
+  border-radius:0;backdrop-filter:none;animation:none;transform:none;
+}
+dialog.pip-tour::backdrop {background:transparent;backdrop-filter:none}
+.pip-tour>div,.pip-tour>section {position:absolute;left:0;top:0}
+.guide-ring {border:2px solid #ffd6b5;border-radius:14px;box-shadow:0 0 0 200vmax #0e091680,0 0 18px #ffc39388}
+.guide-pip {width:60px;height:60px;pointer-events:none;z-index:1}
+.guide-pip .pip-smile,.guide-pip.walking .pip-eyes {display:none}
+.guide-pip.walking .pip-smile {display:block}
+.pip-tour .guide-card {
+  width:min(354px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:18px;
+  background:linear-gradient(145deg,#39282d,#211c23 72%);color:#fff3ea;
+  border:1px solid #fff3;box-shadow:0 14px 44px #0a041566;border-radius:20px;font:400 15px/1.45 Outfit,sans-serif;
+}
+.guide-card>div:first-child,.guide-card footer {display:flex;justify-content:space-between;align-items:center}
+.guide-card b {font-size:12px;color:#ffd0af;letter-spacing:.07em;text-transform:uppercase}
+.guide-card .guide-progress {background:#fff2;border-radius:8px;height:4px;margin:7px 0 14px}
+.guide-progress i {display:block;background:#ffcfb1;height:100%;border-radius:8px}
+dialog.pip-tour .guide-card h2 {font:600 22px/1.12 Outfit,sans-serif;text-transform:none;color:inherit;letter-spacing:-.03em;margin:0}
+dialog.pip-tour .guide-card p {color:#dfd4d4;font:inherit;margin:8px 0 16px}
+dialog.pip-tour button {font:500 14px Outfit,sans-serif;min-height:38px;padding:0 13px;border-radius:10px;color:inherit;border:1px solid #fff2;background:#ffffff09}
+dialog.pip-tour .guide-skip {padding:0 4px;font-size:13px;border:none;background:none;min-height:28px;color:#ddcfd0}
+dialog.pip-tour .guide-next {background:#ffd1b2;color:#271a21;font-weight:600;min-width:102px}
+dialog.pip-tour button:enabled:hover {filter:brightness(1.1);box-shadow:0 0 0 1px #fff5}
+dialog.pip-tour button:disabled {opacity:.4}
+@media(max-width:600px){
+  .header-actions #guide-toggle {font-size:0;width:30px;padding:0}
+  #guide-toggle::after {content:'?';font-size:17px}
+}
+@media(max-width:480px),(max-height:620px){
+  .pip-tour .guide-card {font-size:14px;padding:12px}
+  dialog.pip-tour .guide-card h2 {font-size:19px}
+  .guide-card .guide-progress {margin:4px 0 9px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .pip-tour .guide-card,.guide-progress i {transition:transform .32s ease,width .35s}
+  .guide-ring {transition:transform .35s ease,width .35s,height .35s}
+  .guide-pip {transition:transform .62s ease-in-out}
+  .guide-pip.walking .pip-art {animation:guide-stride .17s ease-in-out infinite alternate}
+}
+@keyframes guide-stride {from{transform:rotate(-7deg)}to{transform:translateY(-6px) rotate(7deg)}}
+
+#screen button.pip-hint {
+  display:inline-grid;place-items:center;vertical-align:middle;flex:0 0 23px;
+  width:23px;height:23px;min-height:23px;min-width:23px;padding:0;margin:0;
+  border-radius:50%;border:1px solid #ffdfc648;background:#ffd7ba0f;
+  color:#ffdec7c7;font:500 14px/1 Outfit,sans-serif;letter-spacing:0;
+}
+#screen .workspace-bar>.pip-hint {align-self:center;margin-right:auto}
+#screen .workspace-bar h1:has(+.pip-hint) {flex:0 1 auto;margin-right:0}
+#screen .session-tools .pip-hint {margin-inline:3px}
+#screen button.pip-hint:is(:hover,:focus-visible,[aria-expanded=true]) {background:#ffd0ae;color:#2a1e24}
+body:has(.pip-tour) .pip-hint {visibility:hidden}
+body .pip-tip:not([hidden]){
+  display:block;position:fixed;z-index:1100;width:min(300px,calc(100vw - 20px));padding:14px 16px;
+  color:#fff4e9;background:linear-gradient(135deg,#3e2f32fa,#231d25fc);
+  border:1px solid #ffe0c633;border-radius:16px;box-shadow:0 14px 35px #09040d66;
+  font:400 14px/1.45 Outfit,sans-serif;text-align:left;
+}
+.pip-tip header {display:flex;align-items:center;gap:9px;font-size:16px}
+.pip-tip img {width:29px;height:29px}
+.pip-tip p {margin:8px 0 12px;color:#e0d2d2;font:inherit}
+body .pip-tip button {background:none;border:0;padding:0 4px;min-height:26px;color:#ffcfb0;font:500 14px Outfit,sans-serif}
+body .pip-tip .hint-close {margin-left:auto;font-size:21px;color:#e0cecb}
+body .pip-tip .hint-demo {border-radius:8px;background:#ffcfb017;padding:5px 10px}
+body .pip-tip button:hover {background:#ffcfb02e}
+@media(prefers-reduced-motion:no-preference){
+  .pip-tip:not([hidden]) {animation:pip-hint-in .16s ease-out}
+}
+@keyframes pip-hint-in {from{opacity:0;transform:translateY(4px)}}

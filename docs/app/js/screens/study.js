@@ -1,10 +1,10 @@
-import {timer,running,duration,studyModule} from '../timer.js?v=2.9.2';
-import {daysUntil} from '../study-core.js?v=2.9.2';
-import {h,button,confirmAction} from '../dom.js?v=2.9.2';
-import {fitPages} from '../fit-pages.js?v=2.9.2';
-import {remove} from '../db.js?v=2.9.2';
-import {afterChange,deadlineForm} from './shared.js?v=2.9.2';
-import {dayKey,state} from '../store.js?v=2.9.2';
+import {timer,running,duration,studyModule} from '../timer.js?v=2.9.3';
+import {daysUntil} from '../study-core.js?v=2.9.3';
+import {h,button,confirmAction} from '../dom.js?v=2.9.3';
+import {fitPages} from '../fit-pages.js?v=2.9.3';
+import {remove} from '../db.js?v=2.9.3';
+import {afterChange,deadlineForm} from './shared.js?v=2.9.3';
+import {dayKey,state} from '../store.js?v=2.9.3';
 
 const paths={
   play:'M6 4v16l13-8z',

@@ -1,7 +1,7 @@
-import {enterChatMessage} from './motion.js?v=2.9.2';
-import {h,button} from './dom.js?v=2.9.2';
-import {togetherIcon} from './together-icons.js?v=2.9.2';
-import {mergeChatMessages} from './together-chat-core.js?v=2.9.2';
+import {enterChatMessage} from './motion.js?v=2.9.3';
+import {h,button} from './dom.js?v=2.9.3';
+import {togetherIcon} from './together-icons.js?v=2.9.3';
+import {mergeChatMessages} from './together-chat-core.js?v=2.9.3';
 
 const rooms=new Map(),contexts=new WeakMap();
 let mounted=null;

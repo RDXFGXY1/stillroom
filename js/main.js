@@ -2,6 +2,7 @@ if(location.origin==='http://stillroom.localhost:4175'||(location.origin==='http
   const {prepareAddress}=await import('./address.js');
   await prepareAddress();
 }
+import {initGuide,addHints} from './guide.js';
 import {initWorkspaceNav} from './workspace-nav.js';
 import {initCursor} from './cursor.js';
 import {initAssistant,pipScreen} from './assistant.js';
@@ -51,7 +52,7 @@ async function render(){
     if(ticket!==renderId)return;
     const motionBefore=captureScreenMotion(screen);
     cleanupFiles();
-    const screens={pip:()=>pipScreen(route.id),timer:timerScreen,tasks:()=>route.id==='flow'?tasksScreen():organizerScreen('tasks'),modules:modulesScreen,module:()=>moduleScreen(route.id,route.detail),notes:()=>organizerScreen('notes'),journal:()=>journalScreen(route.id),inventory:()=>filesScreen(),import:()=>importScreen({moduleId:route.id,folderId:route.detail}),planner:plannerScreen,stats:()=>statsScreen({goal,startingSeconds,legacyHistory}),sounds:soundsScreen,scenes:()=>scenesScreen({blur,dim})};
+    const screens={pip:()=>pipScreen(route.id),timer:timerScreen,tasks:()=>route.id==='flow'?tasksScreen():organizerScreen('tasks'),modules:modulesScreen,module:()=>moduleScreen(route.id,route.detail,route.example),notes:()=>organizerScreen('notes'),journal:()=>journalScreen(route.id),inventory:()=>filesScreen(),import:()=>importScreen({moduleId:route.id,folderId:route.detail}),planner:plannerScreen,stats:()=>statsScreen({goal,startingSeconds,legacyHistory}),sounds:soundsScreen,scenes:()=>scenesScreen({blur,dim})};
     let content=route.name==='together'?await togetherScreen(route):await screens[route.name]();
     if(ticket!==renderId)return;
     const presentation=viewPresentation(route);
@@ -68,6 +69,7 @@ async function render(){
       screen.querySelector(".scene-studio")?.dispose();
       desk?.dispose();
       screen.replaceChildren(content);
+      addHints(screen,route.name);
       screen.querySelector('.pip-studio')?.mount();
       const pip=document.querySelector('.pip-trigger');
       pip?.classList.toggle('active',route.name==='pip');
@@ -106,4 +108,4 @@ window.addEventListener('hashchange',()=>{if(!['timer','together'].includes(curr
 window.addEventListener('render-screen',render);events.addEventListener('change',render);
 events.addEventListener('tick',()=>{updateClocks();if(currentRoute().name!=='together')document.title=`${formatTime(seconds(),timer.mode==='stopwatch')} · Stillroom`;});
 window.addEventListener('unhandledrejection',event=>{toast(event.reason?.message||'A change could not be saved.',true);});
-try{await migrateLegacy();if(!isWebEdition)await initWorkspace();await Promise.all([refresh(),initTimer(),initVideo(),initAudio()]);await initWindowsMusic();await initListening();await initMusicMini();initAssistant();await render();if(isWebEdition)initWebEdition();else{initUpdates().catch(()=>{});initDiscord().catch(()=>{});}}catch(error){console.error(error);screen.replaceChildren(h('section',{class:'glass startup-error'},h('h1',{},'Your space needs a moment.'),h('p',{},error.message),h('p',{class:'muted'},'Reload Stillroom to try again. Your previous local data is still kept.')));}
+try{await migrateLegacy();if(!isWebEdition)await initWorkspace();await Promise.all([refresh(),initTimer(),initVideo(),initAudio()]);await initWindowsMusic();await initListening();await initMusicMini();initAssistant();await render();initGuide(render);if(isWebEdition)initWebEdition();else{initUpdates().catch(()=>{});initDiscord().catch(()=>{});}}catch(error){console.error(error);screen.replaceChildren(h('section',{class:'glass startup-error'},h('h1',{},'Your space needs a moment.'),h('p',{},error.message),h('p',{class:'muted'},'Reload Stillroom to try again. Your previous local data is still kept.')));}

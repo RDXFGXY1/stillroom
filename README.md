@@ -1,4 +1,4 @@
-# Stillroom 2.9.2 — a little space to focus
+# Stillroom 2.9.3 — a little space to focus
 
 [Open Stillroom online](https://rdxfgxy1.github.io/stillroom/app/) or [visit the website](https://rdxfgxy1.github.io/stillroom/) for setup, portable, and extension downloads. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
 
@@ -6,7 +6,7 @@ A calm focus timer and study workspace for the web, Windows, and Chrome/Brave. I
 
 **Connected study plans:** modules have chapters, tasks, and steps backed by the same tasks as the Tasks tab. Add work directly, assign a chapter when editing a task, or import a whole chapter tree from YAML. Existing files and notes remain available. See [STUDY-PLANS.md](STUDY-PLANS.md) and the [example YAML](examples/module-study-plan.yaml).
 
-**New in 2.9.2** Stay in your Together room while editing modules or planning your day. Click the shared timer to return. [See the release notes](RELEASE-NOTES.md).
+**New in 2.9.3** Let Pip walk you through Stillroom. Open **Guide** to replay the tour or select a **?** beside a control and choose **Show me** to jump to that step. [See the release notes](RELEASE-NOTES.md).
 
 **New in 2.7** Open Pip for reminders and local planning. On Windows or the [Python preview](PREVIEW.md), choose Gemini (Google AI Studio) or Groq Cloud for optional Chat and AI Plan. Your API key stays in memory until refresh or close. Only submit text you want to share with the selected provider. Usage fees may apply. Right-click Pip to chat beside the timer.
 

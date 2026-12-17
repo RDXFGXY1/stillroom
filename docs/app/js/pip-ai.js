@@ -1,6 +1,6 @@
-import {recentChat} from './assistant-core.js?v=2.9.2';
-import {h,button} from './dom.js?v=2.9.2';
-import {glyph} from './screens/study.js?v=2.9.2';
+import {recentChat} from './assistant-core.js?v=2.9.3';
+import {h,button} from './dom.js?v=2.9.3';
+import {glyph} from './screens/study.js?v=2.9.3';
 
 // Each key has its own conversation. These objects live only in this tab.
 const models={Groq:['openai/gpt-oss-20b','openai/gpt-oss-120b'],Gemini:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite']};

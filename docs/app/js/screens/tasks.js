@@ -1,9 +1,9 @@
-import {h,button,link,ring} from '../dom.js?v=2.9.2';
-import {state,sortedTasks,stepsFor,remainingSessions} from '../store.js?v=2.9.2';
-import {timer,running,seconds,duration,formatTime,selectTask} from '../timer.js?v=2.9.2';
-import {editTask,toggleTask,stepRow} from './shared.js?v=2.9.2';
-import {timerActions} from './timer.js?v=2.9.2';
-import {add,blank,heading,pagedList,redraw,text} from './study.js?v=2.9.2';
+import {h,button,link,ring} from '../dom.js?v=2.9.3';
+import {state,sortedTasks,stepsFor,remainingSessions} from '../store.js?v=2.9.3';
+import {timer,running,seconds,duration,formatTime,selectTask} from '../timer.js?v=2.9.3';
+import {editTask,toggleTask,stepRow} from './shared.js?v=2.9.3';
+import {timerActions} from './timer.js?v=2.9.3';
+import {add,blank,heading,pagedList,redraw,text} from './study.js?v=2.9.3';
 
 let filter='all',moduleFilter='',section='Focus';
 function show(name){section=name;redraw();}

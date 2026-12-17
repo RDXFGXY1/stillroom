@@ -1,17 +1,18 @@
-import {h,button,link,panel,empty,inputDialog} from '../dom.js?v=2.9.2';
-import {state,stepsFor} from '../store.js?v=2.9.2';
-import {put,uid} from '../db.js?v=2.9.2';
-import {add,blank,tool,heading,text,color,pagedList,deadlines,dateText} from './study.js?v=2.9.2';
-import {running,selectTask,timer} from '../timer.js?v=2.9.2';
-import {moduleFolders,moduleTasks,moduleProgress,folderLabel,chapterIds} from '../module-core.js?v=2.9.2';
-import {editTask,editModule,editStep,stepRow,afterChange,toggleTask,deleteTask} from './shared.js?v=2.9.2';
-import {filesScreen} from './files.js?v=2.9.2';
+import {h,button,link,panel,empty,inputDialog} from '../dom.js?v=2.9.3';
+import {state as workspace,stepsFor} from '../store.js?v=2.9.3';
+import {put,uid} from '../db.js?v=2.9.3';
+import {add,blank,tool,heading,text,color,pagedList,deadlines,dateText} from './study.js?v=2.9.3';
+import {running,selectTask,timer} from '../timer.js?v=2.9.3';
+import {moduleFolders,moduleTasks,moduleProgress,folderLabel,chapterIds} from '../module-core.js?v=2.9.3';
+import {editTask,editModule,editStep,stepRow,afterChange,toggleTask,deleteTask} from './shared.js?v=2.9.3';
+import {filesScreen} from './files.js?v=2.9.3';
 
 const selections=new Map();
-export function moduleScreen(moduleId,view=''){
+export function moduleScreen(moduleId,view='',state=workspace){
   const module=state.modules.find(m=>m.id===moduleId);
   if(!module)return panel('Module unavailable',empty('This module is no longer here.','Your other tasks and files are still available.',link('View modules','#modules','primary')));
-  const selection=selections.get(moduleId)||{folderId:'',taskId:''};selections.set(moduleId,selection);
+  const selection=state===workspace?(selections.get(moduleId)||{folderId:'',taskId:''}):{folderId:state.nodes[0]?.id,taskId:''};
+  if(state===workspace)selections.set(moduleId,selection);
   const folders=moduleFolders(state,moduleId),folder=folders.find(n=>n.id===selection.folderId);
   if(!folder)selection.folderId='';
   const tasks=moduleTasks(state,moduleId,selection.folderId),chosen=tasks.find(t=>t.id===selection.taskId);

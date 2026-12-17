@@ -1,7 +1,7 @@
-import {rankMusic} from './dj.js?v=2.9.2';
-import {extensionMusic,relatedVideos} from './extension-music.js?v=2.9.2';
-import {setting,setSetting,put,read,uid} from './db.js?v=2.9.2';
-import {h,button,toast} from './dom.js?v=2.9.2';
+import {rankMusic} from './dj.js?v=2.9.3';
+import {extensionMusic,relatedVideos} from './extension-music.js?v=2.9.3';
+import {setting,setSetting,put,read,uid} from './db.js?v=2.9.3';
+import {h,button,toast} from './dom.js?v=2.9.3';
 export const defaultStations=[{id:'groove',name:'Groove Salad',url:'https://ice1.somafm.com/groovesalad-128-mp3',description:'Chill downtempo beats'},{id:'fluid',name:'Fluid',url:'https://ice1.somafm.com/fluid-128-mp3',description:'Instrumental hip-hop'},{id:'classic',name:'Groove Salad Classic',url:'https://ice1.somafm.com/gsclassic-128-mp3',description:'Early 2000s downtempo'},{id:'drone',name:'Drone Zone',url:'https://ice1.somafm.com/dronezone-128-mp3',description:'Calm ambient, few beats'}];
 export const defaultVideos=[{id:'rFZHOHl-L8A',name:'Lofi Girl: study radio'}];
 export let stations=[],videos=[],nowPlaying='',sourceType='',playing=false,volume=45;

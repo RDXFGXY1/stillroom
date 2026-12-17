@@ -1,13 +1,13 @@
-import {timingButton} from './music-timing.js?v=2.9.2';
-import {djButton} from './dj.js?v=2.9.2';
-import {listening,listeningEvents,toggleStation} from '../listening.js?v=2.9.2';
-import {featurePanel,quickStations,moodGrid,ritualCard,dailyStation,coverFor,stationButton,continueGrid} from './discover.js?v=2.9.2';
-import {fitPages} from '../fit-pages.js?v=2.9.2';
-import {h,button} from '../dom.js?v=2.9.2';
-import {musicIcon as icon} from '../music-icons.js?v=2.9.2';
-import {musicTime,musicTitle} from '../music-core.js?v=2.9.2';
-import {music,currentMusic,isMusicPlaying,isFavorite,bindMusicView,trackReadiness,toggleAutoplay,previewMusic,searchMusic,playMusic,playMusicIndex,addMusic,toggleMusic,nextMusic,previousMusic,seekMusic,moveMusic,removeMusic,clearMusicQueue,favoriteMusic,musicVolume,musicTab,refreshMusicTools,playMusicRadio,playMusicFile,playMusicSaved} from '../windows-music.js?v=2.9.2';
-import {stations} from '../audio.js?v=2.9.2';
+import {timingButton} from './music-timing.js?v=2.9.3';
+import {djButton} from './dj.js?v=2.9.3';
+import {listening,listeningEvents,toggleStation} from '../listening.js?v=2.9.3';
+import {featurePanel,quickStations,moodGrid,ritualCard,dailyStation,coverFor,stationButton,continueGrid} from './discover.js?v=2.9.3';
+import {fitPages} from '../fit-pages.js?v=2.9.3';
+import {h,button} from '../dom.js?v=2.9.3';
+import {musicIcon as icon} from '../music-icons.js?v=2.9.3';
+import {musicTime,musicTitle} from '../music-core.js?v=2.9.3';
+import {music,currentMusic,isMusicPlaying,isFavorite,bindMusicView,trackReadiness,toggleAutoplay,previewMusic,searchMusic,playMusic,playMusicIndex,addMusic,toggleMusic,nextMusic,previousMusic,seekMusic,moveMusic,removeMusic,clearMusicQueue,favoriteMusic,musicVolume,musicTab,refreshMusicTools,playMusicRadio,playMusicFile,playMusicSaved} from '../windows-music.js?v=2.9.3';
+import {stations} from '../audio.js?v=2.9.3';
 
 const action=(name,label,run,style='')=>button(icon(name),run,'music-button '+style,{'aria-label':label,title:label});
 const artwork=track=>h('img',{src:track.thumbnail,alt:'',loading:'lazy',referrerpolicy:'no-referrer',onerror:event=>{event.target.hidden=true;}});

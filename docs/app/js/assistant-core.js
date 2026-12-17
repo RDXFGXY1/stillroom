@@ -1,6 +1,6 @@
-import {dayKey} from './store.js?v=2.9.2';
-import {daysUntil,blockLinks} from './study-core.js?v=2.9.2';
-import {validDay} from './journal-core.js?v=2.9.2';
+import {dayKey} from './store.js?v=2.9.3';
+import {daysUntil,blockLinks} from './study-core.js?v=2.9.3';
+import {validDay} from './journal-core.js?v=2.9.3';
 
 export const defaults={alerts:true,desktop:false,lead:5,exams:7,roam:true,chatter:'Sometimes',cheers:true};
 const labels={task:'To-do',exam:'Exam',block:'Study block',deadline:'Deadline',custom:'Reminder'};

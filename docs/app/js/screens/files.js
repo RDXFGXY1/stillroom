@@ -1,11 +1,11 @@
-import {fitPages} from '../fit-pages.js?v=2.9.2';
-import {heading,text,blank,redraw} from './study.js?v=2.9.2';
-import {h,button,link,panel,empty,field,inputDialog,toast,confirmAction,dialog} from '../dom.js?v=2.9.2';
-import {state,refresh,changed} from '../store.js?v=2.9.2';
-import {put,read,remove,transact,uid} from '../db.js?v=2.9.2';
-import {selectTask,setMode,setPlan,running,timer} from '../timer.js?v=2.9.2';
-import {tasksAfterNodeMove} from '../module-core.js?v=2.9.2';
-import {moduleOptions,folderOptions,afterChange,deadlineForm,toggleTask} from './shared.js?v=2.9.2';
+import {fitPages} from '../fit-pages.js?v=2.9.3';
+import {heading,text,blank,redraw} from './study.js?v=2.9.3';
+import {h,button,link,panel,empty,field,inputDialog,toast,confirmAction,dialog} from '../dom.js?v=2.9.3';
+import {state,refresh,changed} from '../store.js?v=2.9.3';
+import {put,read,remove,transact,uid} from '../db.js?v=2.9.3';
+import {selectTask,setMode,setPlan,running,timer} from '../timer.js?v=2.9.3';
+import {tasksAfterNodeMove} from '../module-core.js?v=2.9.3';
+import {moduleOptions,folderOptions,afterChange,deadlineForm,toggleTask} from './shared.js?v=2.9.3';
 let selected='',query='',showArchive=false;
 let previewUrl=null;
 export function selectNode(id){selected=id;}
