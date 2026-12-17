@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "version": "2.9.1",
-  "title": "Rooms connection fix",
+  "version": "2.9.2",
+  "title": "Stay together across tabs",
   "published_at": "2026-12-17",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.1",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.1/stillroom.zip",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.2",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.2/stillroom.zip",
   "changes": [
-    "Rooms connects again from the Windows launcher and local Python preview.",
-    "Enter your STB- invitation code first and your STA- activation key after registering. Existing members can sign in."
+    "Stay online in Together while working in Modules, Planner, Notes or any other tab. Click the shared timer to return.",
+    "Join by link, switch rooms, or leave and rejoin from the redesigned room list. Click the avatars to see who is online."
   ],
   "windows": {
-    "sha256": "ae9007da326ab5847d157205e1c2d1cd3a60e91f8e5587507c6499efa64ad50b",
+    "sha256": "924ce1e48ed57ed6779009b8bfcf18519d4062b3f69a664495ceb6b64e492351",
     "format": 1,
-    "size": 4901571,
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.1/Stillroom-Update-x64.zip",
-    "version": "2.9.1"
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.2/Stillroom-Update-x64.zip",
+    "size": 4904291,
+    "version": "2.9.2"
   }
 }
