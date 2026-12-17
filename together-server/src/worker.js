@@ -79,7 +79,10 @@ export class TogetherAccounts extends DurableObject {
    const name=username(data.username),userId=await store.get('name:'+name);requireValue(userId,404,'Account not found.');const user=await store.get('user:'+userId);user.passwordHash=await bcrypt.hash(password(data.password),12);await store.put('user:'+userId,user);const sessions=await store.list({prefix:'session:'});for(const[key,s]of sessions)if(s.userId===userId)await store.delete(key);return{reset:true};
   }
   if(path==='/beta/unlock'){
-   await this.rate('beta:'+data.ip);const hash=await digest(text(data.code,100)),key=await store.get('key:'+hash);requireValue(key?.kind==='beta'&&!key.revoked&&key.expiresAt>now&&key.used<key.uses,403,'That beta invitation code is invalid, expired or already used.');const token=randomToken();await store.put('admission:'+await digest(token),{keyHash:hash,expiresAt:now+1800000});return{admission:token,expiresAt:now+1800000};
+   await this.rate('beta:'+data.ip);
+   const code=text(data.code,100);
+   requireValue(!code.startsWith('STA-'),400,'This is an activation key. Enter your STB- invitation code here, then use the activation key after registration.');
+   const hash=await digest(code),key=await store.get('key:'+hash);requireValue(key?.kind==='beta'&&!key.revoked&&key.expiresAt>now&&key.used<key.uses,403,'That beta invitation code is invalid, expired or already used.');const token=randomToken();await store.put('admission:'+await digest(token),{keyHash:hash,expiresAt:now+1800000});return{admission:token,expiresAt:now+1800000};
   }
   if(path==='/auth/register'){
    await this.rate('register:'+data.ip,5,3600000);const admissionHash=await digest(text(data.admission,80)),admission=await store.get('admission:'+admissionHash);requireValue(admission&&admission.expiresAt>now,403,'Enter a beta invitation code first.');const key=await store.get('key:'+admission.keyHash);requireValue(key&&!key.revoked&&key.expiresAt>now&&key.used<key.uses,403,'This beta invitation is no longer available.');

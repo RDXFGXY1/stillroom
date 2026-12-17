@@ -1,10 +1,10 @@
-import {h,button,link,field,toast,inputDialog,confirmAction} from '../dom.js?v=2.9.0';
-import {state} from '../store.js?v=2.9.0';
-import {running,timer,selectTask} from '../timer.js?v=2.9.0';
-import {templates,parsePlan,planCounts,aiPrompt} from '../yaml-import.js?v=2.9.0';
-import {importStudyPlan} from '../plan-import.js?v=2.9.0';
-import {moduleOptions,folderOptions,afterChange} from './shared.js?v=2.9.0';
-import {glyph,heading} from './study.js?v=2.9.0';
+import {h,button,link,field,toast,inputDialog,confirmAction} from '../dom.js?v=2.9.1';
+import {state} from '../store.js?v=2.9.1';
+import {running,timer,selectTask} from '../timer.js?v=2.9.1';
+import {templates,parsePlan,planCounts,aiPrompt} from '../yaml-import.js?v=2.9.1';
+import {importStudyPlan} from '../plan-import.js?v=2.9.1';
+import {moduleOptions,folderOptions,afterChange} from './shared.js?v=2.9.1';
+import {glyph,heading} from './study.js?v=2.9.1';
 let source=templates['Exam revision'];
 export function importScreen({moduleId='',folderId=''}={}){
   let plan=null;

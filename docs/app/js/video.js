@@ -1,7 +1,7 @@
-import {all,put,read,setSetting,setting,uid,remove} from './db.js?v=2.9.0';
-import {toast} from './dom.js?v=2.9.0';
-import {createSceneTheme} from './theme.js?v=2.9.0';
-import {createScenePoster} from './scene-poster.js?v=2.9.0';
+import {all,put,read,setSetting,setting,uid,remove} from './db.js?v=2.9.1';
+import {toast} from './dom.js?v=2.9.1';
+import {createSceneTheme} from './theme.js?v=2.9.1';
+import {createScenePoster} from './scene-poster.js?v=2.9.1';
 export const builtInScenes=[
   ['', 'Dusk by the lake', 'dusk.svg'],
   ['a-cozy-lo-fi-night-for-study-moewalls-com.mp4', 'Cozy study night', 'study.webp'],

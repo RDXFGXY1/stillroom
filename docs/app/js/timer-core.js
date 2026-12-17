@@ -1,4 +1,4 @@
-import {read,transact,uid} from './db.js?v=2.9.0';
+import {read,transact,uid} from './db.js?v=2.9.1';
 export const DEFAULT_TIMER={mode:'focus',focusMinutes:15,preset:'15',remaining:900,round:0,finishedRounds:0,endAt:null,segmentStart:null,segmentLimit:0,stopwatchElapsed:0,stopwatchStartedAt:null,completed:0,taskId:'',subtaskId:'',moduleId:''};
 export const ROUND_COUNT=4, LONG_BREAK_MINUTES=30;
 export const setComplete=t=>t.finishedRounds===(1<<ROUND_COUNT)-1;

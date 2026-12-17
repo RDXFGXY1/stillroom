@@ -1,4 +1,4 @@
-import {h,button} from './dom.js?v=2.9.0';
+import {h,button} from './dom.js?v=2.9.1';
 
 // Keep the first visible item on screen when a resize changes page capacity.
 export function pageRange(count,capacity,anchor){

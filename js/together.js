@@ -106,10 +106,10 @@ function formSubmit(form,action){form.addEventListener('submit',async event=>{ev
 function authScreen(){
  const form=h('form',{class:'form-stack'}),error=h('p',{class:'together-error',role:'alert'});
  if(!together.admission&&!together.login){
-  const code=h('input',{type:'password',required:true,autocomplete:'off',placeholder:'Your private beta invitation code'});
+  const code=h('input',{type:'password',required:true,autocomplete:'off',placeholder:'STB- invitation code'});
   form.append(field('Beta invitation code',code),error,h('button',{type:'submit',class:'primary'},'Unlock the beta'));
   formSubmit(form,async()=>{const result=await api('/beta/unlock',{code:code.value},false);code.value='';together.admission=result.admission;together.register=true;rerender();});
-  return h('section',{class:'together-entry glass'},h('span',{class:'eyebrow'},'STILLROOM TOGETHER · PRIVATE BETA'),h('h1',{},'You found a little more room.'),h('p',{class:'muted'},'Bring your invitation code. Then make an account and activate Together.'),form,button('Already have an account? Sign in',()=>{together.login=true;together.register=false;rerender();},'soft'),button('Back to solo',()=>location.hash='#timer','soft'));
+  return h('section',{class:'together-entry glass'},h('span',{class:'eyebrow'},'STILLROOM TOGETHER · PRIVATE BETA'),h('h1',{},'You found a little more room.'),h('p',{class:'muted'},'Enter your STB- invitation code first. After you create an account, use your STA- key to activate Together.'),form,button('Already have an account? Sign in',()=>{together.login=true;together.register=false;rerender();},'soft'),button('Back to solo',()=>location.hash='#timer','soft'));
  }
  const register=together.register,name=h('input',{required:register,maxlength:40,autocomplete:'nickname'}),handle=h('input',{required:true,minlength:3,maxlength:32,pattern:'[a-zA-Z0-9][a-zA-Z0-9_.-]{2,31}',autocomplete:'username',autocapitalize:'none'}),pass=h('input',{type:'password',required:true,minlength:12,autocomplete:register?'new-password':'current-password'});
  if(register)form.append(field('Display name',name));form.append(field('Username',handle),field('Password (at least 12 characters)',pass),error,h('button',{class:'primary',type:'submit'},register?'Create your account':'Sign in'));
@@ -117,7 +117,7 @@ function authScreen(){
  return h('section',{class:'together-entry glass'},h('span',{class:'eyebrow'},'STILLROOM TOGETHER'),h('h1',{},register?'A familiar place, together.':'Welcome back.'),h('p',{class:'muted'},'Your Together account is separate from your local study data.'),form,button(register?'Already a member? Sign in':'Have a beta invitation? Create an account',()=>{together.login=!register;together.register=!register;if(!together.admission&&together.register)together.login=false;rerender();},'soft'),h('p',{class:'muted small-text'},'Forgot your password? Contact the beta owner to recover your account.'));
 }
 function activationScreen(){
- const key=h('input',{type:'password',required:true,autocomplete:'off',placeholder:'Paste your Stillroom activation key'}),fields=h('div',{class:'form-stack',hidden:!together.keyOpen}),form=h('form',{class:'form-stack'});
+ const key=h('input',{type:'password',required:true,autocomplete:'off',placeholder:'STA- activation key'}),fields=h('div',{class:'form-stack',hidden:!together.keyOpen}),form=h('form',{class:'form-stack'});
  const toggle=h('input',{type:'checkbox',checked:together.keyOpen,onchange:event=>{together.keyOpen=event.target.checked;fields.hidden=!event.target.checked;toggle.setAttribute('aria-expanded',String(event.target.checked));},'aria-expanded':String(together.keyOpen)});
  fields.append(field('Stillroom activation key',key),h('p',{role:'alert',class:'together-error'}),h('button',{type:'submit',class:'primary'},'Activate Together'));form.append(h('label',{class:'together-key-toggle'},toggle,h('span',{},'I have an activation key')),fields);
  formSubmit(form,async()=>{together.user=(await api('/activate',{key:key.value})).user;key.value='';transition(rerender);});

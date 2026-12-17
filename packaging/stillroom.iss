@@ -1,5 +1,5 @@
 #ifndef StillroomVersion
-  #define StillroomVersion "2.9.0"
+  #define StillroomVersion "2.9.1"
 #endif
 #ifndef BundleSHA256
   #error Build the portable package first, then use scripts/build-setup.ps1.

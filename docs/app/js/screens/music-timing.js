@@ -1,5 +1,5 @@
-import {button,dialog,h} from '../dom.js?v=2.9.0';
-import {history,visibleTiming,summary,details,timings} from '../music-timing.js?v=2.9.0';
+import {button,dialog,h} from '../dom.js?v=2.9.1';
+import {history,visibleTiming,summary,details,timings} from '../music-timing.js?v=2.9.1';
 
 function showTimings(){
  dialog('Music timings',box=>{
