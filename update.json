@@ -1,20 +1,19 @@
 {
   "schema_version": 1,
-  "version": "2.9.0",
-  "title": "Pip DJ and faster music playback",
+  "version": "2.9.1",
+  "title": "Rooms connection fix",
   "published_at": "2026-12-17",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.0",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.0/stillroom.zip",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.1",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.1/stillroom.zip",
   "changes": [
-    "Pip DJ suggests music using your listening history and favorites on this device.",
-    "Windows prepares up to three search results. A mint check means ready, a peach ring means loading, and a hollow circle means the song loads on demand.",
-    "Open the timing badge in Sounds to check playback delays. For the optional Python worker, use Windows Setup or the full portable ZIP."
+    "Rooms connects again from the Windows launcher and local Python preview.",
+    "Enter your STB- invitation code first and your STA- activation key after registering. Existing members can sign in."
   ],
   "windows": {
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.0/Stillroom-Update-x64.zip",
-    "sha256": "0d5312c97fc791444dac91680469b4f8db1d04e79f1b381902b0c31816fb71fc",
-    "version": "2.9.0",
-    "size": 4901553,
-    "format": 1
+    "sha256": "ae9007da326ab5847d157205e1c2d1cd3a60e91f8e5587507c6499efa64ad50b",
+    "format": 1,
+    "size": 4901571,
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.1/Stillroom-Update-x64.zip",
+    "version": "2.9.1"
   }
 }
