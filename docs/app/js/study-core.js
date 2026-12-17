@@ -1,5 +1,5 @@
-import {dayKey} from './store.js?v=2.8.2';
-import {offsetDay,dateFor} from './journal-core.js?v=2.8.2';
+import {dayKey} from './store.js?v=2.9.0';
+import {offsetDay,dateFor} from './journal-core.js?v=2.9.0';
 
 // Compare local calendar keys as whole days, independent of DST.
 export const daysUntil=(key,today=dayKey())=>(Date.parse(key)-Date.parse(today))/86400000;

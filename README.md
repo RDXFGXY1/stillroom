@@ -6,7 +6,7 @@ A calm focus timer and study workspace for the web, Windows, and Chrome/Brave. I
 
 **Connected study plans:** modules have chapters, tasks, and steps backed by the same tasks as the Tasks tab. Add work directly, assign a chapter when editing a task, or import a whole chapter tree from YAML. Existing files and notes remain available. See [STUDY-PLANS.md](STUDY-PLANS.md) and the [example YAML](examples/module-study-plan.yaml).
 
-**New in 2.8.2** [See the release notes](RELEASE-NOTES.md) for 10-minute update checks across Windows, the browser extension and the web.
+**New in 2.9.0** Pip DJ learns from your listening on this device. Windows prepares search results in advance and shows when each track is ready. [See the release notes](RELEASE-NOTES.md).
 
 **New in 2.7** Open Pip for reminders and local planning. On Windows or the [Python preview](PREVIEW.md), choose Gemini (Google AI Studio) or Groq Cloud for optional Chat and AI Plan. Your API key stays in memory until refresh or close. Only submit text you want to share with the selected provider. Usage fees may apply. Right-click Pip to chat beside the timer.
 

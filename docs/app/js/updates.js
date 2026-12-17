@@ -1,7 +1,7 @@
-import {h,button,dialog,toast} from './dom.js?v=2.8.2';
-import {createUpdateChecker,compareVersions} from './updates-core.js?v=2.8.2';
-import {setting,setSetting} from './db.js?v=2.8.2';
-import {flushWorkspace} from './workspace.js?v=2.8.2';
+import {h,button,dialog,toast} from './dom.js?v=2.9.0';
+import {createUpdateChecker,compareVersions} from './updates-core.js?v=2.9.0';
+import {setting,setSetting} from './db.js?v=2.9.0';
+import {flushWorkspace} from './workspace.js?v=2.9.0';
 
 const webVersion=document.querySelector('meta[name="stillroom-version"]')?.content;
 let latestStatus=null,previewChecker,refreshDialog=null;

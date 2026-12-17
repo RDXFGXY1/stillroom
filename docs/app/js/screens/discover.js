@@ -1,12 +1,12 @@
-import {stationPicks,surprise} from './dj.js?v=2.8.2';
-import {dj,rankMusic} from '../dj.js?v=2.8.2';
-import {h,button} from '../dom.js?v=2.8.2';
-import {musicIcon as icon} from '../music-icons.js?v=2.8.2';
-import {listening,listeningWeek,toggleStation} from '../listening.js?v=2.8.2';
-import {state,dayKey} from '../store.js?v=2.8.2';
-import {timer,running} from '../timer.js?v=2.8.2';
-import {music,currentMusic,isMusicPlaying,toggleMusic,playMusicRadio,playMusic,favoriteMusic,isFavorite} from '../windows-music.js?v=2.8.2';
-import {stations,nowPlaying,playing as audioPlaying,playRadio,toggleAudio} from '../audio.js?v=2.8.2';
+import {stationPicks,surprise} from './dj.js?v=2.9.0';
+import {dj,rankMusic} from '../dj.js?v=2.9.0';
+import {h,button} from '../dom.js?v=2.9.0';
+import {musicIcon as icon} from '../music-icons.js?v=2.9.0';
+import {listening,listeningWeek,toggleStation} from '../listening.js?v=2.9.0';
+import {state,dayKey} from '../store.js?v=2.9.0';
+import {timer,running} from '../timer.js?v=2.9.0';
+import {music,currentMusic,isMusicPlaying,toggleMusic,playMusicRadio,playMusic,favoriteMusic,isFavorite} from '../windows-music.js?v=2.9.0';
+import {stations,nowPlaying,playing as audioPlaying,playRadio,toggleAudio} from '../audio.js?v=2.9.0';
 
 const moods=[
  ['Lantern jazz','Late-night jazz','lanterns','Late night jazz instrumental study'],

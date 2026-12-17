@@ -1,5 +1,5 @@
-import {h,button,dialog} from './dom.js?v=2.8.2';
-import {initWebReleases,showUpdates} from './updates.js?v=2.8.2';
+import {h,button,dialog} from './dom.js?v=2.9.0';
+import {initWebReleases,showUpdates} from './updates.js?v=2.9.0';
 export const isWebEdition=typeof document!=='undefined'&&document.querySelector('meta[name="stillroom-edition"]')?.content==='web';
 export function initWebEdition(){
   if(!isWebEdition)return;
