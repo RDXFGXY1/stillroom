@@ -4,7 +4,7 @@ The public repository is [RDXFGXY1/stillroom](https://github.com/RDXFGXY1/stillr
 
 ## Windows app
 
-Version **2.2.0** introduces built-in Windows updates. The launcher checks at startup and every six hours. **Check for updates** in the launcher/tray shows release notes and offers **Update and restart**. Downloads and installation run outside the UI thread.
+Version **2.2.0** introduces built-in Windows updates. The launcher checks at startup and every 10 minutes. **Check for updates** in the launcher/tray shows release notes and offers **Update and restart**. Downloads and installation run outside the UI thread.
 
 The updater uses a separate package without backgrounds. It checks the repository URL, format, numeric version, byte size, SHA-256, safe archive paths, file hashes, matching website version, and x64 Windows executable. A temporary helper waits for the old process to exit, replaces only app files, and restarts at the same address. A failed replacement or failed new-version health check rolls back previous files.
 
@@ -42,11 +42,11 @@ Example for a future version (the checksum/size below are placeholders):
 }
 ```
 
-Windows metadata must use the same version as the release and an HTTPS asset URL inside this repository. Use up to four numeric parts, each 0–65535; `2.10.0` compares newer than `2.9.0`. Prerelease labels are rejected. Keep the feed under 64 KB, notes to 1–30 short plain-text entries, the compressed Windows update under 64 MB, and unpacked contents under 128 MB. Package format 1 accepts the existing launcher and HTML/CSS/JS/font/image assets. It excludes video replacements and unrelated user files.
+Windows metadata must use the same version as the release and an HTTPS asset URL inside this repository. Use up to four numeric parts, each 0â€“65535; `2.10.0` compares newer than `2.9.0`. Prerelease labels are rejected. Keep the feed under 64 KB, notes to 1â€“30 short plain-text entries, the compressed Windows update under 64 MB, and unpacked contents under 128 MB. Package format 1 accepts the existing launcher and HTML/CSS/JS/font/image assets. It excludes video replacements and unrelated user files.
 
 ## Browser extension notices
 
-The unpacked extension continues to show release notes and desktop update notices. Its installed version comes from `manifest.json`; feed location and the six-hour check interval come from `update-config.json`. Users can check manually or disable automatic checks from Updates. Offline checks preserve the last valid notes.
+The unpacked extension continues to show release notes and desktop update notices. Its installed version comes from `manifest.json`; feed location and the 10-minute check interval come from `update-config.json`. Users can check manually or disable automatic checks from Updates. Offline checks preserve the last valid notes.
 
 Unpacked browser extensions use the browser's manual Reload workflow: replace extension files in the same folder and click Reload on the extensions page. Do not uninstall to update; the same installation preserves local data. Windows users use the native updater described above.
 

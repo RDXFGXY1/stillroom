@@ -251,24 +251,36 @@ func (s *localServer) close() {
 
 func runningAt(address string) bool {
 	client := &http.Client{Timeout: time.Second, Transport: &http.Transport{Proxy: nil}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	defer client.CloseIdleConnections()
+	state, ok := launcherHealth(client, address)
+	return ok && state.App == applicationID
+}
+
+// Browsers recognize .localhost even when Windows DNS does not. Dial the
+// loopback IP directly and preserve the exact Host expected by the server.
+func launcherHealth(client *http.Client, address string) (health, bool) {
+	var state health
 	target := address
 	if address == "http://"+deskHost {
 		target = "http://127.0.0.1:4175"
 	}
 	req, err := http.NewRequest("GET", target+"/_stillroom/health", nil)
 	if err != nil {
-		return false
+		return state, false
 	}
 	if target != address {
 		req.Host = deskHost
 	}
 	response, err := client.Do(req)
 	if err != nil {
-		return false
+		return state, false
 	}
 	defer response.Body.Close()
-	var state health
-	return response.StatusCode == http.StatusOK && json.NewDecoder(http.MaxBytesReader(nil, response.Body, 2048)).Decode(&state) == nil && state.App == applicationID
+	if response.StatusCode != http.StatusOK {
+		return state, false
+	}
+	err = json.NewDecoder(http.MaxBytesReader(nil, response.Body, 4096)).Decode(&state)
+	return state, err == nil
 }
 
 func addressFor(port int) string {

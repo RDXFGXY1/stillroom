@@ -9,14 +9,10 @@ import (
 
 func (d *desktopUI) checkUpdates() {
 	d.showUpdatesWindow()
-	d.updates.check(false)
-}
-func (d *desktopUI) offerUpdate(status nativeUpdateStatus) {
-	d.showUpdatesWindow()
-	d.paintUpdateWindow(status)
+	d.updates.check()
 }
 func (d *desktopUI) updateChanged() {
-	status := d.updates.snapshot(true)
+	status := d.updates.snapshot()
 	available := d.updates.available(status)
 	d.updateText = status.caption(available)
 	if d.updateButton != 0 {
@@ -38,13 +34,11 @@ func (d *desktopUI) updateChanged() {
 	if available && d.announcedVersion != status.Release.Windows.Version {
 		d.announcedVersion = status.Release.Windows.Version
 		visible, _, _ := user32.NewProc("IsWindowVisible").Call(d.updateWindow)
-		if visible == 0 && !status.ShowResult {
+		if visible == 0 && status.InstallError == "" {
 			d.showPipNotice()
 		}
 	}
-	if status.Phase == "idle" && status.ShowResult {
-		d.offerUpdate(status)
-	}
+
 }
 
 var pipNotice uintptr // Owned by the launcher message loop.

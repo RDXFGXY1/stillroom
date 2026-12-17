@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compareVersions,updateConfig,validateRelease,fetchRelease,createUpdateChecker,MAX_FEED_BYTES} from '../js/updates-core.js';
-const config=updateConfig({repository:'RDXFGXY1/stillroom',branch:'main',path:'update.json',checkIntervalHours:6});
+const config=updateConfig({repository:'RDXFGXY1/stillroom',branch:'main',path:'update.json',checkIntervalMinutes:10});
 const release=(version='2.2.0')=>({schema_version:1,version,title:'A calmer workspace',changes:['A new focus feature','Better notes'],release_url:'https://github.com/RDXFGXY1/stillroom/releases/tag/v'+version});
 function harness(options={}){
   let saved={},clock=100000000,installed='2.1.0',feed=release(),fail=false,calls=0;const notices=[],broadcasts=[];
@@ -14,7 +14,8 @@ test('versions compare numerically, pad missing parts, and reject malformed valu
 });
 test('feed configuration only produces an HTTPS GitHub raw URL',()=>{
   assert.equal(config.feedUrl,'https://raw.githubusercontent.com/RDXFGXY1/stillroom/main/update.json');
-  assert.throws(()=>updateConfig({repository:'https://evil.test'}));assert.throws(()=>updateConfig({repository:'owner/repo',path:'../private'}));assert.equal(updateConfig({repository:'a/b',checkIntervalHours:0}).checkIntervalHours,6);
+  assert.throws(()=>updateConfig({repository:'https://evil.test'}));assert.throws(()=>updateConfig({repository:'owner/repo',path:'../private'}));assert.equal(updateConfig({repository:'a/b',checkIntervalMinutes:0}).checkIntervalMinutes,10);
+  assert.equal(updateConfig({repository:'a/b',checkIntervalHours:6}).checkIntervalMinutes,360);
 });
 test('release notes stay plain text, and external or executable update links are rejected',()=>{
   const value=validateRelease({...release(),changes:['<img src=x onerror=alert(1)>']},config);assert.equal(value.changes[0],'<img src=x onerror=alert(1)>');
@@ -31,14 +32,14 @@ test('equal and older releases do not produce false update notices',async()=>{
   const h=harness();h.setFeed(release('2.1.0'));assert.equal((await h.checker.check()).available,false);h.setFeed(release('2.0.9'));assert.equal((await h.checker.check({force:true})).available,false);assert.equal(h.notices.length,0);
 });
 test('startup checks are throttled, manual checks bypass the interval, and concurrent checks coalesce',async()=>{
-  const h=harness();await Promise.all([h.checker.check(),h.checker.check({force:true})]);assert.equal(h.calls,1);await h.checker.check();assert.equal(h.calls,1);await h.checker.check({force:true});assert.equal(h.calls,2);h.advance(6*3600000);await h.checker.check();assert.equal(h.calls,3);
+  const h=harness();await Promise.all([h.checker.check(),h.checker.check({force:true})]);assert.equal(h.calls,1);await h.checker.check();assert.equal(h.calls,1);await h.checker.check({force:true});assert.equal(h.calls,2);h.advance(599999);await h.checker.check();assert.equal(h.calls,2);h.advance(1);await h.checker.check();assert.equal(h.calls,3);
 });
 test('offline checks preserve the last valid notes and dismissing silences only that version',async()=>{
   const h=harness();await h.checker.check();await h.checker.dismiss();h.offline();const status=await h.checker.check({force:true});assert.equal(status.latest.version,'2.2.0');assert.match(status.error,/Offline/);assert.equal(status.dismissedVersion,'2.2.0');assert.equal(h.notices.length,1);
   const next=harness();await next.checker.check();await next.checker.dismiss();next.setFeed(release('2.3.0'));await next.checker.check({force:true});assert.equal(next.notices.length,2);
 });
 test('automatic checks can be disabled without disabling Check now',async()=>{
-  const h=harness({enabled:false});await h.checker.check();assert.equal(h.calls,0);await h.checker.check({force:true});assert.equal(h.calls,1);
+  const h=harness({enabled:false});await h.checker.check({scheduled:true});await h.checker.check();assert.equal(h.calls,0);await h.checker.check({force:true});assert.equal(h.calls,1);
 });
 test('an installed upgrade clears the available state without notifying again',async()=>{
   const h=harness();await h.checker.check();h.upgrade('2.2.0');assert.equal((await h.checker.status()).available,false);await h.checker.check({force:true});assert.equal(h.notices.length,1);

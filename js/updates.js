@@ -66,7 +66,7 @@ export async function showUpdates(){
         else content.append(link('View release on GitHub ↗',release.release_url,'update-source'));
       }
       if(available&&!webVersion)content.append(h('p',{class:'muted small-text'},desktopLauncher?'To install automatically, choose Check for updates in the Windows launcher or its tray menu, then approve Update and restart. Your browser workspace stays saved.':'For a browser extension, replace its files in the same folder and click Reload on the extensions page. Windows app users can install with Check for updates in the launcher. Keep the same browser profile to return to your saved workspace.'));
-      content.append(check,desktopLauncher?h('p',{class:'muted small-text'},'The Windows launcher also checks automatically every six hours, including while hidden in the tray.'):h('label',{class:'update-automatic'},automatic,h('span',{},`Check automatically every ${status.config.checkIntervalHours} hours`)),h('p',{class:'muted small-text update-last-check'},status.lastCheckedAt?`Last checked ${new Date(status.lastCheckedAt).toLocaleString()}`:'No successful checks yet'),link(status.config.repository,status.config.repositoryUrl,'update-source'));
+      content.append(check,desktopLauncher?h('p',{class:'muted small-text'},'The Windows launcher also checks automatically every 10 minutes, including while hidden in the tray.'):h('label',{class:'update-automatic'},automatic,h('span',{},`Check automatically every ${status.config.checkIntervalMinutes} minutes`)),h('p',{class:'muted small-text update-last-check'},status.lastCheckedAt?`Last checked ${new Date(status.lastCheckedAt).toLocaleString()}`:'No successful checks yet'),link(status.config.repository,status.config.repositoryUrl,'update-source'));
     }
     refreshDialog=paint;paint(latestStatus);
   });
@@ -78,7 +78,9 @@ export async function initUpdates(){
   globalThis.chrome?.runtime?.onMessage?.addListener((message,sender,respond)=>{if(message.type==='updates:changed')applyStatus(message.status);if(message.type==='updates:open'){showUpdates();respond({opened:true});}});
   try{
     applyStatus(await request('updates:get'));
-    request('updates:check').then(status=>applyStatus(status)).catch(()=>{});
+    const check=async()=>applyStatus(await request('updates:check'));
+    if(globalThis.chrome?.runtime?.id||desktopLauncher)check().catch(()=>{});
+    else scheduleChecks(check);
     if(new URL(location.href).searchParams.get('updates')==='1'){
       const url=new URL(location.href);url.searchParams.delete('updates');history.replaceState(null,'',url);await showUpdates();
     }
@@ -112,7 +114,22 @@ export function initWebReleases(){
       if(navigator.locks)await navigator.locks.request(key,announce);else announce();
     }catch{/* Offline visits and blocked storage must never interrupt the timer. */}
   }
-  check();
-  document.addEventListener('visibilitychange',check);
-  setInterval(check,15*60*1000); // The checker enforces the configured six-hour interval.
+  scheduleChecks(check);
+}
+
+function scheduleChecks(check){
+  let timer;
+  async function run(){
+    clearTimeout(timer);
+    if(document.hidden)return;
+    try{await check();}catch{/* Retry on the next interval. */}
+    clearTimeout(timer);
+    if(document.hidden)return;
+    const interval=(latestStatus?.config.checkIntervalMinutes||10)*60000;
+    const elapsed=Date.now()-latestStatus?.lastAttemptAt;
+    const delay=latestStatus?.config.enabled&&elapsed>=0&&elapsed<interval?interval-elapsed:interval;
+    timer=setTimeout(run,delay);
+  }
+  document.addEventListener('visibilitychange',run);
+  run();
 }

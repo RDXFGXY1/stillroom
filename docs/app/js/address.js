@@ -1,5 +1,5 @@
-import {STORES, transact, setting, setSetting} from './db.js?v=2.8.1';
-import {recoveredTimer} from './workspace-core.js?v=2.8.1';
+import {STORES, transact, setting, setSetting} from './db.js?v=2.8.2';
+import {recoveredTimer} from './workspace-core.js?v=2.8.2';
 
 const target='http://stillroom.localhost:4175',ticketName='stillroom-address-ticket';
 const moving=location.hostname==='127.0.0.1' && location.search==='?move';

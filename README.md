@@ -1,4 +1,4 @@
-# Stillroom 2.7 — a little space to focus
+# Stillroom 2.7 â€” a little space to focus
 
 [Open Stillroom online](https://rdxfgxy1.github.io/stillroom/app/) or [visit the website](https://rdxfgxy1.github.io/stillroom/) for setup, portable, and extension downloads. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
 
@@ -6,7 +6,7 @@ A calm focus timer and study workspace for the web, Windows, and Chrome/Brave. I
 
 **Connected study plans:** modules have chapters, tasks, and steps backed by the same tasks as the Tasks tab. Add work directly, assign a chapter when editing a task, or import a whole chapter tree from YAML. Existing files and notes remain available. See [STUDY-PLANS.md](STUDY-PLANS.md) and the [example YAML](examples/module-study-plan.yaml).
 
-**New in 2.8.1** [See the release notes](RELEASE-NOTES.md) for the new Windows address, automatic workspace migration and music playback fixes.
+**New in 2.8.2** [See the release notes](RELEASE-NOTES.md) for 10-minute update checks across Windows, the browser extension and the web.
 
 **New in 2.7** Open Pip for reminders and local planning. On Windows or the [Python preview](PREVIEW.md), choose Gemini (Google AI Studio) or Groq Cloud for optional Chat and AI Plan. Your API key stays in memory until refresh or close. Only submit text you want to share with the selected provider. Usage fees may apply. Right-click Pip to chat beside the timer.
 
@@ -31,7 +31,7 @@ Closing the launcher keeps it running in the system tray. Right-click its icon t
 
 Enable **Start with Windows** in the launcher or tray menu to launch quietly in the tray at sign-in, without opening your browser.
 
-The Windows app checks GitHub automatically. Use **Check for updates → Update and restart** to install new versions without downloading or replacing files yourself. See [WINDOWS-APP.md](WINDOWS-APP.md).
+The Windows app checks GitHub automatically. Use **Check for updates â†’ Update and restart** to install new versions without downloading or replacing files yourself. See [WINDOWS-APP.md](WINDOWS-APP.md).
 
 The EXE's Updates window shows release notes and download progress. **Install and restart** replaces both `Stillroom.exe` and the website files. A separate Windows recovery copy protects your tasks, notes, documents, and settings when you change app folders or browser profiles. Find recovery options under **Backup**.
 
@@ -59,7 +59,7 @@ Updating the same unpacked folder preserves its extension ID and data. On its fi
 
 ## Your workspace
 
-- **Timer:** focus, short/long breaks, stopwatch, 25/5 and 50/10 presets, custom 1–600 minutes, pinned notes, linked subtask, immersive fullscreen.
+- **Timer:** focus, short/long breaks, stopwatch, 25/5 and 50/10 presets, custom 1â€“600 minutes, pinned notes, linked subtask, immersive fullscreen.
 - **Tasks:** task/subtask trees, module and completion filters, priorities, due dates, session counts, and an estimated evening timeline including breaks.
 - **Import YAML:** file drop or editor, templates, validation, duplicate handling, preview, confirmation, and a copyable AI planning prompt. It does not send your data to an AI provider.
 - **Modules:** subjects, chapter progress, exam countdowns, chapter folders, notes, files, deadlines, and linked study tasks.
@@ -103,6 +103,6 @@ The isolated tests cover migration, competing alarm/tab completion, focus loggin
 
 ## GitHub update notices
 
-Open **Updates** in the header to check for new versions, read release notes, or turn automatic checks on/off. Stillroom checks the public `RDXFGXY1/stillroom` repository on startup and every six hours. New versions produce a desktop notification and an Updates indicator. See [UPDATES.md](UPDATES.md) for the JSON format and publishing steps.
+Open **Updates** in the header to check for new versions, read release notes, or turn automatic checks on/off. Stillroom checks the public `RDXFGXY1/stillroom` repository on startup and every 10 minutes. New versions produce a desktop notification and an Updates indicator. See [UPDATES.md](UPDATES.md) for the JSON format and publishing steps.
 
-The first manual reload installs this checker and its permission to read the public GitHub JSON. Updates are announced, then installed manually by replacing the unpacked extension’s files in the same folder and reloading it.
+The first manual reload installs this checker and its permission to read the public GitHub JSON. Updates are announced, then installed manually by replacing the unpacked extensionâ€™s files in the same folder and reloading it.

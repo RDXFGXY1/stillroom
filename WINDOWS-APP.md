@@ -10,7 +10,7 @@ A small Windows launcher that starts Stillroom on your computer and opens it in 
 2. Run it, choose a permanent folder, and click **Install**. Setup downloads the full package (about 530 MB) from the matching GitHub release and verifies its SHA-256 before extracting anything. No ZIP beside the EXE is needed.
 3. Open **Stillroom** from your Start menu. A desktop shortcut is optional.
 
-The default installation is under `%LOCALAPPDATA%\Programs\Stillroom`. It does not need administrator access and remains writable for automatic updates. To uninstall, use **Windows Settings → Apps → Stillroom → Uninstall**. Browser data and recovery copies under `%LOCALAPPDATA%\Stillroom` are kept.
+The default installation is under `%LOCALAPPDATA%\Programs\Stillroom`. It does not need administrator access and remains writable for automatic updates. To uninstall, use **Windows Settings â†’ Apps â†’ Stillroom â†’ Uninstall**. Browser data and recovery copies under `%LOCALAPPDATA%\Stillroom` are kept.
 
 If a portable copy is already running, choose **Stop app** from its tray menu before opening the installed copy. Keep using the same browser and local address to retain your browser workspace. Re-enable **Start with Windows** from the new launcher if you want its installed location to start automatically.
 
@@ -76,7 +76,7 @@ Turn the same option off to stop future automatic launches. **Stop app** quits t
 
 The setting applies to your Windows user and needs no administrator rights. Keep the app in its permanent folder. If you move it, open it from the new location and enable the option there again. Turn startup off before deleting the app.
 
-If Windows does not launch it, check **Settings → Apps → Startup**, confirm Stillroom is enabled, and check that its folder still exists. Windows may delay startup apps after sign-in.
+If Windows does not launch it, check **Settings â†’ Apps â†’ Startup**, confirm Stillroom is enabled, and check that its folder still exists. Windows may delay startup apps after sign-in.
 
 ## Already have Stillroom's extension files?
 
@@ -92,7 +92,7 @@ Your tasks, notes, files, and progress remain in that browser's local database. 
 
 From 2.4.0, the Windows app also saves a recovery copy under **`%LOCALAPPDATA%\Stillroom\workspace`**, outside the downloaded app folder. It includes tasks, notes, documents, settings, and focus history. Backups are taken after saved changes, with a periodic retry. Videos are excluded; automatic recovery copies have a 128 MB limit. Keep original video files and continue exporting manual backups for safekeeping.
 
-Open **Backup → Windows recovery** to save a copy now or restore it. If a new browser profile or address opens an empty workspace, Stillroom offers **Restore my data** and pauses automatic backup so that empty workspace cannot erase your saved copy. Restoring merges records, keeps unrelated browser records, and starts recovered timers paused. A stale browser is blocked from overwriting a newer saved copy. The preceding successful copy is kept as `previous.json` in the same folder.
+Open **Backup â†’ Windows recovery** to save a copy now or restore it. If a new browser profile or address opens an empty workspace, Stillroom offers **Restore my data** and pauses automatic backup so that empty workspace cannot erase your saved copy. Restoring merges records, keeps unrelated browser records, and starts recovered timers paused. A stale browser is blocked from overwriting a newer saved copy. The preceding successful copy is kept as `previous.json` in the same folder.
 
 **Data seems missing after an old download:** check the exact browser profile and address you previously used. The old preview used `http://127.0.0.1:4173/`; the Windows app uses `http://stillroom.localhost:4175/`. These are separate browser workspaces. Export Backup from the old address, then import it in the Windows app. A browser-extension workspace is also separate. The app cannot recover data that was deleted before a backup existed.
 
@@ -121,7 +121,7 @@ For maintainers: the shared public Application ID is **1580231939720486964**, co
 
 ## Update
 
-The Windows app checks for updates on launch and every six hours. Open **Check for updates** in the EXE or tray to see the installed/latest version and release notes.
+The Windows app checks for updates on launch and every 10 minutes. Open **Check for updates** in the EXE or tray to see the installed/latest version and release notes.
 
 In version **2.4.0** and later, click **Install and restart** in the Updates window. It downloads the verified package, shows progress, replaces the website files **and `Stillroom.exe`**, and restarts itself in the same folder and at the same local address. Existing browser tabs refresh automatically when you finish editing; open dialogs and text entry postpone that refresh. If you are upgrading from 2.3.0, use its existing **Check for updates** confirmation, then reload the browser once to load these improvements.
 

@@ -13,11 +13,12 @@ import (
 )
 
 type nativeUpdateStatus struct {
-	Phase                      string
-	Release                    *appRelease
-	Error                      string
-	Progress                   int
-	ShowResult, ReadyToRestart bool
+	Phase          string
+	Release        *appRelease
+	Error          string
+	Progress       int
+	ReadyToRestart bool
+	InstallError   string
 }
 type nativeUpdater struct {
 	mu                  sync.Mutex
@@ -46,8 +47,7 @@ func newNativeUpdater(options windowOptions, assets string, changed func()) *nat
 	if data, err = os.ReadFile(updateResultPath(options.Executable)); err == nil {
 		var result updateResult
 		if json.Unmarshal(data, &result) == nil {
-			u.status.Error = result.Error
-			u.status.ShowResult = result.Error != ""
+			u.status.InstallError = result.Error
 		}
 		_ = os.Remove(updateResultPath(options.Executable))
 	}
@@ -56,14 +56,11 @@ func newNativeUpdater(options windowOptions, assets string, changed func()) *nat
 func (u *nativeUpdater) available(status nativeUpdateStatus) bool {
 	return status.Release != nil && status.Release.Windows.Version != "" && (newerVersion(status.Release.Windows.Version, launcherVersion) || newerVersion(status.Release.Windows.Version, u.siteVersion))
 }
-func (u *nativeUpdater) snapshot(consume bool) nativeUpdateStatus {
+func (u *nativeUpdater) snapshot() nativeUpdateStatus {
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	result := u.status
-	if consume && u.status.Phase == "idle" {
-		u.status.ShowResult = false
-	}
-	return result
+	return u.status
+
 }
 func (u *nativeUpdater) notify() {
 	if u.changed != nil {
@@ -73,15 +70,15 @@ func (u *nativeUpdater) notify() {
 func (u *nativeUpdater) start() {
 	go func() {
 		cleanupOldUpdateWork()
-		u.check(false)
-		ticker := time.NewTicker(6 * time.Hour)
+		u.check()
+		ticker := time.NewTicker(10 * time.Minute)
 		defer ticker.Stop()
 		for {
 			select {
 			case <-u.ctx.Done():
 				return
 			case <-ticker.C:
-				u.check(false)
+				u.check()
 			}
 		}
 	}()
@@ -115,17 +112,13 @@ func cleanupOldUpdateWork() {
 	}
 }
 func (u *nativeUpdater) close() { u.cancel(); u.client.CloseIdleConnections() }
-func (u *nativeUpdater) check(showResult bool) {
+func (u *nativeUpdater) check() {
 	u.mu.Lock()
 	if u.status.Phase != "idle" {
-		if u.status.Phase == "checking" {
-			u.status.ShowResult = u.status.ShowResult || showResult
-		}
 		u.mu.Unlock()
 		return
 	}
 	u.status.Phase = "checking"
-	u.status.ShowResult = showResult
 	u.status.Error = ""
 	u.mu.Unlock()
 	u.notify()
@@ -165,7 +158,7 @@ func (u *nativeUpdater) install(hidden bool) {
 	u.status.Phase = "downloading"
 	u.status.Error = ""
 	u.status.Progress = 0
-	u.status.ShowResult = false
+	u.status.InstallError = ""
 	u.mu.Unlock()
 	u.notify()
 	go func() {
@@ -176,8 +169,7 @@ func (u *nativeUpdater) install(hidden bool) {
 			}
 			u.mu.Lock()
 			u.status.Phase = "idle"
-			u.status.Error = "The update was not installed: " + err.Error()
-			u.status.ShowResult = true
+			u.status.InstallError = "The update was not installed: " + err.Error()
 			u.mu.Unlock()
 			u.notify()
 		}

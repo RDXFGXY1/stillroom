@@ -150,14 +150,9 @@ func waitForInstalledVersion(port int, version string) bool {
 	defer client.CloseIdleConnections()
 	deadline := time.Now().Add(20 * time.Second)
 	for time.Now().Before(deadline) {
-		response, err := client.Get(addressFor(port) + "/_stillroom/health")
-		if err == nil {
-			var status health
-			decodeErr := json.NewDecoder(io.LimitReader(response.Body, 4096)).Decode(&status)
-			response.Body.Close()
-			if decodeErr == nil && status.App == applicationID && status.Version == version && status.LauncherVersion == version {
-				return true
-			}
+		status, ok := launcherHealth(client, addressFor(port))
+		if ok && status.App == applicationID && status.Version == version && status.LauncherVersion == version {
+			return true
 		}
 		time.Sleep(150 * time.Millisecond)
 	}

@@ -13,7 +13,7 @@ const checker=createUpdateChecker({
 });
 async function schedule(){
   const status=await checker.status();
-  if(status.config.enabled){const alarm=await chrome.alarms.get(UPDATE_ALARM);if(!alarm||alarm.periodInMinutes!==status.config.checkIntervalHours*60)await chrome.alarms.create(UPDATE_ALARM,{periodInMinutes:status.config.checkIntervalHours*60});}
+  if(status.config.enabled){const alarm=await chrome.alarms.get(UPDATE_ALARM);if(!alarm||alarm.periodInMinutes!==status.config.checkIntervalMinutes)await chrome.alarms.create(UPDATE_ALARM,{periodInMinutes:status.config.checkIntervalMinutes});}
   else await chrome.alarms.clear(UPDATE_ALARM);
 }
 export async function configureUpdates(){await schedule();await checker.check();}
@@ -22,7 +22,7 @@ async function openUpdates(){
   if(tabs.length){await chrome.tabs.update(tabs[0].id,{active:true});await chrome.windows.update(tabs[0].windowId,{focused:true});let opened=false;try{opened=(await chrome.runtime.sendMessage({type:'updates:open'}))?.opened===true;}catch{/* Reload an older tab if it has no Updates listener yet. */}if(!opened)await chrome.tabs.update(tabs[0].id,{url:url+'?updates=1#timer'});}
   else await chrome.tabs.create({url:url+'?updates=1#timer'});
 }
-chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name===UPDATE_ALARM)checker.check().catch(console.error);});
+chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name===UPDATE_ALARM)checker.check({scheduled:true}).catch(console.error);});
 chrome.notifications.onClicked.addListener(id=>{if(id===UPDATE_NOTIFICATION)openUpdates().catch(console.error);});
 chrome.notifications.onButtonClicked.addListener((id)=>{if(id===UPDATE_NOTIFICATION)openUpdates().catch(console.error);});
 chrome.runtime.onMessage.addListener((message,sender,respond)=>{

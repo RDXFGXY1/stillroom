@@ -58,3 +58,21 @@ func TestBrowserAddressTransfer(t *testing.T) {
 	}
 	post(deskHost, deskHost, "read", keys[0], "", 410)
 }
+
+type healthProbeTransport func(*http.Request) (*http.Response, error)
+
+func (f healthProbeTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+func TestUpdateHealthAvoidsLocalhostDNS(t *testing.T) {
+	client := &http.Client{Transport: healthProbeTransport(func(r *http.Request) (*http.Response, error) {
+		if r.URL.String() != "http://127.0.0.1:4175/_stillroom/health" || r.Host != deskHost {
+			t.Fatalf("unexpected target %s, host %s", r.URL, r.Host)
+		}
+		w := httptest.NewRecorder()
+		w.WriteString(`{"app":"stillroom-local-launcher","version":"2.8.2","launcher_version":"2.8.2"}`)
+		return w.Result(), nil
+	})}
+	state, ok := launcherHealth(client, addressFor(defaultPort))
+	if !ok || state.App != applicationID || state.Version != "2.8.2" || state.LauncherVersion != state.Version {
+		t.Fatal("failed health check")
+	}
+}

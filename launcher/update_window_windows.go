@@ -25,7 +25,7 @@ func updateWindowProcedure(window uintptr, message uint32, wparam, lparam uintpt
 			case commandInstall:
 				ui.updates.install(false)
 			case commandRecheck:
-				ui.updates.check(false)
+				ui.updates.check()
 			}
 			return 0
 		case 0x135, 0x138:
@@ -50,7 +50,7 @@ func (d *desktopUI) showUpdatesWindow() {
 		d.session.restore()
 	}
 	if d.updateWindow != 0 {
-		d.paintUpdateWindow(d.updates.snapshot(false))
+		d.paintUpdateWindow(d.updates.snapshot())
 		restoreLauncher(d.updateWindow)
 		return
 	}
@@ -88,7 +88,7 @@ func (d *desktopUI) showUpdatesWindow() {
 	d.updateInstall = d.button("Install and restart", 28, 471, 285, 46, commandInstall)
 	d.updateCheck = d.button("Check again", 327, 471, 176, 46, commandRecheck)
 	d.label("Updates replace the app files and Stillroom.exe in place.", 28, 533, 475, 20, small, muted, d.background)
-	d.paintUpdateWindow(d.updates.snapshot(false))
+	d.paintUpdateWindow(d.updates.snapshot())
 	restoreLauncher(d.updateWindow)
 }
 
@@ -138,6 +138,10 @@ func (d *desktopUI) paintUpdateWindow(status nativeUpdateStatus) {
 	case "restarting":
 		heading = "Restarting Stillroom"
 		caption = "Restarting…"
+	}
+	if status.InstallError != "" && status.Phase == "idle" {
+		heading = "The previous update failed"
+		progress = status.InstallError
 	}
 	if status.Error != "" {
 		heading = "The update needs attention"

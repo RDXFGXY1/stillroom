@@ -17,8 +17,9 @@ export function updateConfig(raw){
   if(!raw||typeof raw.repository!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(raw.repository))throw new Error('The update repository is invalid.');
   const branch=raw.branch||'main',path=raw.path||'update.json';
   for(const value of [branch,path])if(typeof value!=='string'||value.split('/').some(part=>!part||part==='.'||part==='..'||!/^[A-Za-z0-9_.-]+$/.test(part)))throw new Error('The update feed path is invalid.');
-  const hours=Number(raw.checkIntervalHours)||6;
-  return{repository:raw.repository,branch,path,enabled:raw.enabled!==false,checkIntervalHours:Math.max(1,Math.min(168,hours)),feedUrl:`https://raw.githubusercontent.com/${raw.repository}/${branch}/${path}`,repositoryUrl:`https://github.com/${raw.repository}`};
+  const minutes=Number(raw.checkIntervalMinutes ?? Number(raw.checkIntervalHours)*60);
+  const checkIntervalMinutes=Number.isFinite(minutes)&&minutes>0?Math.max(1,Math.min(10080,Math.round(minutes))):10;
+  return{repository:raw.repository,branch,path,enabled:raw.enabled!==false,checkIntervalMinutes,feedUrl:`https://raw.githubusercontent.com/${raw.repository}/${branch}/${path}`,repositoryUrl:`https://github.com/${raw.repository}`};
 }
 function repoLink(value,config,required=false){
   if(value==null||value===''){if(required)return`${config.repositoryUrl}/releases`;return null;}
@@ -60,11 +61,11 @@ export function createUpdateChecker({loadConfig,readState,saveState,getVersion,f
     let latest=null;try{if(saved.latest)latest=validateRelease(saved.latest,config);}catch{/* Invalid restored metadata is never presented as a release. */}
     return{...saved,latest,config,installedVersion,available:hasUpdate(latest,installedVersion)};
   }
-  async function perform(force){
+  async function perform(force,scheduled){
     let current=await status();
     if(!current.config.enabled&&!force)return current;
-    const interval=current.config.checkIntervalHours*3600000;
-    if(!force&&current.lastAttemptAt&&now()-current.lastAttemptAt<interval)return current;
+    const interval=current.config.checkIntervalMinutes*60000;
+    if(!force&&!scheduled&&current.lastAttemptAt&&now()-current.lastAttemptAt<interval)return current;
     const state={...current,lastAttemptAt:now()};delete state.config;delete state.installedVersion;delete state.available;
     try{
       state.latest=await fetchRelease(current.config,fetcher);state.lastCheckedAt=now();state.error='';
@@ -77,7 +78,7 @@ export function createUpdateChecker({loadConfig,readState,saveState,getVersion,f
   }
   return{
     status,
-    check({force=false}={}){if(!inFlight)inFlight=perform(force).finally(()=>{inFlight=null;});return inFlight;},
+    check({force=false,scheduled=false}={}){if(!inFlight)inFlight=perform(force,scheduled).finally(()=>{inFlight=null;});return inFlight;},
     async dismiss(){const current=await status();if(current.latest){const saved=await readState()||{};await saveState({...saved,dismissedVersion:current.latest.version});await broadcast(await status());}return status();}
   };
 }

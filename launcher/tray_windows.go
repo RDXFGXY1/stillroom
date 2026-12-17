@@ -57,7 +57,7 @@ func (d *desktopUI) trayMenu(anchor uintptr) {
 	updateFlags := uintptr(0)
 	updateLabel := "Check for updates"
 	if d.updates != nil {
-		status := d.updates.snapshot(false)
+		status := d.updates.snapshot()
 		updateLabel = status.caption(d.updates.available(status))
 		if status.Phase != "idle" {
 			updateFlags = 1
