@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "version": "2.7.2",
-  "title": "Pip brings the news",
-  "published_at": "2026-12-16",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.7.2",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.7.2/stillroom.zip",
+  "version": "2.8.1",
+  "title": "A new local address",
+  "published_at": "2026-12-17",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.8.1",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.8.1/stillroom.zip",
   "changes": [
-    "Pip now appears on the Windows executable, tray, website and browser extension icons.",
-    "A custom Pip card replaces the standard Windows update balloon. Click it to review the release before installing, or dismiss it without interrupting your work.",
-    "On the website, Pip announces new releases with a link to the release notes. Open Online and choose Updates to check manually."
+    "The Windows launcher opens http://stillroom.localhost:4175/ in your default browser. No hosts file edits or domain registration are needed.",
+    "On first launch, Stillroom copies your previous workspace and checks the saved records and files. The original at http://127.0.0.1:4174/ stays intact.",
+    "Windows music playback retries temporary connection failures and refreshes expired stream links."
   ],
   "windows": {
-    "version": "2.7.2",
-    "sha256": "ee27e3c7813eb547440cabf5e81e51af67dec268292901485f9476ef880064bb",
+    "version": "2.8.1",
+    "sha256": "ce75565768c895fa6e99f4aed62a538995249cb79d2e14e8b8bdfd22dcec60bf",
     "format": 1,
-    "size": 4862884,
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.7.2/Stillroom-Update-x64.zip"
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.8.1/Stillroom-Update-x64.zip",
+    "size": 4877802
   }
 }
