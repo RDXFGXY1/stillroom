@@ -1,5 +1,5 @@
-import {enterDialog,exitDialog,enterToast,exitToast} from './motion.js?v=2.7.2';
-import {pickerControl} from './pickers.js?v=2.7.2';
+import {enterDialog,exitDialog,enterToast,exitToast} from './motion.js?v=2.8.1';
+import {pickerControl} from './pickers.js?v=2.8.1';
 export function h(tag, attrs={}, ...children) {
   const node=document.createElement(tag);
   for (const [name,value] of Object.entries(attrs || {})) {

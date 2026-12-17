@@ -16,7 +16,6 @@ import (
 	"time"
 )
 
-const defaultPort = 4174
 const applicationID = "stillroom-local-launcher"
 
 type health struct {
@@ -28,6 +27,8 @@ type health struct {
 type localServer struct {
 	URL     string
 	server  *http.Server
+	legacy  *http.Server
+	move    *addressMove
 	root    *os.Root
 	done    chan error
 	discord *discordService
@@ -203,8 +204,24 @@ func startServer(folder string, port int) (*localServer, error) {
 	discord := newDiscordService(discordConfigPath())
 	go discord.run()
 	music := newMusicService()
-	server := &http.Server{Handler: newApplicationHandler(root, host, meta.Version, discord, newWorkspaceService(workspaceFolder()), music), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 60 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	workspace := newWorkspaceService(workspaceFolder())
+	makeServer := func(host string) *http.Server {
+		return &http.Server{Handler: newApplicationHandler(root, host, meta.Version, discord, workspace, music), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 60 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	}
+	if port == defaultPort {
+		host = deskHost
+	}
+	server := makeServer(host)
 	local := &localServer{URL: "http://" + host, server: server, root: root, done: make(chan error, 1), discord: discord, music: music}
+	if port == defaultPort {
+		if old, err := net.Listen("tcp4", previousHost); err == nil {
+			local.move = &addressMove{}
+			local.legacy = makeServer(previousHost)
+			local.legacy.Handler = local.move.handler(local.legacy.Handler, previousHost, workspace)
+			server.Handler = local.move.handler(server.Handler, deskHost, workspace)
+			go local.legacy.Serve(old)
+		}
+	}
 	go func() {
 		err := server.Serve(listener)
 		if errors.Is(err, http.ErrServerClosed) {
@@ -216,6 +233,10 @@ func startServer(folder string, port int) (*localServer, error) {
 }
 
 func (s *localServer) close() {
+	if s.legacy != nil {
+		s.legacy.Close()
+		s.move.close()
+	}
 	if s.music != nil {
 		s.music.close()
 	}
@@ -230,7 +251,18 @@ func (s *localServer) close() {
 
 func runningAt(address string) bool {
 	client := &http.Client{Timeout: time.Second, Transport: &http.Transport{Proxy: nil}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	response, err := client.Get(address + "/_stillroom/health")
+	target := address
+	if address == "http://"+deskHost {
+		target = "http://127.0.0.1:4175"
+	}
+	req, err := http.NewRequest("GET", target+"/_stillroom/health", nil)
+	if err != nil {
+		return false
+	}
+	if target != address {
+		req.Host = deskHost
+	}
+	response, err := client.Do(req)
 	if err != nil {
 		return false
 	}
@@ -239,4 +271,9 @@ func runningAt(address string) bool {
 	return response.StatusCode == http.StatusOK && json.NewDecoder(http.MaxBytesReader(nil, response.Body, 2048)).Decode(&state) == nil && state.App == applicationID
 }
 
-func addressFor(port int) string { return fmt.Sprintf("http://127.0.0.1:%d", port) }
+func addressFor(port int) string {
+	if port == defaultPort {
+		return "http://" + deskHost
+	}
+	return fmt.Sprintf("http://127.0.0.1:%d", port)
+}

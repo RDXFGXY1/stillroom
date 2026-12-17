@@ -1,7 +1,7 @@
-import {setting,setSetting} from './db.js?v=2.7.2';
-import {dayKey} from './store.js?v=2.7.2';
-import {music,currentMusic} from './windows-music.js?v=2.7.2';
-import {musicTrack} from './music-core.js?v=2.7.2';
+import {setting,setSetting} from './db.js?v=2.8.1';
+import {dayKey} from './store.js?v=2.8.1';
+import {music,currentMusic} from './windows-music.js?v=2.8.1';
+import {musicTrack} from './music-core.js?v=2.8.1';
 
 export const listening={days:new Set(),recent:[],saved:[]};
 export const listeningEvents=new EventTarget();

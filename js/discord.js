@@ -46,7 +46,7 @@ function showDiscord(){
   const cleanup=()=>{clearInterval(poll);paint=null;};box.addEventListener('close',cleanup);box.addEventListener('cancel',cleanup);
 }
 export async function initDiscord(){
-  if(globalThis.chrome?.runtime?.id||location.hostname!=='127.0.0.1')return;
+  if(globalThis.chrome?.runtime?.id||!['127.0.0.1','stillroom.localhost'].includes(location.hostname))return;
   try{await request();}catch{return}
   active=true;
   const toggle=button('Discord',async()=>{await request();showDiscord();},'utility',{'aria-label':'Discord Rich Presence',id:'discord-toggle'});

@@ -1,4 +1,4 @@
-import {all} from './db.js?v=2.7.2';
+import {all} from './db.js?v=2.8.1';
 export const state = {modules:[],nodes:[],tasks:[],subtasks:[],deadlines:[],blocks:[],inbox:[],sessions:[]};
 export const events = new EventTarget();
 export async function refresh() {

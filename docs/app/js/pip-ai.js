@@ -1,6 +1,6 @@
-import {recentChat} from './assistant-core.js?v=2.7.2';
-import {h,button} from './dom.js?v=2.7.2';
-import {glyph} from './screens/study.js?v=2.7.2';
+import {recentChat} from './assistant-core.js?v=2.8.1';
+import {h,button} from './dom.js?v=2.8.1';
+import {glyph} from './screens/study.js?v=2.8.1';
 
 // Each key has its own conversation. These objects live only in this tab.
 const models={Groq:['openai/gpt-oss-20b','openai/gpt-oss-120b'],Gemini:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite']};
@@ -20,7 +20,7 @@ function bubble(turn){
 
 export function pipAI(out,plan,{quick=false,react=()=>{}}={}){
   const chat=plan===undefined;
-  if(!['127.0.0.1','localhost'].includes(location.hostname)){
+  if(!['127.0.0.1','localhost','stillroom.localhost'].includes(location.hostname)){
     out.append(h('small',{},'Open Stillroom’s Windows app or local Python preview to use AI chat and planning.'));
     return;
   }

@@ -47,7 +47,7 @@ export async function flushWorkspace(){
   return busy?false:save();
 }
 export async function initWorkspace(){
-  if(globalThis.chrome?.runtime?.id||location.hostname!=='127.0.0.1')return false;
+  if(globalThis.chrome?.runtime?.id||!['127.0.0.1','stillroom.localhost'].includes(location.hostname))return false;
   try{await metadata()}catch{return false}revision=connection.revision;
   if(connection.available&&!await hasWorkspace()){
     paused=true;

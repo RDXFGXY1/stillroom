@@ -1,7 +1,7 @@
-import {h,button,dialog,toast} from './dom.js?v=2.7.2';
-import {createUpdateChecker,compareVersions} from './updates-core.js?v=2.7.2';
-import {setting,setSetting} from './db.js?v=2.7.2';
-import {flushWorkspace} from './workspace.js?v=2.7.2';
+import {h,button,dialog,toast} from './dom.js?v=2.8.1';
+import {createUpdateChecker,compareVersions} from './updates-core.js?v=2.8.1';
+import {setting,setSetting} from './db.js?v=2.8.1';
+import {flushWorkspace} from './workspace.js?v=2.8.1';
 
 const webVersion=document.querySelector('meta[name="stillroom-version"]')?.content;
 let latestStatus=null,previewChecker,refreshDialog=null;
@@ -11,7 +11,7 @@ document.addEventListener('input',()=>{lastInput=Date.now()},{capture:true});
 const safeToReload=()=>Date.now()-lastInput>2000&&!document.querySelector('dialog[open]')&&!document.activeElement?.closest('input,textarea,select,[contenteditable]');
 async function reloadUpdatedWorkspace(){await flushWorkspace();location.reload();}
 async function checkNativeVersion(){
-  if(globalThis.chrome?.runtime?.id||location.hostname!=='127.0.0.1')return;
+  if(globalThis.chrome?.runtime?.id||!['127.0.0.1','stillroom.localhost'].includes(location.hostname))return;
   try{
     const response=await fetch('/_stillroom/health',{cache:'no-store',signal:AbortSignal.timeout(1500)});if(!response.ok)return;
     const health=await response.json();if(health.app!=='stillroom-local-launcher')return;desktopLauncher=true;

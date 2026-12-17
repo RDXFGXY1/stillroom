@@ -1,9 +1,9 @@
-import {createBackup,validateBackup} from './backup.js?v=2.7.2';
-import {STORES,all,transact,databaseEvents} from './db.js?v=2.7.2';
-import {h,button,toast,confirmAction} from './dom.js?v=2.7.2';
-import {running} from './timer.js?v=2.7.2';
-import {journalPrefix} from './journal-core.js?v=2.7.2';
-import {recoveredTimer} from './workspace-core.js?v=2.7.2';
+import {createBackup,validateBackup} from './backup.js?v=2.8.1';
+import {STORES,all,transact,databaseEvents} from './db.js?v=2.8.1';
+import {h,button,toast,confirmAction} from './dom.js?v=2.8.1';
+import {running} from './timer.js?v=2.8.1';
+import {journalPrefix} from './journal-core.js?v=2.8.1';
+import {recoveredTimer} from './workspace-core.js?v=2.8.1';
 
 let connection=null,revision='',paused=false,pending=false,busy=false,queued,lastError='',lastSnapshot='';
 const endpoint='/_stillroom/workspace';
@@ -47,7 +47,7 @@ export async function flushWorkspace(){
   return busy?false:save();
 }
 export async function initWorkspace(){
-  if(globalThis.chrome?.runtime?.id||location.hostname!=='127.0.0.1')return false;
+  if(globalThis.chrome?.runtime?.id||!['127.0.0.1','stillroom.localhost'].includes(location.hostname))return false;
   try{await metadata()}catch{return false}revision=connection.revision;
   if(connection.available&&!await hasWorkspace()){
     paused=true;

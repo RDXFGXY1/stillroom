@@ -1,9 +1,9 @@
-import {fitPages} from '../fit-pages.js?v=2.7.2';
-import {h,button,inputDialog,timeLabel} from '../dom.js?v=2.7.2';
-import {state,dayKey} from '../store.js?v=2.7.2';
-import {streaks,focusFor} from '../study-core.js?v=2.7.2';
-import {offsetDay} from '../journal-core.js?v=2.7.2';
-import {setSetting} from '../db.js?v=2.7.2';
+import {fitPages} from '../fit-pages.js?v=2.8.1';
+import {h,button,inputDialog,timeLabel} from '../dom.js?v=2.8.1';
+import {state,dayKey} from '../store.js?v=2.8.1';
+import {streaks,focusFor} from '../study-core.js?v=2.8.1';
+import {offsetDay} from '../journal-core.js?v=2.8.1';
+import {setSetting} from '../db.js?v=2.8.1';
 
 const paths={
   target:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M12 12h.1',

@@ -1,5 +1,5 @@
 #ifndef StillroomVersion
-  #define StillroomVersion "2.7.2"
+  #define StillroomVersion "2.8.1"
 #endif
 #ifndef BundleSHA256
   #error Build the portable package first, then use scripts/build-setup.ps1.
@@ -69,7 +69,7 @@ Filename: "{app}\Stillroom.exe"; Description: "Open Stillroom"; WorkingDir: "{ap
 WelcomeLabel1=Make room for your focus.
 WelcomeLabel2=Your timer, tasks, chapters, and thoughts. A little more room for what matters.%n%nSetup downloads the complete Windows app from GitHub, including all 15 scenes (about 530 MB).%n%nChoose a home for Stillroom, then settle in. No account is needed.
 FinishedHeadingLabel=Your little space is ready.
-FinishedLabel=Open Stillroom from the Start menu. Your workspace opens in your browser and the launcher stays in the tray.%n%nYour saved workspace stays on this device. Use Backup to move your data.%n%nIf a portable copy is running, stop it from the tray before opening this installed copy.
+FinishedLabel=Stillroom opens at http://stillroom.localhost:4175/ in your default browser.%n%nUse your previous browser profile and keep the tab open while Stillroom copies your workspace from 127.0.0.1:4174. The original stays intact.%n%nStop any older portable launcher from the tray first.
 SelectDirLabel3=Choose a permanent home for Stillroom. The default folder lets automatic updates install without administrator access.
 ReadyLabel1=Ready to make a little room?
 ReadyLabel2a=Click Install to download, verify, and install the Windows app.

@@ -347,7 +347,7 @@ func (m *musicService) serve(w http.ResponseWriter, r *http.Request) {
 		if tools["deno"] == "" && tools["node"] == "" {
 			missing = append(missing, "Deno or Node.js")
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "ready": len(missing) == 0, "live": tools["ffmpeg"] != "", "missing": missing, "token": m.token})
+		_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "canRefresh": true, "ready": len(missing) == 0, "live": tools["ffmpeg"] != "", "missing": missing, "token": m.token})
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -359,9 +359,10 @@ func (m *musicService) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var input struct {
-		Action string `json:"action"`
-		Query  string `json:"query"`
-		ID     string `json:"id"`
+		Action  string `json:"action"`
+		Query   string `json:"query"`
+		ID      string `json:"id"`
+		Refresh bool   `json:"refresh"`
 	}
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
 	decoder.DisallowUnknownFields()
@@ -395,6 +396,11 @@ func (m *musicService) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"tracks": tracks})
 	case "resolve":
+		if input.Refresh {
+			m.mu.Lock()
+			delete(m.sources, input.ID)
+			m.mu.Unlock()
+		}
 		source, err := m.resolve(r.Context(), input.ID)
 		if err != nil {
 			musicJSONError(w, err, 422)
@@ -518,10 +524,13 @@ func (m *musicService) stream(w http.ResponseWriter, r *http.Request) {
 		}
 		response, err = m.client.Do(request)
 		if err != nil {
+			if attempt == 0 && ctx.Err() == nil {
+				continue
+			}
 			musicJSONError(w, errors.New("The audio stream could not connect. Press play to retry."), 502)
 			return
 		}
-		if response.StatusCode != http.StatusForbidden || attempt == 1 {
+		if (response.StatusCode != 403 && response.StatusCode != 410 && response.StatusCode != 429 && response.StatusCode < 500) || attempt == 1 {
 			break
 		}
 		response.Body.Close()

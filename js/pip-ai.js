@@ -20,7 +20,7 @@ function bubble(turn){
 
 export function pipAI(out,plan,{quick=false,react=()=>{}}={}){
   const chat=plan===undefined;
-  if(!['127.0.0.1','localhost'].includes(location.hostname)){
+  if(!['127.0.0.1','localhost','stillroom.localhost'].includes(location.hostname)){
     out.append(h('small',{},'Open Stillroom’s Windows app or local Python preview to use AI chat and planning.'));
     return;
   }

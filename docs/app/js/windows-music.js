@@ -1,7 +1,7 @@
-import {setting,setSetting,read} from './db.js?v=2.7.2';
-import {toast} from './dom.js?v=2.7.2';
-import {musicLibrary,musicTrack,moveMusicQueue,removeMusicQueue} from './music-core.js?v=2.7.2';
-import {stopAudio,playRadio,playLocal,playSavedLocal,toggleAudio,setVolume,volume,audioEvents,playing as legacyPlaying} from './audio.js?v=2.7.2';
+import {setting,setSetting,read} from './db.js?v=2.8.1';
+import {toast} from './dom.js?v=2.8.1';
+import {musicLibrary,musicTrack,moveMusicQueue,removeMusicQueue} from './music-core.js?v=2.8.1';
+import {stopAudio,playRadio,playLocal,playSavedLocal,toggleAudio,setVolume,volume,audioEvents,playing as legacyPlaying} from './audio.js?v=2.8.1';
 
 export const musicEvents=new EventTarget();
 export const music={autoplay:true,available:false,ready:false,liveReady:false,missing:[],queue:[],favorites:[],index:-1,position:0,duration:0,volume:45,status:'idle',source:'youtube',external:null,seekable:false,error:'',query:'',results:[],searching:false,searchError:'',tab:'search'};
@@ -13,13 +13,14 @@ export function bindMusicView(root,paint,progress){view={root,paint,progress};}
 const progress=()=>{musicEvents.dispatchEvent(new Event('progress'));if(view?.root.isConnected)view.progress();};
 function emit(){musicEvents.dispatchEvent(new Event('change'));if(view?.root.isConnected)view.paint();updateMediaSession();}
 function persist(){const snapshot=musicLibrary({queue:music.queue,favorites:music.favorites,index:music.index,position:music.position});saving=saving.catch(()=>{}).then(()=>setSetting('music-library-v1',snapshot));saving.catch(()=>toast('Your music is still available in this tab, but the library could not be saved.',true));return saving;}
-async function connection(){const response=await fetch('/_stillroom/music',{cache:'no-store',signal:AbortSignal.timeout(2500)});if(!response.ok)throw new Error('Open the new Windows launcher to use the music player.');const data=await response.json();token=data.token;music.available=data.available===true;music.ready=data.ready===true;music.liveReady=data.live===true;music.missing=data.missing||[];return data;}
+async function connection(){const response=await fetch('/_stillroom/music',{cache:'no-store',signal:AbortSignal.timeout(2500)});if(!response.ok)throw new Error('Open the new Windows launcher to use the music player.');const data=await response.json();token=data.token;music.canRefresh=data.canRefresh===true;music.available=data.available===true;music.ready=data.ready===true;music.liveReady=data.live===true;music.missing=data.missing||[];return data;}
 async function api(body,signal,retry=true){
  const response=await fetch('/_stillroom/music',{method:'POST',headers:{'Content-Type':'application/json','X-Stillroom-Token':token},body:JSON.stringify(body),signal});
  if(response.status===403&&retry){await connection();return api(body,signal,false);}
  const data=await response.json().catch(()=>({error:'The Windows music service is unavailable.'}));if(!response.ok)throw new Error(data.error||'This track could not be loaded.');return data;
 }
 // One speculative resolution at a time. A click adopts the same in-flight request.
+let reconnects=0,retryTimer;
 let warm,upcoming,hoverTimer,queuedWarm;
 function cancelWarm(){
  clearTimeout(hoverTimer);
@@ -93,18 +94,19 @@ export async function searchMusic(value){
  catch(error){if(id===searchId&&error.name!=='AbortError'){music.searchError=error.message;music.results=[];}}
  finally{if(id===searchId){music.searching=false;emit();}}
 }
-function stopNative(){cancelUpcoming();cancelWarm();requestId++;loading?.abort();if(media){media.pause();media.removeAttribute('src');media.load();}}
+function stopNative(){clearTimeout(retryTimer);cancelUpcoming();cancelWarm();requestId++;loading?.abort();if(media){media.pause();media.removeAttribute('src');media.load();}}
 export function stopMusic(){stopNative();stopAudio();music.index=-1;music.source='youtube';music.external=null;music.status='idle';music.position=0;music.duration=0;music.error='';persist();emit();}
 export function addMusic(raw){if(music.queue.length>=200)throw new Error('Your queue is full. Remove a few tracks first.');const track={...musicTrack(raw),qid:crypto.randomUUID()};music.queue.push(track);persist();emit();return music.queue.length-1;}
 export async function playMusic(raw,options){const track=musicTrack(raw);let index=music.queue.findIndex(item=>item.id===track.id);if(index<0)index=addMusic(track);return playMusicIndex(index,options);}
-export async function playMusicIndex(index,{resume=false,from=0,resolved=null}={}){
+export async function playMusicIndex(index,{resume=false,from=0,resolved=null,reconnect=false}={}){
  if(index<0||index>=music.queue.length)return;
- const prepared=warm?.id===music.queue[index].id&&warm.until>Date.now()?warm:null;
+ if(!reconnect)reconnects=0;
+ const prepared=!reconnect&&warm?.id===music.queue[index].id&&warm.until>Date.now()?warm:null;
  if(prepared)warm=null;
  stopNative();const id=requestId;loading=prepared?.controller||new AbortController();const track=music.queue[index],position=resume?music.position:from;
  music.source='youtube';music.external=null;stopAudio();music.index=index;music.position=position;music.duration=track.duration;music.status='loading';music.error='';music.seekable=false;persist();emit();
  try{
-  const result=resolved||(prepared&&await prepared.result)||(id===requestId&&await api({action:'resolve',id:track.id},loading.signal));if(id!==requestId)return;
+  const result=resolved||(prepared&&await prepared.result)||(id===requestId&&await api({action:'resolve',id:track.id,refresh:music.canRefresh&&reconnect||undefined},loading.signal));if(id!==requestId)return;
   const resolvedIndex=music.queue.findIndex(item=>item.qid===track.qid);if(resolvedIndex<0)return;music.index=resolvedIndex;music.queue[resolvedIndex]={...musicTrack(result.track),qid:track.qid};music.seekable=result.seekable===true;music.duration=result.track.duration||0;media.src=result.url;media.volume=music.volume/100;
   if(position>0&&music.seekable)media.addEventListener('loadedmetadata',()=>{if(id===requestId&&media.duration>position)media.currentTime=position;},{once:true});
   await media.play();if(id!==requestId)return;music.status='playing';persist();emit();
@@ -163,13 +165,13 @@ function updateMediaSession(){
  try{navigator.mediaSession.metadata=new MediaMetadata({title:track.title,artist:track.artist||'Stillroom',album:'Stillroom',artwork:track.thumbnail?[{src:track.thumbnail,sizes:'480x360',type:'image/jpeg'}]:[]});navigator.mediaSession.playbackState=isMusicPlaying()?'playing':'paused';}catch{}
 }
 export async function initWindowsMusic(){
- if(location.protocol!=='http:'||!['127.0.0.1','localhost'].includes(location.hostname))return false;
+ if(location.protocol!=='http:'||!['127.0.0.1','localhost','stillroom.localhost'].includes(location.hostname))return false;
  try{await connection();}catch{return false;}if(!music.available)return false;
  media=document.createElement('audio');media.preload='metadata';media.id='windows-music-audio';document.body.append(media);document.body.classList.add('windows-music');
  music.autoplay=await setting('music-autoplay',true);
  const saved=await setting('music-library-v1',null),library=musicLibrary(saved||{});if(!saved){const old=await setting('youtube-videos',null);library.favorites=musicLibrary({favorites:Array.isArray(old)?old:[]}).favorites;}
  Object.assign(music,library);music.volume=volume;music.duration=currentMusic()?.duration||0;music.status=currentMusic()?'paused':'idle';media.volume=music.volume/100;
- media.addEventListener('timeupdate',()=>{if(music.source!=='youtube')return;music.position=media.currentTime||0;progress();
+ media.addEventListener('timeupdate',()=>{if(music.source!=='youtube'||!media.hasAttribute('src'))return;music.position=media.currentTime||0;progress();
  if(isMusicPlaying()&&music.duration>0&&music.duration-music.position<=45&&!currentMusic()?.live)planNext();
  if(Math.abs(music.position-lastSavedPosition)>=10){lastSavedPosition=music.position;persist();}});
  media.addEventListener('durationchange',()=>{if(music.source==='youtube'){music.duration=Number.isFinite(media.duration)?media.duration:currentMusic()?.duration||0;progress();}});
@@ -177,7 +179,17 @@ export async function initWindowsMusic(){
  media.addEventListener('pause',()=>{if(music.source!=='youtube'||music.status==='loading'||music.status==='idle'||music.status==='ended'||music.status==='error')return;music.status='paused';emit();});
  media.addEventListener('waiting',()=>{if(music.source==='youtube'&&music.status==='playing'){music.status='buffering';emit();}});
  media.addEventListener('ended',()=>{if(music.source!=='youtube')return;nextMusic().catch(error=>{music.status='error';music.error=error.message;emit();});});
- media.addEventListener('error',()=>{if(music.source!=='youtube'||!media.hasAttribute('src'))return;music.status='error';music.error='This stream could not play. Press play to reconnect, or choose another track.';emit();});
+ media.addEventListener('error',()=>{
+  if(music.source!=='youtube'||!media.hasAttribute('src')||!currentMusic()||!media.error)return;
+  if(reconnects>=2){music.status='error';music.error='Could not reconnect to this track. Press play to try a fresh stream.';emit();return;}
+  const track=currentMusic().qid,position=media.currentTime||music.position;
+  stopNative();const generation=requestId;
+  music.status='buffering';music.error='Reconnecting…';emit();
+  retryTimer=setTimeout(()=>{
+   if(requestId!==generation||currentMusic()?.qid!==track||music.status!=='buffering')return;
+   playMusicIndex(music.index,{from:position,reconnect:true});
+  },++reconnects*600);
+ });
  audioEvents.addEventListener('change',()=>{if(music.source!=='youtube'&&music.external){music.status=legacyPlaying?'playing':'paused';emit();}});
  if('mediaSession'in navigator)for(const [name,handler]of Object.entries({play:()=>toggleMusic(true),pause:()=>toggleMusic(false),nexttrack:nextMusic,previoustrack:previousMusic,seekto:details=>seekMusic(details.seekTime),seekbackward:details=>seekMusic(music.position-(details.seekOffset||10)),seekforward:details=>seekMusic(music.position+(details.seekOffset||10))})){try{navigator.mediaSession.setActionHandler(name,details=>Promise.resolve(handler(details)).catch(()=>{}));}catch{}}
  window.addEventListener('pagehide',()=>persist());return true;

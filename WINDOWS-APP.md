@@ -51,7 +51,7 @@ Search text and the selected video ID go to YouTube through the local helper. Fa
 
 ### Try the portable preview without losing data
 
-Stop the previous app from its tray menu, then open the preview's **Stillroom.exe** with its `site` and `tools` folders beside it. Use the same browser profile and **http://127.0.0.1:4174/** to keep your workspace. Export a Backup before switching builds. Opening a separate test port or browser profile creates a separate browser workspace.
+Stop the previous app from its tray menu, then open the preview's **Stillroom.exe** with its `site` and `tools` folders beside it. Use the same browser profile and **http://stillroom.localhost:4175/** to keep your workspace. Export a Backup before switching builds. Opening a separate test port or browser profile creates a separate browser workspace.
 
 ## System tray controls
 
@@ -86,7 +86,7 @@ It still opens the browser app with separate storage from the extension. Use Bac
 
 ## Your saved workspace
 
-The app always uses **http://127.0.0.1:4174/**. Use the same browser profile and address to return to your saved workspace. The server listens only on your own computer.
+The launcher opens your default browser at **http://stillroom.localhost:4175/**. Use the same browser profile and address to return to your saved workspace. The server listens only on your own computer. No hosts file edits or certificates are needed. On first launch, keep the tab open while it visits http://127.0.0.1:4174/ to copy your previous workspace in the same browser profile. The original remains available there. Changes after the copy stay separate, so use the new address going forward.
 
 Your tasks, notes, files, and progress remain in that browser's local database. Closing the launcher does not delete them. Avoid clearing site data; export regular backups using **Backup** in Stillroom.
 
@@ -94,7 +94,7 @@ From 2.4.0, the Windows app also saves a recovery copy under **`%LOCALAPPDATA%\S
 
 Open **Backup → Windows recovery** to save a copy now or restore it. If a new browser profile or address opens an empty workspace, Stillroom offers **Restore my data** and pauses automatic backup so that empty workspace cannot erase your saved copy. Restoring merges records, keeps unrelated browser records, and starts recovered timers paused. A stale browser is blocked from overwriting a newer saved copy. The preceding successful copy is kept as `previous.json` in the same folder.
 
-**Data seems missing after an old download:** check the exact browser profile and address you previously used. The old preview used `http://127.0.0.1:4173/`; the Windows app uses `http://127.0.0.1:4174/`. These are separate browser workspaces. Export Backup from the old address, then import it in the Windows app. A browser-extension workspace is also separate. The app cannot recover data that was deleted before a backup existed.
+**Data seems missing after an old download:** check the exact browser profile and address you previously used. The old preview used `http://127.0.0.1:4173/`; the Windows app uses `http://stillroom.localhost:4175/`. These are separate browser workspaces. Export Backup from the old address, then import it in the Windows app. A browser-extension workspace is also separate. The app cannot recover data that was deleted before a backup existed.
 
 The browser app has separate storage from the extension. To move your workspace, export a backup in the extension and import it in the browser app. Video uploads are excluded from backups; choose those original files again in Scenes.
 
@@ -140,8 +140,8 @@ If you are upgrading an older browser workspace for the first time, reload its t
 ## Troubleshooting
 
 - **Website files missing:** Extract the complete ZIP. `Stillroom.exe` and `site/` must stay together.
-- **Browser did not open:** Click **Open Stillroom**, or type `http://127.0.0.1:4174/` in your browser while the launcher is running.
-- **Port already in use:** Close another Stillroom launcher if it is unresponsive, or stop the other local app using port 4174. The launcher does not switch to a random address, so your browser storage stays consistent.
+- **Browser did not open:** Click **Open Stillroom**, or type `http://stillroom.localhost:4175/` in your browser while the launcher is running.
+- **Port already in use:** Close another Stillroom launcher if it is unresponsive, or stop the other local app using port 4175 or the previous port 4174. The launcher does not switch to a random address, so your browser storage stays consistent.
 - **Video backgrounds missing in a source checkout:** Copy `wallpapers/` from the full release ZIP into the project before building.
 
 ## Build from source

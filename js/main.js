@@ -1,3 +1,7 @@
+if(location.origin==='http://stillroom.localhost:4175'||(location.origin==='http://127.0.0.1:4174'&&location.search==='?move')){
+  const {prepareAddress}=await import('./address.js');
+  await prepareAddress();
+}
 import {initWorkspaceNav} from './workspace-nav.js';
 import {initCursor} from './cursor.js';
 import {initAssistant,pipScreen} from './assistant.js';
