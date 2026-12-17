@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "version": "2.8.1",
-  "title": "A new local address",
+  "version": "2.8.2",
+  "title": "Faster update checks",
   "published_at": "2026-12-17",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.8.1",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.8.1/stillroom.zip",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.8.2",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.8.2/stillroom.zip",
   "changes": [
-    "The Windows launcher opens http://stillroom.localhost:4175/ in your default browser. No hosts file edits or domain registration are needed.",
-    "On first launch, Stillroom copies your previous workspace and checks the saved records and files. The original at http://127.0.0.1:4174/ stays intact.",
-    "Windows music playback retries temporary connection failures and refreshes expired stream links."
+    "Stillroom now checks for updates every 10 minutes. Background checks keep the full update window closed.",
+    "Fixed the Windows startup check that could roll back upgrades after 20 seconds.",
+    "If an update rolls back, exit Stillroom from the tray and run the 2.8.2 Windows installer once."
   ],
   "windows": {
-    "version": "2.8.1",
-    "sha256": "ce75565768c895fa6e99f4aed62a538995249cb79d2e14e8b8bdfd22dcec60bf",
+    "version": "2.8.2",
+    "sha256": "73263a5396299463c6b5ca09ee704dd679044cf14386e4aeda3ea847e4a27d29",
     "format": 1,
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.8.1/Stillroom-Update-x64.zip",
-    "size": 4877802
+    "size": 4877734,
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.8.2/Stillroom-Update-x64.zip"
   }
 }
