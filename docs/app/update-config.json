@@ -7,6 +7,6 @@
   "together": {
     "apiBase": "https://stillroom-together.stillroom-together-server.workers.dev",
     "webVersion": "2.9.3",
-    "webUrl": "https://stillroom-bey.pages.dev/app/?v=2.9.3"
+    "webUrl": "https://stillroom.nullstudio.org/app/?v=2.9.3"
   }
 }

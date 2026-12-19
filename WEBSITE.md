@@ -2,15 +2,15 @@
 
 The public landing page is a static website in `docs/`. It uses local fonts, Stillroom's bundled illustration, and a preview timer that does not access the real app's browser database.
 
-Public URL: **https://stillroom-bey.pages.dev/**
+Public URL: **https://stillroom.nullstudio.org/**
 
-Online app: **https://stillroom-bey.pages.dev/app/**. This is the working Stillroom workspace, with browser-local storage and no accounts or automatic cloud sync. Windows-only recovery and Discord controls are excluded. Use Backup to move data between editions.
+Online app: **https://stillroom.nullstudio.org/app/**. This is the working Stillroom workspace, with browser-local storage and no accounts or automatic cloud sync. Windows-only recovery and Discord controls are excluded. Use Backup to move data between editions.
 
 ## Cloudflare Pages
 
 The production project is `stillroom` on the `main` branch. This is a direct upload project. After pushing changes to GitHub, run `wrangler pages deploy docs --project-name stillroom --branch main` from this repository. Rebuild the online edition first if the app changed. Verify /ads.txt and /app/ on the production hostname. The AdSense script belongs only in the landing page.
 
-Keep [the old workspace](https://rdxfgxy1.github.io/stillroom/app/) available for browser-local backups. Users can export there and import on the new site. Original videos must be moved separately.
+Keep [the Pages workspace](https://stillroom-bey.pages.dev/app/) and [the old GitHub workspace](https://rdxfgxy1.github.io/stillroom/app/) available for browser-local backups. Users can export there and import on the new site. Original videos must be moved separately.
 
 ## GitHub Pages mirror
 
