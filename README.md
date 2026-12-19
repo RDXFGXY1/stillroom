@@ -1,6 +1,6 @@
 # Stillroom 2.9.3 — a little space to focus
 
-[Open Stillroom online](https://rdxfgxy1.github.io/stillroom/app/) or [visit the website](https://rdxfgxy1.github.io/stillroom/) for setup, portable, and extension downloads. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
+[Open Stillroom online](https://stillroom-bey.pages.dev/app/) or [visit the website](https://stillroom-bey.pages.dev/) for setup, portable, and extension downloads. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
 
 A calm focus timer and study workspace for the web, Windows, and Chrome/Brave. It uses local HTML, CSS, ES modules, bundled fonts, and js-yaml. The extension runs directly from these files; publishing the online edition and building Windows packages use the scripts below.
 
@@ -20,7 +20,7 @@ A calm focus timer and study workspace for the web, Windows, and Chrome/Brave. I
 
 Choose your edition:
 
-- **Online:** [open the workspace](https://rdxfgxy1.github.io/stillroom/app/) without installing anything. Data stays in that browser on that device; use Backup to move it.
+- **Online:** [open the workspace](https://stillroom-bey.pages.dev/app/) without installing anything. Data stays in that browser on that device; use Backup to move it.
 - **Windows setup:** download [Stillroom-Setup-x64.exe](https://github.com/RDXFGXY1/stillroom/releases/latest/download/Stillroom-Setup-x64.exe). The small, styled installer downloads and verifies the full package, creates Start menu access, and registers an uninstaller. Internet is required during setup.
 - **Portable Windows app:** download [Stillroom-Windows-x64.zip](https://github.com/RDXFGXY1/stillroom/releases/latest/download/Stillroom-Windows-x64.zip), extract it, and open `Stillroom.exe` beside its `site` folder. Includes all scenes for offline use.
 - **Chrome/Brave extension:** download [stillroom.zip](https://github.com/RDXFGXY1/stillroom/releases/latest/download/stillroom.zip) and follow [INSTALL.md](INSTALL.md).
