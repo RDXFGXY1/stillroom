@@ -1,19 +1,20 @@
 {
   "schema_version": 1,
-  "version": "2.9.3",
-  "title": "Pip's interactive guide",
-  "published_at": "2026-12-17",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.3",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.3/stillroom.zip",
+  "version": "2.9.4",
+  "title": "Updates at your pace",
+  "published_at": "2026-12-19",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.4",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.4/stillroom.zip",
   "changes": [
-    "Follow Pip through the real controls, from creating a module to scheduling a linked task in Planner. Select Guide to replay the tour.",
-    "Select a question mark for a quick hint, then choose Show me to jump to that step."
+    "Install this Windows update once. Future page updates wait for your work to be saved and your session to finish.",
+    "You choose when to install launcher updates. Open Updates to see both versions and what’s new.",
+    "New Windows installations start with Windows by default. Discord timer sharing starts on when there is no saved preference. Open Discord on the page to turn sharing off."
   ],
   "windows": {
-    "sha256": "392fa1816ff508faa47dfa9fbe258bf6611979956a9900cd2f941d45cf3399f9",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.4/Stillroom-Update-x64.zip",
+    "size": 4923586,
+    "sha256": "e0aef9cda33e9bb8c6f70731f30f7ac749b25f275b6b635dc1f98d3ae93809c3",
     "format": 1,
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.3/Stillroom-Update-x64.zip",
-    "size": 4913585,
-    "version": "2.9.3"
+    "version": "2.9.4"
   }
 }
