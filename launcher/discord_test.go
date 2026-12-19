@@ -28,10 +28,10 @@ func TestDiscordActivityPrivacyAndTiming(t *testing.T) {
 			t.Fatal(mode)
 		}
 		a := presenceFor(timer, now)
-		if len(a.Buttons) != 1 || a.Buttons[0].Label != "Get Stillroom" || a.Buttons[0].URL != "https://rdxfgxy1.github.io/stillroom/" {
+		if len(a.Buttons) != 1 || a.Buttons[0].Label != "Get started" || a.Buttons[0].URL != "https://stillroom.nullstudio.org/" {
 			t.Fatal("missing download button", a.Buttons)
 		}
-		if a.Assets.LargeImage != "https://rdxfgxy1.github.io/stillroom/assets/icon.png" || a.Assets.LargeText == "" {
+		if a.Assets.LargeImage != "https://stillroom.nullstudio.org/assets/icon.png" || a.Assets.LargeText == "" {
 			t.Fatal("missing public Stillroom artwork", a.Assets)
 		}
 		key := "end"
@@ -69,8 +69,8 @@ func TestDiscordSharedIdentityAndPreferencePersistence(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "settings", "discord.json")
 	const app = "123456789012345678"
 	d := newDiscordServiceForApp(file, app)
-	if d.config.Enabled {
-		t.Fatal("must default off")
+	if !d.config.Enabled {
+		t.Fatal("fresh preferences should share the timer")
 	}
 	if d.configure(discordConfig{true}) != nil {
 		t.Fatal("save failed")
@@ -220,7 +220,7 @@ func TestDiscordIPCHandshakePresenceAndClear(t *testing.T) {
 	}
 	if b := <-activities; !bytes.Contains(b, []byte(`"details":"Focus session"`)) {
 		t.Fatal(string(b))
-	} else if !bytes.Contains(b, []byte(`"buttons":[{"label":"Get Stillroom","url":"https://rdxfgxy1.github.io/stillroom/"}]`)) {
+	} else if !bytes.Contains(b, []byte(`"buttons":[{"label":"Get started","url":"https://stillroom.nullstudio.org/"}]`)) {
 		t.Fatal("download button missing from Discord IPC", string(b))
 	}
 	c.close()

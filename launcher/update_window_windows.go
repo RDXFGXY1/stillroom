@@ -87,7 +87,7 @@ func (d *desktopUI) showUpdatesWindow() {
 	d.updateProgress = d.label("", 28, 414, 475, 40, small, muted, d.background)
 	d.updateInstall = d.button("Install and restart", 28, 471, 285, 46, commandInstall)
 	d.updateCheck = d.button("Check again", 327, 471, 176, 46, commandRecheck)
-	d.label("Updates replace the app files and Stillroom.exe in place.", 28, 533, 475, 20, small, muted, d.background)
+	d.label("Only you can start a launcher update.", 28, 533, 475, 20, small, muted, d.background)
 	d.paintUpdateWindow(d.updates.snapshot())
 	restoreLauncher(d.updateWindow)
 }
@@ -110,7 +110,7 @@ func (d *desktopUI) paintUpdateWindow(status nativeUpdateStatus) {
 	}
 	available := d.updates.available(status)
 	heading := "Ready to check for updates"
-	versions := "Installed version " + launcherVersion
+	versions := "Launcher " + launcherVersion
 	notes := "Release notes appear here after checking GitHub."
 	if status.Release != nil {
 		versions += fmt.Sprintf("   ·   Latest %s", status.Release.Version)
@@ -120,9 +120,11 @@ func (d *desktopUI) paintUpdateWindow(status nativeUpdateStatus) {
 		}
 		notes = status.Release.Title + "\r\n\r\n• " + strings.Join(status.Release.Changes, "\r\n\r\n• ")
 	}
-	if d.updates.siteVersion != launcherVersion {
-		versions += "\r\nWorkspace files: " + d.updates.siteVersion
+	webVersion := d.updates.siteVersion
+	if web := d.updates.options.web; web != nil {
+		webVersion = web.version()
 	}
+	versions += "\r\nWeb page " + webVersion
 	caption := "Install and restart"
 	progress := "Your workspace address and Windows startup setting are kept."
 	switch status.Phase {

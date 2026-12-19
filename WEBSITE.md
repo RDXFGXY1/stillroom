@@ -12,6 +12,17 @@ The production project is `stillroom` on the `main` branch. This is a direct upl
 
 Keep [the Pages workspace](https://stillroom-bey.pages.dev/app/) and [the old GitHub workspace](https://rdxfgxy1.github.io/stillroom/app/) available for browser-local backups. Users can export there and import on the new site. Original videos must be moved separately.
 
+## Updating the page served by Windows
+
+The installed app reads `web-update.json` from GitHub every two minutes. This page has Windows features, so build it from the project root. Keep `docs/app/` for online visitors.
+
+1. Run `node scripts/check.mjs` and the tests. Pick a new page version for every change. Keep the minimum launcher version unchanged unless the page needs a new Windows feature.
+2. For example, run `python scripts/build-page-update.py 2.9.5 --minimum-launcher 2.9.4 --change "You can now pin a note."`. Add more `--change` options for Pip's What's new list.
+3. Run `go test ./...` in `launcher/` to validate the package. Deploy `docs/` to Pages and verify the size and SHA-256 of the published `/updates/web-2.9.5.zip` against the generated record before publishing the record. Keep the previous package available during the change.
+4. Commit and push the source, matching ZIP and `web-update.json` together. Leave `update.json` and `launcher/VERSION` alone for a page-only release.
+
+For a launcher release, set `launcher/VERSION` and build the Windows package. Publish the release and update the Windows record in `update.json`. Older launchers require the first combined upgrade to have matching page and launcher versions. From 2.9.4 onward, manual launcher updates skip the bundled page files. Fresh installs use the bundled copy until a newer compatible page arrives.
+
 ## GitHub Pages mirror
 
 In the Stillroom repository, open **Settings → Pages**, choose **Deploy from a branch**, and select **main /docs**. Save. GitHub publishes this folder when main changes. `.nojekyll` keeps it a plain static site. The committed output needs no server or dependency install.

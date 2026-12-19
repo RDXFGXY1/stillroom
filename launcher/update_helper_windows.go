@@ -151,7 +151,7 @@ func waitForInstalledVersion(port int, version string) bool {
 	deadline := time.Now().Add(20 * time.Second)
 	for time.Now().Before(deadline) {
 		status, ok := launcherHealth(client, addressFor(port))
-		if ok && status.App == applicationID && status.Version == version && status.LauncherVersion == version {
+		if ok && status.App == applicationID && status.Version != "" && status.LauncherVersion == version {
 			return true
 		}
 		time.Sleep(150 * time.Millisecond)

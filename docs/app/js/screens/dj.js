@@ -1,11 +1,11 @@
-import {dj,genres,rankMusic,saveDJ} from '../dj.js?v=2.9.3';
-import {listening,clearHistory} from '../listening.js?v=2.9.3';
-import {character} from '../pip-companion.js?v=2.9.3';
-import {stations,videos,playYoutube,playRadio,nowPlaying} from '../audio.js?v=2.9.3';
-import {music,currentMusic,playMusic,playMusicRadio} from '../windows-music.js?v=2.9.3';
-import {h,button,dialog,toast} from '../dom.js?v=2.9.3';
-import {activeScene} from '../video.js?v=2.9.3';
-import {timer,running} from '../timer.js?v=2.9.3';
+import {dj,genres,rankMusic,saveDJ} from '../dj.js?v=2.9.4';
+import {listening,clearHistory} from '../listening.js?v=2.9.4';
+import {character} from '../pip-companion.js?v=2.9.4';
+import {stations,videos,playYoutube,playRadio,nowPlaying} from '../audio.js?v=2.9.4';
+import {music,currentMusic,playMusic,playMusicRadio} from '../windows-music.js?v=2.9.4';
+import {h,button,dialog,toast} from '../dom.js?v=2.9.4';
+import {activeScene} from '../video.js?v=2.9.4';
+import {timer,running} from '../timer.js?v=2.9.4';
 
 function play(item,resume=false){
  if(item.source==='radio')return (music.available?playMusicRadio:playRadio)(item.track);

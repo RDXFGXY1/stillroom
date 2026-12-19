@@ -1,4 +1,4 @@
-# Stillroom 2.9.3 — a little space to focus
+# Stillroom 2.9.4 — a little space to focus
 
 [Open Stillroom online](https://stillroom.nullstudio.org/app/) or [visit the website](https://stillroom.nullstudio.org/) for setup, portable, and extension downloads. Website source and GitHub Pages setup are in [WEBSITE.md](WEBSITE.md).
 
@@ -6,7 +6,7 @@ A calm focus timer and study workspace for the web, Windows, and Chrome/Brave. I
 
 **Connected study plans:** modules have chapters, tasks, and steps backed by the same tasks as the Tasks tab. Add work directly, assign a chapter when editing a task, or import a whole chapter tree from YAML. Existing files and notes remain available. See [STUDY-PLANS.md](STUDY-PLANS.md) and the [example YAML](examples/module-study-plan.yaml).
 
-**New in 2.9.3** Let Pip walk you through Stillroom. Open **Guide** to replay the tour or select a **?** beside a control and choose **Show me** to jump to that step. [See the release notes](RELEASE-NOTES.md).
+**New in 2.9.4** The Windows page updates when you are free. You decide when to install launcher updates. Open **Updates** for both versions and **What’s new**. [Read the release notes](RELEASE-NOTES.md).
 
 **New in 2.7** Open Pip for reminders and local planning. On Windows or the [Python preview](PREVIEW.md), choose Gemini (Google AI Studio) or Groq Cloud for optional Chat and AI Plan. Your API key stays in memory until refresh or close. Only submit text you want to share with the selected provider. Usage fees may apply. Right-click Pip to chat beside the timer.
 
@@ -35,7 +35,7 @@ The Windows app checks GitHub automatically. Use **Check for updates â†’ Up
 
 The EXE's Updates window shows release notes and download progress. **Install and restart** replaces both `Stillroom.exe` and the website files. A separate Windows recovery copy protects your tasks, notes, documents, and settings when you change app folders or browser profiles. Find recovery options under **Backup**.
 
-**Discord Rich Presence:** in the Windows browser app, choose **Discord** in the header (or **Discord presence settings** in the tray). Opt in to share focus, break, and stopwatch activity with a live timer. Tasks, notes, and files stay private. This requires the Discord desktop app; the standalone browser extension does not connect to Discord. See the [setup guide](WINDOWS-APP.md#discord-rich-presence).
+**Discord:** Timer sharing starts on if you have no saved choice. Open **Discord** on your Windows page to turn it off. Only your timer and a public **Get started** link are shared. Tasks, notes and private rooms stay private. [Discord settings](WINDOWS-APP.md#discord-rich-presence).
 
 See [INSTALL.md](INSTALL.md) for the full manual browser installation guide, update steps, and troubleshooting.
 

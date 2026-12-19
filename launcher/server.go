@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -19,12 +20,17 @@ import (
 const applicationID = "stillroom-local-launcher"
 
 type health struct {
-	App             string `json:"app"`
-	Version         string `json:"version"`
-	LauncherVersion string `json:"launcher_version"`
+	WebUpdates      bool     `json:"webUpdates,omitempty"`
+	Automatic       bool     `json:"automatic"`
+	Required        string   `json:"required,omitempty"`
+	Changes         []string `json:"changes,omitempty"`
+	App             string   `json:"app"`
+	Version         string   `json:"version"`
+	LauncherVersion string   `json:"launcher_version"`
 }
 
 type localServer struct {
+	web     *webUpdates
 	URL     string
 	server  *http.Server
 	legacy  *http.Server
@@ -105,6 +111,9 @@ func newHandler(root *os.Root, host, version string, discord ...*discordService)
 	return newApplicationHandler(root, host, version, presence, nil)
 }
 func newApplicationHandler(root *os.Root, host, version string, discord *discordService, workspace *workspaceService, music ...*musicService) http.Handler {
+	return applicationWithUpdates(root, host, version, discord, workspace, nil, music...)
+}
+func applicationWithUpdates(root *os.Root, host, version string, discord *discordService, workspace *workspaceService, web *webUpdates, music ...*musicService) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// An exact Host check prevents a public hostname from being rebound to this
 		// loopback server. The launcher never listens on a LAN interface.
@@ -144,7 +153,18 @@ func newApplicationHandler(root *os.Root, host, version string, discord *discord
 		if r.URL.Path == "/_stillroom/health" {
 			w.Header().Set("Content-Type", "application/json")
 			if r.Method != http.MethodHead {
-				_ = json.NewEncoder(w).Encode(health{App: applicationID, Version: version, LauncherVersion: launcherVersion})
+				state := health{App: applicationID, Version: version, LauncherVersion: launcherVersion}
+				if web != nil {
+					b, required, automatic := web.snapshot()
+					state.WebUpdates = true
+					state.Required = required
+					state.Automatic = automatic
+					if b != nil {
+						state.Version = b.release.Version
+						state.Changes = b.release.Changes
+					}
+				}
+				_ = json.NewEncoder(w).Encode(state)
 			}
 			return
 		}
@@ -155,6 +175,24 @@ func newApplicationHandler(root *os.Root, host, version string, discord *discord
 		if !allowedAsset(name) {
 			http.NotFound(w, r)
 			return
+		}
+		if web != nil && !strings.HasPrefix(name, "wallpapers/") {
+			if bundle, _, _ := web.snapshot(); bundle != nil {
+				body, ok := bundle.files[name]
+				if !ok {
+					http.NotFound(w, r)
+					return
+				}
+				switch path.Ext(name) {
+				case ".js":
+					w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+				case ".css":
+					w.Header().Set("Content-Type", "text/css; charset=utf-8")
+				}
+				w.Header().Set("Cache-Control", "no-store")
+				http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(body))
+				return
+			}
 		}
 		// os.Root also prevents escapes through symlinks and Windows junctions.
 		file, err := root.Open(filepath.FromSlash(name))
@@ -179,7 +217,7 @@ func newApplicationHandler(root *os.Root, host, version string, discord *discord
 	})
 }
 
-func startServer(folder string, port int) (*localServer, error) {
+func startServer(folder string, port int, installed ...bool) (*localServer, error) {
 	root, err := os.OpenRoot(folder)
 	if err != nil {
 		return nil, err
@@ -205,14 +243,20 @@ func startServer(folder string, port int) (*localServer, error) {
 	go discord.run()
 	music := newMusicService()
 	workspace := newWorkspaceService(workspaceFolder())
+	var web *webUpdates
+	if len(installed) > 0 && installed[0] {
+		if cache, err := updateCacheRoot(); err == nil {
+			web = startWebUpdates(filepath.Join(cache, "web-"+installationKey(folder)), meta.Version)
+		}
+	}
 	makeServer := func(host string) *http.Server {
-		return &http.Server{Handler: newApplicationHandler(root, host, meta.Version, discord, workspace, music), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 60 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+		return &http.Server{Handler: applicationWithUpdates(root, host, meta.Version, discord, workspace, web, music), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 60 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	}
 	if port == defaultPort {
 		host = deskHost
 	}
 	server := makeServer(host)
-	local := &localServer{URL: "http://" + host, server: server, root: root, done: make(chan error, 1), discord: discord, music: music}
+	local := &localServer{web: web, URL: "http://" + host, server: server, root: root, done: make(chan error, 1), discord: discord, music: music}
 	if port == defaultPort {
 		if old, err := net.Listen("tcp4", previousHost); err == nil {
 			local.move = &addressMove{}
@@ -233,6 +277,9 @@ func startServer(folder string, port int) (*localServer, error) {
 }
 
 func (s *localServer) close() {
+	if s.web != nil {
+		s.web.cancel()
+	}
 	if s.legacy != nil {
 		s.legacy.Close()
 		s.move.close()

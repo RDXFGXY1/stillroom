@@ -1,11 +1,11 @@
-import {h,button,confirmAction,inputDialog,toast} from '../dom.js?v=2.9.3';
-import {transact,setSetting,remove,uid} from '../db.js?v=2.9.3';
-import {dayKey,state} from '../store.js?v=2.9.3';
-import {pickerControl} from '../pickers.js?v=2.9.3';
-import {fitPages} from '../fit-pages.js?v=2.9.3';
-import {focusFor,streaks} from '../study-core.js?v=2.9.3';
-import {blank,dateText,glyph,heading,text,tool,progressRing} from './study.js?v=2.9.3';
-import {dateFor,offsetDay,monthDays,validDay,onDay,toggleDay,endItem,entryKey,itemKey,journalPrefix,readJournal} from '../journal-core.js?v=2.9.3';
+import {h,button,confirmAction,inputDialog,toast} from '../dom.js?v=2.9.4';
+import {transact,setSetting,remove,uid} from '../db.js?v=2.9.4';
+import {dayKey,state} from '../store.js?v=2.9.4';
+import {pickerControl} from '../pickers.js?v=2.9.4';
+import {fitPages} from '../fit-pages.js?v=2.9.4';
+import {focusFor,streaks} from '../study-core.js?v=2.9.4';
+import {blank,dateText,glyph,heading,text,tool,progressRing} from './study.js?v=2.9.4';
+import {dateFor,offsetDay,monthDays,validDay,onDay,toggleDay,endItem,entryKey,itemKey,journalPrefix,readJournal} from '../journal-core.js?v=2.9.4';
 
 const wordCount=value=>value.trim()?value.trim().split(/\s+/).length:0;
 const daysLabel=n=>n+(n===1?' day':' days');

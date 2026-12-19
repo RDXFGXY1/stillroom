@@ -20,7 +20,7 @@ import (
 	"time"
 )
 
-var launcherVersion = "2.9.3" // Release builds set this from manifest.json.
+var launcherVersion = "2.9.4" // Release builds use launcher/VERSION.
 var updateFeedURL = "https://raw.githubusercontent.com/RDXFGXY1/stillroom/main/update.json"
 
 const repositoryURL = "https://github.com/RDXFGXY1/stillroom"
@@ -366,8 +366,9 @@ func stageUpdate(archivePath, destination, version string) (stagedUpdate, error)
 		return result, err
 	}
 	var embedded struct {
-		Format  int    `json:"format"`
-		Version string `json:"version"`
+		WebVersion string `json:"webVersion"`
+		Format     int    `json:"format"`
+		Version    string `json:"version"`
 	}
 	if json.Unmarshal(meta, &embedded) != nil || embedded.Format != 1 || embedded.Version != version {
 		return result, errors.New("The package format or version does not match the release")
@@ -379,7 +380,11 @@ func stageUpdate(archivePath, destination, version string) (stagedUpdate, error)
 	var site struct {
 		Version string `json:"version"`
 	}
-	if json.Unmarshal(manifest, &site) != nil || site.Version != version {
+	if embedded.WebVersion == "" {
+		embedded.WebVersion = version
+	}
+	_, verErr := versionNumbers(embedded.WebVersion)
+	if json.Unmarshal(manifest, &site) != nil || verErr != nil || site.Version != embedded.WebVersion {
 		return result, errors.New("The website version does not match the release")
 	}
 	executable, err := pe.Open(filepath.Join(destination, "Stillroom.exe"))

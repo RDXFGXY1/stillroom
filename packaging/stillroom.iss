@@ -1,5 +1,5 @@
 #ifndef StillroomVersion
-  #define StillroomVersion "2.9.3"
+  #define StillroomVersion "2.9.4"
 #endif
 #ifndef BundleSHA256
   #error Build the portable package first, then use scripts/build-setup.ps1.
@@ -56,6 +56,12 @@ Source: "{tmp}\{#BundleName}"; DestDir: "{app}"; Flags: external extractarchive 
 Source: "{#SetupIcon}"; DestDir: "{app}"; DestName: "Stillroom.ico"; Flags: ignoreversion
 
 [Tasks]
+Name: "startquietly"; Description: "Start with Windows (recommended)"; GroupDescription: "Make yourself at home"; Check: FreshInstall
+
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Stillroom"; ValueData: """{app}\Stillroom.exe"" --start-hidden --no-browser"; Tasks: startquietly; Flags: createvalueifdoesntexist
+
+[Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Make yourself at home"; Flags: unchecked
 
 [Icons]
@@ -78,6 +84,15 @@ ReadyLabel2a=Click Install to download, verify, and install the Windows app.
 var
   Downloads: TDownloadWizardPage;
   Downloaded: Boolean;
+
+function FreshInstall: Boolean;
+begin
+  #ifdef ReleaseTest
+  Result := False;
+  #else
+  Result := not FileExists(ExpandConstant('{app}\Stillroom.exe'));
+  #endif
+end;
 
 function BrandText(Parent: TWinControl; X,Y,Width,Size: Integer; const Value: String): TNewStaticText;
 begin

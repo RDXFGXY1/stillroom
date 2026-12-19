@@ -2,6 +2,7 @@ node_modules/
 test-results/
 *.log
 *.zip
+!docs/updates/web-*.zip
 wallpapers/*.mp4
 stillroom/
 dist/

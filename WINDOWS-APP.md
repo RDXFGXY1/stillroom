@@ -59,7 +59,6 @@ Find the Stillroom icon beside the Windows clock. If Windows hides it, open the 
 
 - **Open Stillroom:** open the workspace in your default browser.
 - **Show launcher:** bring back the launcher window.
-- **Discord presence settings:** configure optional timer sharing in the browser.
 - **Stop app:** stop the local server, remove the tray icon, and exit completely.
 
 Clicking the tray icon also brings back the launcher. The window's **X** hides it; use **Stop app** in the window or tray menu to quit. Your workspace stays saved in the browser when you stop the app.
@@ -68,7 +67,7 @@ This package is for Windows 10/11 on x64 computers. It includes all 15 video bac
 
 ## Start automatically with Windows
 
-Enable **Start with Windows** in the launcher, or use the checked option in its tray menu. This is optional and starts off for a new installation.
+Enable **Start with Windows** in the launcher, or use the checked option in its tray menu. Setup selects this option for a new installation. Uncheck it to start Stillroom yourself.
 
 At your next Windows sign-in, Stillroom starts quietly in the system tray. The launcher window and browser stay closed. Right-click the tray icon and choose **Open Stillroom** whenever you want to study.
 
@@ -102,11 +101,11 @@ Keep a Stillroom browser tab open while a timer is running. The local server ser
 
 ## Discord Rich Presence
 
-Choose **Discord** in the browser header, or right-click Stillroom's tray icon and choose **Discord presence settings**. Turn on **Share my timer on Discord**, then save. Sharing is off by default.
+Open **Discord** inside the Stillroom page. Timer sharing starts on when there is no saved choice. To stop sharing, turn off **Share my timer on Discord** and save. The public button opens the Stillroom website. Room links stay private.
 
 Everyone uses the same Stillroom Discord application. Users only choose whether to share their timer; there is no ID field or developer setup. No bot, token, client secret, or Discord login is needed in Stillroom.
 
-Stillroom's shared application is already configured. Turn sharing on and save to connect. The presence includes a **Get Stillroom** button that opens the Stillroom website, with downloads, installation steps, and a link to the repo. Discord shows activity buttons to other users; they are hidden on your own profile preview.
+Stillroom's shared application is already configured. The presence includes a **Get started** button that opens the Stillroom website, with downloads, installation steps, and a link to the repo. Discord shows activity buttons to other users; they are hidden on your own profile preview.
 
 Keep the **Discord desktop app** open and enable activity sharing in Discord's **Activity Privacy** settings if it is off. The Discord panel shows connection status and a preview. The name shown on Discord comes from the registered application.
 
@@ -121,15 +120,11 @@ For maintainers: the shared public Application ID is **1580231939720486964**, co
 
 ## Update
 
-The Windows app checks for updates on launch and every 10 minutes. Open **Check for updates** in the EXE or tray to see the installed/latest version and release notes.
+Open **Updates** on the page for both version numbers and **What’s new**.
 
-In version **2.4.0** and later, click **Install and restart** in the Updates window. It downloads the verified package, shows progress, replaces the website files **and `Stillroom.exe`**, and restarts itself in the same folder and at the same local address. Existing browser tabs refresh automatically when you finish editing; open dialogs and text entry postpone that refresh. If you are upgrading from 2.3.0, use its existing **Check for updates** confirmation, then reload the browser once to load these improvements.
+The launcher checks for page changes every two minutes while running. It downloads the page in the background and waits for your timer, playback, room and editing to finish before refreshing. Turn off **Update the web page automatically** in the launcher to stay on your current page.
 
-1. Choose **Check for updates** in the launcher or tray menu.
-2. Review the release notes and approve **Update and restart**.
-3. Stillroom downloads and verifies the small update package, installs it, and restarts at the same local address. It returns to the tray if it was hidden, or brings back the launcher if it was visible. It does not open extra browser tabs.
-
-Your browser workspace, original backgrounds, custom website folder/port, and Windows startup preference are preserved. Keep the same browser profile. Browser tabs stay open; a **Reload now** notice appears when a newer workspace is ready.
+The launcher checks for its own updates every ten minutes. Only **Install and restart** in the launcher installs one. If a page needs a newer launcher, Pip explains the next step. Your current page keeps working.
 
 The app verifies the GitHub package's SHA-256 checksum, Windows architecture, release version, and every staged file. A temporary installer waits for the app to exit before replacing files. Installation errors trigger restoration of the previous files; the new version is checked after restart.
 

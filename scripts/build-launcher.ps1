@@ -16,7 +16,8 @@ if (!$WithoutVideos -and (Get-ChildItem -LiteralPath (Join-Path $projectFolder '
 }
 
 New-Item -ItemType Directory -Path $siteFolder -Force | Out-Null
-$appVersion = (Get-Content -LiteralPath (Join-Path $projectFolder 'manifest.json') -Raw | ConvertFrom-Json).version
+$appVersion = (Get-Content (Join-Path $projectFolder 'launcher/VERSION') -Raw).Trim()
+$webVersion = (Get-Content -LiteralPath (Join-Path $projectFolder 'web-update.json') -Raw | ConvertFrom-Json).version
 if ($appVersion -notmatch '^\d+(\.\d+){0,3}$') { throw 'The release version must be numeric.' }
 $packagedSiteFiles = [System.Collections.Generic.List[string]]::new()
 $packagedMusicFiles = @()
@@ -66,6 +67,12 @@ foreach ($file in @('index.html','manifest.json','update-config.json','icon-16.p
     Copy-Item -LiteralPath (Join-Path $projectFolder $file) -Destination $siteFolder -Force
     $packagedSiteFiles.Add($file)
 }
+$siteManifest=Join-Path $siteFolder 'manifest.json'
+$meta=Get-Content -LiteralPath $siteManifest -Raw -Encoding UTF8 | ConvertFrom-Json
+$meta.version=$webVersion
+[IO.File]::WriteAllText($siteManifest,($meta|ConvertTo-Json -Depth 20),[Text.UTF8Encoding]::new($false))
+$siteHtml=Join-Path $siteFolder 'index.html'
+[IO.File]::WriteAllText($siteHtml,[IO.File]::ReadAllText($siteHtml).Replace('<head>',("<head><meta name="+[char]34+"stillroom-desktop"+[char]34+" content="+[char]34+$webVersion+[char]34+">")),[Text.UTF8Encoding]::new($false))
 if (!$WithoutVideos) {
     $videos = Join-Path $siteFolder 'wallpapers'
     New-Item -ItemType Directory -Path $videos -Force | Out-Null
@@ -113,7 +120,7 @@ Write-Output "Built $smallZipPath"
 
 # Self-updates include the launcher and website, with existing videos preserved.
 $updateManifest = Join-Path $projectFolder 'dist/update-manifest.json'
-[System.IO.File]::WriteAllText($updateManifest,(@{format=1;version=$appVersion}|ConvertTo-Json),[System.Text.UTF8Encoding]::new($false))
+[System.IO.File]::WriteAllText($updateManifest,(@{format=1;version=$appVersion;webVersion=$webVersion}|ConvertTo-Json),[System.Text.UTF8Encoding]::new($false))
 $updateZipPath = Join-Path $projectFolder 'dist/Stillroom-Update-x64.zip'
 $updateStream = [System.IO.File]::Open($updateZipPath,[System.IO.FileMode]::Create)
 $updateZip = [System.IO.Compression.ZipArchive]::new($updateStream,[System.IO.Compression.ZipArchiveMode]::Create)

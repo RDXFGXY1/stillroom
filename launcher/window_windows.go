@@ -40,7 +40,7 @@ const (
 	commandHide    = 103
 	commandStartup = 104
 	commandUpdate  = 105
-	commandDiscord = 106
+	commandWebAuto = 106
 	commandInstall = 200
 	commandRecheck = 201
 	trayCallback   = 0x8001
@@ -82,6 +82,7 @@ type desktopUI struct {
 	tray                                                                                                 notifyIconData
 	taskbarCreated                                                                                       uint32
 	startup                                                                                              startupManager
+	webCheckbox                                                                                          uintptr
 	startupCheckbox                                                                                      uintptr
 	quietTrayRetry                                                                                       bool
 	trayAttempts                                                                                         int
@@ -153,9 +154,13 @@ func (d *desktopUI) command(command uintptr) {
 		d.setStartup(!enabled)
 	case commandUpdate:
 		d.checkUpdates()
-	case commandDiscord:
-		if err := openBrowser(d.address + "/?discord=1#timer"); err != nil {
-			showError(err.Error())
+	case commandWebAuto:
+		if web := d.updates.options.web; web != nil {
+			checked, _, _ := sendMessage.Call(d.webCheckbox, 0xf0, 0, 0)
+			if err := web.setAuto(checked == 1); err != nil {
+				showError("Couldn’t save your update choice.")
+				sendMessage.Call(d.webCheckbox, 0xf1, 1-checked, 0)
+			}
 		}
 	}
 }
@@ -325,11 +330,18 @@ func runWindow(address, assets string, open func(), options windowOptions) {
 	d.button("Open Stillroom", 32, 354, 500, 48, commandOpen)
 	d.button("Hide to tray", 32, 418, 242, 42, commandHide)
 	d.button("Stop app", 290, 418, 242, 42, commandStop)
-	d.startupCheckbox, _, _ = createWindow.Call(0, uintptr(unsafe.Pointer(utf16("BUTTON"))), uintptr(unsafe.Pointer(utf16("Start with Windows"))), 0x50010003, d.px(32), d.px(488), d.px(500), d.px(24), d.window, commandStartup, d.instance, 0)
+	d.startupCheckbox, _, _ = createWindow.Call(0, uintptr(unsafe.Pointer(utf16("BUTTON"))), uintptr(unsafe.Pointer(utf16("Start with Windows  (recommended)"))), 0x50010003, d.px(32), d.px(488), d.px(500), d.px(24), d.window, commandStartup, d.instance, 0)
 	d.textStyles[d.startupCheckbox] = staticStyle{foreground, d.background}
 	sendMessage.Call(d.startupCheckbox, 0x30, bodyFont, 1)
 	d.refreshStartup()
-	d.label("Start quietly in the tray when you sign in.", 54, 519, 475, 22, smallFont, muted, d.background)
+	if options.web != nil {
+		d.webCheckbox, _, _ = createWindow.Call(0, uintptr(unsafe.Pointer(utf16("BUTTON"))), uintptr(unsafe.Pointer(utf16("Update the web page automatically  (recommended)"))), 0x50010003, d.px(32), d.px(523), d.px(500), d.px(24), d.window, commandWebAuto, d.instance, 0)
+		d.textStyles[d.webCheckbox] = staticStyle{foreground, d.background}
+		sendMessage.Call(d.webCheckbox, 0x30, bodyFont, 1)
+		if _, _, enabled := options.web.snapshot(); enabled {
+			sendMessage.Call(d.webCheckbox, 0xf1, 1, 0)
+		}
+	}
 	d.label("Private, on this computer", 32, 566, 270, 20, smallFont, muted, d.background)
 	d.label(address, 310, 566, 240, 20, smallFont, muted, d.background)
 	created, _, _ := user32.NewProc("RegisterWindowMessageW").Call(uintptr(unsafe.Pointer(utf16("TaskbarCreated"))))

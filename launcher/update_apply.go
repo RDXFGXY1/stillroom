@@ -15,6 +15,7 @@ import (
 )
 
 type updatePlan struct {
+	LauncherOnly  bool          `json:"launcherOnly,omitempty"`
 	Format        int           `json:"format"`
 	ParentPID     int           `json:"parent_pid"`
 	Work          string        `json:"work"`
@@ -213,6 +214,9 @@ func prepareTransaction(plan updatePlan) (*fileTransaction, error) {
 	})
 	fail := func(err error) (*fileTransaction, error) { t.cleanup(); return nil, err }
 	for _, entry := range entries {
+		if plan.LauncherOnly && strings.HasPrefix(entry.Path, "site/") {
+			continue
+		}
 		folder, name := targetFor(plan, entry.Path)
 		key := strings.ToLower(filepath.Clean(folder))
 		target := t.roots[key]

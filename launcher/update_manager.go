@@ -54,7 +54,7 @@ func newNativeUpdater(options windowOptions, assets string, changed func()) *nat
 	return u
 }
 func (u *nativeUpdater) available(status nativeUpdateStatus) bool {
-	return status.Release != nil && status.Release.Windows.Version != "" && (newerVersion(status.Release.Windows.Version, launcherVersion) || newerVersion(status.Release.Windows.Version, u.siteVersion))
+	return status.Release != nil && status.Release.Windows.Version != "" && newerVersion(status.Release.Windows.Version, launcherVersion)
 }
 func (u *nativeUpdater) snapshot() nativeUpdateStatus {
 	u.mu.Lock()
@@ -177,10 +177,6 @@ func (u *nativeUpdater) install(hidden bool) {
 			fail(errors.New("The app folder is not writable. Move Stillroom to a folder you own and retry"))
 			return
 		}
-		if err := probeWritable(u.assets); err != nil {
-			fail(errors.New("The website folder is not writable"))
-			return
-		}
 		cache, err := updateCacheRoot()
 		if err != nil {
 			fail(err)
@@ -213,7 +209,7 @@ func (u *nativeUpdater) install(hidden bool) {
 		options := u.options
 		options.StartHidden = hidden
 		options.AutoOpen = false
-		plan := updatePlan{Format: 1, ParentPID: os.Getpid(), Work: work, ArchiveSHA256: release.Windows.SHA256, Executable: options.Executable, Assets: u.assets, Options: options, Update: staged}
+		plan := updatePlan{LauncherOnly: true, Format: 1, ParentPID: os.Getpid(), Work: work, ArchiveSHA256: release.Windows.SHA256, Executable: options.Executable, Assets: u.assets, Options: options, Update: staged}
 		if err = u.ctx.Err(); err != nil {
 			fail(err)
 			return

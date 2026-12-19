@@ -1,11 +1,11 @@
-import {h,button,link,panel,empty,inputDialog} from '../dom.js?v=2.9.3';
-import {state as workspace,stepsFor} from '../store.js?v=2.9.3';
-import {put,uid} from '../db.js?v=2.9.3';
-import {add,blank,tool,heading,text,color,pagedList,deadlines,dateText} from './study.js?v=2.9.3';
-import {running,selectTask,timer} from '../timer.js?v=2.9.3';
-import {moduleFolders,moduleTasks,moduleProgress,folderLabel,chapterIds} from '../module-core.js?v=2.9.3';
-import {editTask,editModule,editStep,stepRow,afterChange,toggleTask,deleteTask} from './shared.js?v=2.9.3';
-import {filesScreen} from './files.js?v=2.9.3';
+import {h,button,link,panel,empty,inputDialog} from '../dom.js?v=2.9.4';
+import {state as workspace,stepsFor} from '../store.js?v=2.9.4';
+import {put,uid} from '../db.js?v=2.9.4';
+import {add,blank,tool,heading,text,color,pagedList,deadlines,dateText} from './study.js?v=2.9.4';
+import {running,selectTask,timer} from '../timer.js?v=2.9.4';
+import {moduleFolders,moduleTasks,moduleProgress,folderLabel,chapterIds} from '../module-core.js?v=2.9.4';
+import {editTask,editModule,editStep,stepRow,afterChange,toggleTask,deleteTask} from './shared.js?v=2.9.4';
+import {filesScreen} from './files.js?v=2.9.4';
 
 const selections=new Map();
 export function moduleScreen(moduleId,view='',state=workspace){

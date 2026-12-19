@@ -1,7 +1,7 @@
-import {h,button,dialog,toast} from './dom.js?v=2.9.3';
-import {timer,seconds,formatTime,running} from './timer.js?v=2.9.3';
-import {events} from './store.js?v=2.9.3';
-import {discordTimer,discordPreview} from './discord-core.js?v=2.9.3';
+import {h,button,dialog,toast} from './dom.js?v=2.9.4';
+import {timer,seconds,formatTime,running} from './timer.js?v=2.9.4';
+import {events} from './store.js?v=2.9.4';
+import {discordTimer,discordPreview} from './discord-core.js?v=2.9.4';
 
 let token='',status=null,paint=null,active=false,last='',lastSent=0,busy=false,retryAt=0;
 const client=globalThis.crypto?.randomUUID?.()||`tab-${Math.random().toString(36).slice(2)}`;
@@ -20,7 +20,7 @@ async function sync(force=false){
   finally{busy=false;}
 }
 function showDiscord(){
-  const box=dialog('A little focus, together',(node)=>{
+  const box=dialog('Discord',(node)=>{
     const connection=h('p',{class:'discord-connection',role:'status'});
     const preview=discordPreview(timer);
     const previewDetails=h('strong',{},preview.details),previewState=h('span',{},preview.state),previewTime=h('span',{class:'discord-preview-time'});
@@ -31,11 +31,11 @@ function showDiscord(){
       finally{save.disabled=!status.configured;}
     },'primary full',{disabled:!status.configured});
     node.append(h('p',{class:'muted'},'Let friends see when you’re finding your flow.'),
-      h('div',{class:'discord-preview'},h('img',{class:'discord-avatar',src:'icon-128.png',alt:'Stillroom clock'}),h('div',{class:'discord-preview-copy'},h('small',{},'PLAYING'),h('b',{},'Stillroom'),previewDetails,previewState,previewTime,h('a',{class:'discord-download',href:'https://rdxfgxy1.github.io/stillroom/',target:'_blank',rel:'noopener noreferrer'},'Get Stillroom'))),
+      h('div',{class:'discord-preview'},h('img',{class:'discord-avatar',src:'assets/pip-happy.svg',alt:'Pip'}),h('div',{class:'discord-preview-copy'},h('small',{},'PLAYING'),h('b',{},'Stillroom'),previewDetails,previewState,previewTime,h('a',{class:'discord-download',href:'https://stillroom.nullstudio.org/',target:'_blank',rel:'noopener noreferrer'},'Get started'))),
       connection,h('label',{class:'discord-switch'},h('span',{},h('strong',{},'Share my timer on Discord'),h('small',{},'Focus, breaks, and stopwatch')),enabled),
       status.configured?null:h('p',{class:'muted small-text'},'Discord sharing will be available in an upcoming Stillroom update.'),save,
       h('p',{class:'discord-privacy'},'Only your timer mode and live time are shared. Your tasks, notes, and files stay private. Keep the Discord desktop app open.'),
-      h('p',{class:'muted small-text'},'Friends see the Get Stillroom button on your activity. Discord hides buttons on your own profile preview.'));
+      h('p',{class:'muted small-text'},'Friends see the Get started button on your activity. Discord hides buttons on your own profile preview.'));
     paint=()=>{
       connection.textContent=status.message||'Ready to connect';connection.dataset.phase=status.phase;
       const p=discordPreview(timer);previewDetails.textContent=p.details;previewState.textContent=p.state;
@@ -49,6 +49,12 @@ export async function initDiscord(){
   if(globalThis.chrome?.runtime?.id||!['127.0.0.1','stillroom.localhost'].includes(location.hostname))return;
   try{await request();}catch{return}
   active=true;
+  try{
+    if(status.enabled&&!localStorage.getItem('stillroom.discord.intro')){
+      toast('Discord timer sharing is on. You can turn it off under Discord.');
+      localStorage.setItem('stillroom.discord.intro','1');
+    }
+  }catch{}
   const toggle=button('Discord',async()=>{await request();showDiscord();},'utility',{'aria-label':'Discord Rich Presence',id:'discord-toggle'});
   document.getElementById('backup-toggle').before(toggle);
   events.addEventListener('timer',()=>sync());events.addEventListener('tick',()=>{paint?.();sync();});

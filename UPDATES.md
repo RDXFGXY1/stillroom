@@ -4,9 +4,9 @@ The public repository is [RDXFGXY1/stillroom](https://github.com/RDXFGXY1/stillr
 
 ## Windows app
 
-Version **2.2.0** introduces built-in Windows updates. The launcher checks at startup and every 10 minutes. **Check for updates** in the launcher/tray shows release notes and offers **Update and restart**. Downloads and installation run outside the UI thread.
+From 2.9.4, the launcher checks for its own updates at startup and every ten minutes. Users select **Install and restart** to update the launcher. The compatibility package includes a page for older launchers. New launchers leave installed pages untouched during a manual update.
 
-The updater uses a separate package without backgrounds. It checks the repository URL, format, numeric version, byte size, SHA-256, safe archive paths, file hashes, matching website version, and x64 Windows executable. A temporary helper waits for the old process to exit, replaces only app files, and restarts at the same address. A failed replacement or failed new-version health check rolls back previous files.
+Use [the Windows page publishing steps](WEBSITE.md#updating-the-page-served-by-windows) for page-only changes. The launcher downloads the archive from Cloudflare and checks its size and SHA-256 against the GitHub record before serving it. The bundled page remains available if the cache fails validation.
 
 The original browser data stays in IndexedDB, videos are left in place, and the existing Windows startup entry is retained. Custom ports, explicit website paths, and visible/hidden state are carried across the restart. Browser tabs stay open and can use the Reload now notice for new workspace code.
 

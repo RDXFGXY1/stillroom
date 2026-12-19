@@ -326,13 +326,13 @@ func TestRestartRetainsQuietModeAndCustomAssetsWithoutChangingDefaultStartupComm
 		t.Fatal(got)
 	}
 }
-func TestNativeUpdateIncludesIncompleteBootstrapAndErrorCanBeRetried(t *testing.T) {
+func TestNativeUpdateIgnoresIndependentSiteVersion(t *testing.T) {
 	u := nativeUpdater{siteVersion: "2.1.0"}
 	release := releaseFixture()
 	release.Version = launcherVersion
 	release.Windows.Version = launcherVersion
-	if !u.available(nativeUpdateStatus{Release: &release}) {
-		t.Fatal("launcher-only bootstrap must offer to update old website files")
+	if u.available(nativeUpdateStatus{Release: &release}) {
+		t.Fatal("a web version must never trigger a launcher reinstall")
 	}
 	u.siteVersion = launcherVersion
 	if u.available(nativeUpdateStatus{Release: &release}) {

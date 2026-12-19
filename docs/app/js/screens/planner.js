@@ -1,12 +1,12 @@
-import {h,button,inputDialog} from '../dom.js?v=2.9.3';
-import {timeline,weekOf,blockLinks} from '../study-core.js?v=2.9.3';
-import {dateFor,offsetDay} from '../journal-core.js?v=2.9.3';
-import {fitPages} from '../fit-pages.js?v=2.9.3';
-import {timer} from '../timer.js?v=2.9.3';
-import {state,dayKey,events} from '../store.js?v=2.9.3';
-import {put,remove,uid} from '../db.js?v=2.9.3';
-import {afterChange,moduleOptions} from './shared.js?v=2.9.3';
-import {glyph,tool,add,heading,text,blank,color,pagedList,deadlines,redraw,study,dateText} from './study.js?v=2.9.3';
+import {h,button,inputDialog} from '../dom.js?v=2.9.4';
+import {timeline,weekOf,blockLinks} from '../study-core.js?v=2.9.4';
+import {dateFor,offsetDay} from '../journal-core.js?v=2.9.4';
+import {fitPages} from '../fit-pages.js?v=2.9.4';
+import {timer} from '../timer.js?v=2.9.4';
+import {state,dayKey,events} from '../store.js?v=2.9.4';
+import {put,remove,uid} from '../db.js?v=2.9.4';
+import {afterChange,moduleOptions} from './shared.js?v=2.9.4';
+import {glyph,tool,add,heading,text,blank,color,pagedList,deadlines,redraw,study,dateText} from './study.js?v=2.9.4';
 
 let selected='',section='Schedule',agendaAnchor='';
 function duration(minutes){

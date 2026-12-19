@@ -1,4 +1,4 @@
-import {viewPresentation} from './navigation.js?v=2.9.3';
+import {viewPresentation} from './navigation.js?v=2.9.4';
 export const routes=['planner','modules','timer','tasks','stats','notes','journal','sounds','scenes','pip','together'];
 // The walkthrough visits screens without adding history entries or replacing an invite URL.
 let tourRoute;

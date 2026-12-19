@@ -1,7 +1,7 @@
-import {h,button,dialog} from './dom.js?v=2.9.3';
-import {events} from './store.js?v=2.9.3';
-import {running} from './timer.js?v=2.9.3';
-import {loopGesture} from './pip-gestures.js?v=2.9.3';
+import {h,button,dialog} from './dom.js?v=2.9.4';
+import {events} from './store.js?v=2.9.4';
+import {running} from './timer.js?v=2.9.4';
+import {loopGesture} from './pip-gestures.js?v=2.9.4';
 
 const designs={pip:'Pip',comet:'Comet',system:'System'};
 const root=document.documentElement;

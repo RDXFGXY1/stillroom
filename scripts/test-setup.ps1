@@ -8,7 +8,8 @@ $shortcut=Join-Path ([Environment]::GetFolderPath('StartMenu')) $(if($IsolatedId
 if(Test-Path $shortcut){throw 'An existing Stillroom Start menu shortcut is present. The isolated test will not replace it.'}
 $runKey='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $startupBefore=(Get-ItemProperty $runKey -Name Stillroom -ErrorAction SilentlyContinue).Stillroom
-$version=(Get-Content (Join-Path $project 'manifest.json') -Raw|ConvertFrom-Json).version
+$version=(Get-Content (Join-Path $project 'launcher/VERSION') -Raw).Trim()
+$webVersion=(Get-Content (Join-Path $project 'web-update.json') -Raw|ConvertFrom-Json).version
 $name='setup-'+[guid]::NewGuid().ToString('N')
 $testRoot=Join-Path $project ('dist/'+$name)
 $install=Join-Path $testRoot 'app'
@@ -56,7 +57,7 @@ try{
     $env:LOCALAPPDATA=$oldLocal
     $health=$null
     for($attempt=0;$attempt -lt 20;$attempt++){try{$health=Invoke-RestMethod 'http://127.0.0.1:4189/_stillroom/health';break}catch{Start-Sleep -Milliseconds 250}}
-    if($health.version -ne $version -or $health.launcher_version -ne $version){throw 'Installed app did not start with the expected version.'}
+    if($health.version -ne $webVersion -or $health.launcher_version -ne $version){throw 'Installed app did not start with the expected version.'}
     $bootstrap=Invoke-RestMethod 'http://127.0.0.1:4189/update-config.json'
     if($bootstrap.together.apiBase -ne 'https://stillroom-together.stillroom-together-server.workers.dev'){throw 'Installed Together bootstrap is missing'}
     $motion=Invoke-WebRequest 'http://127.0.0.1:4189/js/motion.js'

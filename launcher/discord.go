@@ -57,11 +57,11 @@ type discordService struct {
 var discordID = regexp.MustCompile(`^[0-9]{17,22}$`)
 var discordTabID = regexp.MustCompile(`^[a-zA-Z0-9-]{1,64}$`)
 
-// Set this public Application ID once for releases so users only need to opt in.
+// Public application ID for the desktop app.
 // It is an identifier, never a Discord bot token or client secret.
 var discordApplicationID = "1580231939720486964"
 
-const discordWebsiteURL = "https://rdxfgxy1.github.io/stillroom/"
+const discordWebsiteURL = "https://stillroom.nullstudio.org/"
 
 func validDiscordTimer(t discordTimer, now time.Time) bool {
 	if t.Mode != "focus" && t.Mode != "short" && t.Mode != "long" && t.Mode != "stopwatch" {
@@ -80,7 +80,7 @@ func presenceFor(t discordTimer, now time.Time) *discordActivity {
 	details := map[string]string{"focus": "Focus session", "short": "Short break", "long": "Long break", "stopwatch": "Stopwatch"}[t.Mode]
 	a := &discordActivity{
 		Details: details, State: "Paused",
-		Buttons: []discordButton{{Label: "Get Stillroom", URL: discordWebsiteURL}},
+		Buttons: []discordButton{{Label: "Get started", URL: discordWebsiteURL}},
 		Assets:  discordAssets{LargeImage: discordWebsiteURL + "assets/icon.png", LargeText: "Stillroom — a little space to focus"},
 	}
 	if !t.Running {
@@ -114,7 +114,9 @@ func newDiscordServiceForApp(file, applicationID string) *discordService {
 		d.applicationID = applicationID
 	}
 	if file != "" {
-		if b, err := os.ReadFile(file); err == nil && len(b) < 4096 {
+		if b, err := os.ReadFile(file); errors.Is(err, os.ErrNotExist) {
+			d.config.Enabled = d.applicationID != ""
+		} else if err == nil && len(b) < 4096 {
 			var c discordConfig
 			if json.Unmarshal(b, &c) == nil {
 				d.config = c

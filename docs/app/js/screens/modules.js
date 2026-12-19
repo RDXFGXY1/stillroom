@@ -1,12 +1,12 @@
-import {h,button,confirmAction,timeLabel} from '../dom.js?v=2.9.3';
-import {state,dayKey} from '../store.js?v=2.9.3';
-import {timer} from '../timer.js?v=2.9.3';
-import {transact} from '../db.js?v=2.9.3';
-import {editModule,afterChange} from './shared.js?v=2.9.3';
-import {daysUntil,focusFor,weekOf} from '../study-core.js?v=2.9.3';
-import {moduleProgress,moduleTasks} from '../module-core.js?v=2.9.3';
-import {fitPages} from '../fit-pages.js?v=2.9.3';
-import {add,blank,color,dateText,glyph,tool,study,progressRing} from './study.js?v=2.9.3';
+import {h,button,confirmAction,timeLabel} from '../dom.js?v=2.9.4';
+import {state,dayKey} from '../store.js?v=2.9.4';
+import {timer} from '../timer.js?v=2.9.4';
+import {transact} from '../db.js?v=2.9.4';
+import {editModule,afterChange} from './shared.js?v=2.9.4';
+import {daysUntil,focusFor,weekOf} from '../study-core.js?v=2.9.4';
+import {moduleProgress,moduleTasks} from '../module-core.js?v=2.9.4';
+import {fitPages} from '../fit-pages.js?v=2.9.4';
+import {add,blank,color,dateText,glyph,tool,study,progressRing} from './study.js?v=2.9.4';
 
 let lastOpened='',filter='All',order='Exam date',query='';
 function deleteModule(module){

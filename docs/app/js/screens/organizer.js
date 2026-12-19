@@ -1,12 +1,12 @@
-import {h,button,link,dialog,field,confirmAction,toast} from '../dom.js?v=2.9.3';
-import {state,stepsFor,refresh,dayKey} from '../store.js?v=2.9.3';
-import {put,transact,uid} from '../db.js?v=2.9.3';
-import {running,timer,selectTask} from '../timer.js?v=2.9.3';
-import {afterChange,toggleTask,stepRow,editStep,deleteTask,moduleOptions} from './shared.js?v=2.9.3';
-import {taskLocation,folderLabel} from '../module-core.js?v=2.9.3';
-import {organizerRecords,folderRemoval} from '../organizer-core.js?v=2.9.3';
-import {fitPages} from '../fit-pages.js?v=2.9.3';
-import {add,blank,color,dateText,glyph,heading,pagedList,redraw,text,tool,progressRing} from './study.js?v=2.9.3';
+import {h,button,link,dialog,field,confirmAction,toast} from '../dom.js?v=2.9.4';
+import {state,stepsFor,refresh,dayKey} from '../store.js?v=2.9.4';
+import {put,transact,uid} from '../db.js?v=2.9.4';
+import {running,timer,selectTask} from '../timer.js?v=2.9.4';
+import {afterChange,toggleTask,stepRow,editStep,deleteTask,moduleOptions} from './shared.js?v=2.9.4';
+import {taskLocation,folderLabel} from '../module-core.js?v=2.9.4';
+import {organizerRecords,folderRemoval} from '../organizer-core.js?v=2.9.4';
+import {fitPages} from '../fit-pages.js?v=2.9.4';
+import {add,blank,color,dateText,glyph,heading,pagedList,redraw,text,tool,progressRing} from './study.js?v=2.9.4';
 
 const views={notes:{folder:'all',query:'',sort:'newest'},tasks:{folder:'all',query:'',sort:'newest',status:'all'}};
 const paths={folder:'M3 5h6l2 2h10v12H3z',note:'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6',search:'M10 3a7 7 0 1 0 0 14a7 7 0 0 0 0-14 M15 15l6 6',plus:'M12 5v14 M5 12h14',pin:'M8 3h8l-1 7 4 4H5l4-4z M12 14v7',edit:'M4 16l12-12 4 4L8 20H4z',close:'M5 5l14 14 M19 5L5 19',calendar:'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16',arrow:'M4 12h16 M14 6l6 6-6 6'};

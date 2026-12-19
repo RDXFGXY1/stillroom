@@ -1,7 +1,7 @@
-import {h,button} from './dom.js?v=2.9.3';
-import {character} from './pip-companion.js?v=2.9.3';
-import {running} from './timer.js?v=2.9.3';
-import {setTourRoute} from './router.js?v=2.9.3';
+import {h,button} from './dom.js?v=2.9.4';
+import {character} from './pip-companion.js?v=2.9.4';
+import {running} from './timer.js?v=2.9.4';
+import {setTourRoute} from './router.js?v=2.9.4';
 
 const key='stillroom-live-guide';
 const example={

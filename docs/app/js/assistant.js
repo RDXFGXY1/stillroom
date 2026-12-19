@@ -1,11 +1,11 @@
-import {h,button,inputDialog,toast,confirmAction} from './dom.js?v=2.9.3';
-import {state,events,dayKey} from './store.js?v=2.9.3';
-import {uid} from './db.js?v=2.9.3';
-import {timer,running} from './timer.js?v=2.9.3';
-import {glyph,study,dateText} from './screens/study.js?v=2.9.3';
-import {agenda,defaults,pending,studyList,planText} from './assistant-core.js?v=2.9.3';
-import {pipAI} from './pip-ai.js?v=2.9.3';
-import {character,initCompanion} from './pip-companion.js?v=2.9.3';
+import {h,button,inputDialog,toast,confirmAction} from './dom.js?v=2.9.4';
+import {state,events,dayKey} from './store.js?v=2.9.4';
+import {uid} from './db.js?v=2.9.4';
+import {timer,running} from './timer.js?v=2.9.4';
+import {glyph,study,dateText} from './screens/study.js?v=2.9.4';
+import {agenda,defaults,pending,studyList,planText} from './assistant-core.js?v=2.9.4';
+import {pipAI} from './pip-ai.js?v=2.9.4';
+import {character,initCompanion} from './pip-companion.js?v=2.9.4';
 
 const store='stillroom-pip-assistant';
 const face=()=>h('img',{class:'pip-face',src:'assets/pip-happy.svg',alt:''});

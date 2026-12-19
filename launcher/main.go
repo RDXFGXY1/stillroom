@@ -41,7 +41,7 @@ func main() {
 		showError(err.Error())
 		os.Exit(1)
 	}
-	local, err := startServer(folder, *port)
+	local, err := startServer(folder, *port, *assets == "" && !*headless)
 	if err != nil {
 		if runningAt(addressFor(*port)) {
 			if !*noBrowser && !*startHidden {
@@ -86,5 +86,5 @@ func main() {
 	if *assets != "" {
 		explicitAssets = folder
 	}
-	runWindow(local.URL, folder, open, windowOptions{AutoOpen: !*noBrowser && !*startHidden, StartHidden: *startHidden, Executable: executable, ExplicitAssets: explicitAssets, Port: *port})
+	runWindow(local.URL, folder, open, windowOptions{web: local.web, AutoOpen: !*noBrowser && !*startHidden, StartHidden: *startHidden, Executable: executable, ExplicitAssets: explicitAssets, Port: *port})
 }

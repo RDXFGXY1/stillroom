@@ -1,8 +1,8 @@
-import {initTimerMusic} from './timer-music.js?v=2.9.3';
-import {h,button} from './dom.js?v=2.9.3';
-import {musicIcon as icon} from './music-icons.js?v=2.9.3';
-import {musicTime,musicTitle} from './music-core.js?v=2.9.3';
-import {music,musicEvents,currentMusic,isMusicPlaying,isFavorite,toggleMusic,nextMusic,previousMusic,favoriteMusic,stopMusic} from './windows-music.js?v=2.9.3';
+import {initTimerMusic} from './timer-music.js?v=2.9.4';
+import {h,button} from './dom.js?v=2.9.4';
+import {musicIcon as icon} from './music-icons.js?v=2.9.4';
+import {musicTime,musicTitle} from './music-core.js?v=2.9.4';
+import {music,musicEvents,currentMusic,isMusicPlaying,isFavorite,toggleMusic,nextMusic,previousMusic,favoriteMusic,stopMusic} from './windows-music.js?v=2.9.4';
 let player,paintMini,paintTimer;
 export function syncMusicMini(){paintMini?.();paintTimer?.();}
 export async function initMusicMini(){

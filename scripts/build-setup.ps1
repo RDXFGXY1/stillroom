@@ -8,7 +8,8 @@ if(!$Compiler){
 if(!$Compiler){throw 'Inno Setup 6.6 or later is required. Install it from https://jrsoftware.org/isdl.php.'}
 $portable=Join-Path $project 'dist/Stillroom-Windows-x64.zip'
 if(!(Test-Path $portable)){throw 'Build the Windows portable package first with scripts/build-launcher.ps1.'}
-$version=(Get-Content (Join-Path $project 'manifest.json') -Raw|ConvertFrom-Json).version
+$version=(Get-Content (Join-Path $project 'launcher/VERSION') -Raw).Trim()
+$webVersion=(Get-Content (Join-Path $project 'web-update.json') -Raw|ConvertFrom-Json).version
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip=[System.IO.Compression.ZipFile]::OpenRead($portable)
 try{
@@ -16,7 +17,7 @@ try{
     if(!$entry){throw 'The portable package has no app manifest.'}
     $reader=[System.IO.StreamReader]::new($entry.Open())
     try{$packagedVersion=($reader.ReadToEnd()|ConvertFrom-Json).version}finally{$reader.Dispose()}
-    if($packagedVersion -ne $version){throw 'The portable package version is stale. Rebuild it before compiling setup.'}
+    if($packagedVersion -ne $webVersion){throw 'The portable package version is stale. Rebuild it before compiling setup.'}
     if(@($zip.Entries|Where-Object {$_.FullName -like 'site/wallpapers/*.mp4'}).Count -ne 15){throw 'Setup requires the complete portable package with all 15 video scenes.'}
 }finally{$zip.Dispose()}
 $hash=(Get-FileHash -LiteralPath $portable -Algorithm SHA256).Hash.ToLowerInvariant()

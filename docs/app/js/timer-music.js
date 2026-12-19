@@ -1,12 +1,12 @@
-import {h,button,link} from './dom.js?v=2.9.3';
-import {musicIcon as icon} from './music-icons.js?v=2.9.3';
-import {setting,setSetting} from './db.js?v=2.9.3';
-import {musicTitle,musicTime} from './music-core.js?v=2.9.3';
-import {music,currentMusic,musicEvents,isMusicPlaying,isFavorite,favoriteMusic,previousMusic,nextMusic,stopMusic,toggleMusic,playMusicRadio,musicVolume} from './windows-music.js?v=2.9.3';
-import {audioEvents,nowPlaying,sourceType,playing,stations,playRadio,stopAudio,toggleAudio,setVolume,volume} from './audio.js?v=2.9.3';
-import {listening,listeningEvents,toggleStation} from './listening.js?v=2.9.3';
-import {coverFor} from './screens/discover.js?v=2.9.3';
-import {soundscapes,mixSound} from './soundscapes.js?v=2.9.3';
+import {h,button,link} from './dom.js?v=2.9.4';
+import {musicIcon as icon} from './music-icons.js?v=2.9.4';
+import {setting,setSetting} from './db.js?v=2.9.4';
+import {musicTitle,musicTime} from './music-core.js?v=2.9.4';
+import {music,currentMusic,musicEvents,isMusicPlaying,isFavorite,favoriteMusic,previousMusic,nextMusic,stopMusic,toggleMusic,playMusicRadio,musicVolume} from './windows-music.js?v=2.9.4';
+import {audioEvents,nowPlaying,sourceType,playing,stations,playRadio,stopAudio,toggleAudio,setVolume,volume} from './audio.js?v=2.9.4';
+import {listening,listeningEvents,toggleStation} from './listening.js?v=2.9.4';
+import {coverFor} from './screens/discover.js?v=2.9.4';
+import {soundscapes,mixSound} from './soundscapes.js?v=2.9.4';
 
 function control(name,label,action){
   return button(icon(name),action,'mix-control',{'aria-label':label,title:label});
