@@ -6,7 +6,7 @@
   "workers_dev": true,
   "vars": {
     "ALLOWED_ORIGINS": "https://rdxfgxy1.github.io,http://127.0.0.1:4174,http://127.0.0.1:4175,http://127.0.0.1:4176,http://127.0.0.1:4195,http://localhost:4195",
-    "CLIENT_ORIGINS": "https://stillroom-bey.pages.dev,http://stillroom.localhost:4175,http://127.0.0.1:8000,http://localhost:8000",
+    "CLIENT_ORIGINS": "https://stillroom.nullstudio.org,https://stillroom-bey.pages.dev,http://stillroom.localhost:4175,http://127.0.0.1:8000,http://localhost:8000",
     "WEB_APP_URL": "https://stillroom-bey.pages.dev/app/",
     "ALLOW_EXTENSION_ORIGINS": "true"
   },
