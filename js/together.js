@@ -154,22 +154,29 @@ function accessDialog(){
   h('div',{class:'actions'},button(together.room?'Open workspace':'Solo study',()=>{close();transition(()=>location.hash='#timer');},'soft'),button('Sign out',async()=>{close();await logout();},'soft'))));
 }
 async function loadIdentity(){if(together.authReady)return;together.authReady=true;if(token()){try{together.user=(await api('/me')).user;}catch(error){together.authReady=false;throw error;}}}
+// Launch once per Activity frame. Navigating back or leaving must never start a new session.
+let launchState='idle',launchError='';
+async function joinActivity(){
+ if(launchState==='joining'||activitySession)return;
+ const startHash=location.hash;
+ launchState='joining';launchError='';
+ try{
+  const client=await discordClient();
+  activitySession=await client.join(api);
+  together.user=activitySession.user;
+  together.authReady=true;
+  const target=roomPath(activitySession.roomId);
+  if(location.hash===startHash&&location.hash!==target)location.replace(target);
+ }catch(error){
+  launchError=error.status?error.message:'Discord couldn’t connect. Check your permissions and try again.';
+ }finally{
+  launchState='finished';
+  if(location.hash===startHash)rerender();
+ }
+}
 function discordEntry(message=''){
- const status=h('p',{role:'status',class:'muted'},message);
- const join=button('Join with Discord',async()=>{
-  join.disabled=true;status.textContent='Connecting to Discord…';
-  try{
-   const client=await discordClient();
-   activitySession=await client.join(api);
-   together.user=activitySession.user;
-   together.authReady=true;
-   if(location.hash===roomPath(activitySession.roomId))rerender();
-   else location.replace(roomPath(activitySession.roomId));
-  }catch(error){
-   status.textContent=error.status?error.message:'Could not connect. Reopen Stillroom inside Discord and try again.';
-   join.disabled=false;
-  }
- },'primary');
+ const status=h('p',{role:'status',class:'muted'},message||launchError);
+ const join=button(launchError?'Try again':'Rejoin room',()=>{joinActivity();rerender();},'primary');
  return h('section',{class:'together-entry glass'},
   h('span',{class:'eyebrow'},'STILLROOM TOGETHER · DISCORD'),
   h('h1',{},activitySession?'Your Discord study room':'Study with your friends'),
@@ -183,6 +190,8 @@ export async function togetherScreen(route){
  try{
   const requested=location.hash;await config();
   if(inActivity){
+   if(launchState==='idle')joinActivity();
+   if(launchState==='joining')return loading('Joining your Discord room…');
    if(!activitySession||route.id!=='room'||route.detail!==activitySession.roomId)return discordEntry();
   }else await loadIdentity();if(location.hash!==requested)return loading('Opening Rooms…');
   if(!together.apiBase)return gateScreen('Together is still being prepared. Please ask the beta owner when your invitation will be ready.');
@@ -294,9 +303,18 @@ async function control(action,extra={}){
  try{const result=await api('/rooms/'+id+'/control',{action,version:together.room.version,...extra});if(together.room?.id===id&&result.room.version>together.room.version){together.room=result.room;roomChanged();}}
  catch(error){if(error.status===409&&together.room?.id===id){const packet=await api('/rooms/'+id);if(together.room?.id===id){applyPacket(packet);roomChanged();}}throw error;}
 }
+function activityToolbar(){
+ const status=together.connected?'Connected':'Reconnecting…';
+ return h('div',{class:'together-room-label activity-toolbar'},
+  button([h('span',{class:'activity-dot','data-online':String(together.connected),'aria-label':status,role:'img'}),
+   h('span',{},together.connected?'Study room':status),togetherIcon('down')],
+   ()=>location.hash='#together','room-menu',{title:'Discord study room · '+status}),
+  button([togetherIcon('trophy'),h('span',{},'Leaderboard')],()=>openSocial('board'),'room-rank',{'aria-label':'Leaderboard',title:'Leaderboard'}),
+  button([togetherIcon('exit'),h('span',{},'Leave')],leaveRoom,'room-exit',{'aria-label':'Leave room',title:'Leave room'}));
+}
 function liveScreen(){
  const room=together.room,host=room.hostId===together.user.id,online=together.members.filter(m=>m.online),modeName={focus:'Focus',short:'Short break',long:'Long break',stopwatch:'Stopwatch'}[room.mode];
- return h('div',{class:'timer-layout together-live'},h('section',{class:'timer-hero','aria-label':'Shared study timer'},h('div',{class:'together-room-label'},button(room.name+' ⌄',()=>location.hash='#together','small soft',{title:'Browse rooms'}),h('span',{class:'together-connection',role:'status'},together.connected?'Shared timer':'Reconnecting…'),inActivity&&button('Leaderboard',()=>openSocial('board'),'small soft'),button('Leave room',leaveRoom,'room-leave')),h('div',{class:'mode-tabs',role:'group','aria-label':'Shared timer modes'},[['focus','Focus'],['short','Short break'],['long','Long break'],['stopwatch','Stopwatch']].map(([mode,label])=>button(label,()=>control('mode',{mode}),room.mode===mode?'active':'',{'aria-pressed':String(room.mode===mode),disabled:!host||!together.connected}))),h('p',{class:'fullscreen-session'},`${room.name} · ${modeName}`),h('div',{class:'clock',role:'timer','data-together-clock':true,'aria-label':'Shared time remaining'},formatTime(sharedSeconds(room,offset),room.mode==='stopwatch')),h('div',{class:'current-task'},h('span',{class:'current-task-title'},room.mode==='focus'||room.mode==='stopwatch'?'A little focus. A little company.':'A little room to breathe.')),h('div',{class:'timer-actions'},button('Reset',()=>control('reset'),'soft',{disabled:!host||!together.connected}),button(room.running?'Pause together':'Start together',()=>control(together.room.running?'pause':'start'),'primary timer-toggle',{'data-together-toggle':true,disabled:!host||!together.connected}),button('Skip',()=>control('mode',{mode:room.mode==='focus'?'short':'focus'}),'soft',{disabled:!host||!together.connected})),h('div',{class:'room-plan',role:'group','aria-label':'Shared study plan'},
+ return h('div',{class:'timer-layout together-live'+(inActivity?' discord-live':'')},h('section',{class:'timer-hero','aria-label':'Shared study timer'},inActivity?activityToolbar():(h('div',{class:'together-room-label'},button(room.name+' ⌄',()=>location.hash='#together','small soft',{title:'Browse rooms'}),h('span',{class:'together-connection',role:'status'},together.connected?'Shared timer':'Reconnecting…'),button('Leave room',leaveRoom,'room-leave'))),h('div',{class:'mode-tabs',role:'group','aria-label':'Shared timer modes'},[['focus','Focus'],['short','Short break'],['long','Long break'],['stopwatch','Stopwatch']].map(([mode,label])=>button(label,()=>control('mode',{mode}),room.mode===mode?'active':'',{'aria-pressed':String(room.mode===mode),disabled:!host||!together.connected}))),h('p',{class:'fullscreen-session'},`${room.name} · ${modeName}`),h('div',{class:'clock',role:'timer','data-together-clock':true,'aria-label':'Shared time remaining'},formatTime(sharedSeconds(room,offset),room.mode==='stopwatch')),h('div',{class:'current-task'},h('span',{class:'current-task-title'},room.mode==='focus'||room.mode==='stopwatch'?'A little focus. A little company.':'A little room to breathe.')),h('div',{class:'timer-actions'},button('Reset',()=>control('reset'),'soft',{disabled:!host||!together.connected}),button(room.running?'Pause together':'Start together',()=>control(together.room.running?'pause':'start'),'primary timer-toggle',{'data-together-toggle':true,disabled:!host||!together.connected}),button('Skip',()=>control('mode',{mode:room.mode==='focus'?'short':'focus'}),'soft',{disabled:!host||!together.connected})),h('div',{class:'room-plan',role:'group','aria-label':'Shared study plan'},
   [25,50].map(minutes=>button(minutes+' / '+minutes/5+' min',()=>control('plan',{minutes}),'',{'aria-pressed':String(room.focusMinutes===minutes),disabled:!host||!together.connected||room.focusMinutes===minutes}))),
   button(h('span',{class:'together-company'},h('span',{class:'together-avatar-stack'},[...together.members].sort((a,b)=>Number(b.online)-Number(a.online)).slice(0,5).map(avatar)),
    h('span',{},online.length+' online · View members')),peopleDialog,'together-company-button'),

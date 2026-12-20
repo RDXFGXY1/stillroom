@@ -129,3 +129,65 @@ body.together-mode .together-live .together-room-label>button:first-child {max-w
  .together-live .timer-hero .current-task {display:none}
  .together-live .timer-hero .together-company-button,.together-live .room-plan {margin-top:6px}
 }
+
+/* Discord Activity controls stay readable over both light and dark scenes. */
+#screen .discord-live .activity-toolbar {
+ display:inline-flex;align-items:center;justify-content:center;flex-wrap:nowrap;
+ gap:3px;padding:4px;border-radius:16px;background:rgba(26,21,31,.83);
+ border:1px solid #fff1db38;box-shadow:0 5px 18px #10081224;backdrop-filter:blur(20px)
+}
+#screen .discord-live .activity-toolbar button {
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ background:transparent;border:none;min-height:36px;padding:7px 12px;border-radius:11px;
+ font-size:13px;font-weight:500;line-height:1.25;color:#fff5ee;transition:background-color .18s
+}
+#screen .discord-live .activity-toolbar .room-menu {background:#ffffff10}
+#screen .discord-live .activity-toolbar button:hover {background:#ffffff1c}
+#screen .discord-live .activity-toolbar .room-exit {color:#ffb7ac}
+#screen .discord-live .activity-toolbar .room-exit:hover {background:#ff928520}
+.activity-toolbar svg.together-icon {width:16px;height:16px;flex:none}
+.activity-toolbar .room-menu svg {width:13px;opacity:.75}
+.activity-toolbar .room-rank svg {color:#ffd096}
+.activity-dot {width:7px;height:7px;background:#ffd190;border-radius:50%;box-shadow:0 0 0 3px #ffd1901a}
+.activity-dot[data-online=true] {background:#8ae0c5;box-shadow:0 0 0 3px #8ae0c51a}
+#screen .discord-live .timer-hero .timer-actions {
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ border:none;background:transparent;box-shadow:none;backdrop-filter:none;padding:0
+}
+#screen .discord-live .timer-hero .timer-actions button {
+ min-height:50px;border-radius:15px;box-shadow:0 4px 14px #160e1929;
+ border:1px solid #fff3df38;padding:0 clamp(14px,2vw,24px);font-weight:600
+}
+#screen .discord-live .timer-actions button.soft {background:#1d1821d9;backdrop-filter:blur(15px);color:#fff1e7}
+#screen .discord-live .timer-actions button.soft:hover:enabled {background:#453643}
+#screen .discord-live .timer-actions button.primary {background:#ffe3cd;color:#281b1b;min-width:min(41vw,185px)}
+#screen .discord-live .timer-actions button:disabled {opacity:.9}
+@media(max-width:480px){
+ #screen .discord-live .activity-toolbar button:not(.room-menu) span {display:none}
+ #screen .discord-live .timer-hero .timer-actions {gap:6px}
+ #screen .discord-live .timer-hero .timer-actions button {font-size:13px;min-height:44px;padding-inline:11px}
+}
+
+/* Keep both ends of the shared timer reachable inside short Activity frames. */
+#screen .discord-live .fullscreen-session {display:none}
+body.immersive #screen .discord-live .clock {
+ font-size:min(22vw,27dvh,260px);margin:clamp(6px,2dvh,24px) 0
+}
+body.immersive #screen .discord-live .clock.stopwatch,
+body.immersive #screen .discord-live .timer-hero:has(.mode-tabs button:last-child[aria-pressed=true]) .clock {
+ font-size:min(14vw,23dvh,200px)
+}
+@media(max-height:760px){
+ #screen .discord-live .timer-hero {padding-block:0}
+ #screen .discord-live .current-task {margin:0 0 12px;padding:4px 10px}
+ #screen .discord-live .together-host-hint {display:none}
+}
+@media(max-height:630px){
+ #screen .discord-live .current-task {display:none}
+ #screen .discord-live .timer-hero .clock {margin:6px 0;font-size:min(16vw,20dvh)}
+ #screen .discord-live .timer-hero .room-plan,#screen .discord-live .timer-hero .together-company-button {margin-top:6px}
+}
+@media(max-height:530px){
+ #screen .discord-live .timer-hero .together-company-button {display:none}
+ #screen .discord-live .timer-hero .timer-actions button {min-height:38px}
+}
