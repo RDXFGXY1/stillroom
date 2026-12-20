@@ -7,7 +7,7 @@ import {attachRoomChat,updateRoomChat,clearRoomChats,detachRoomChat} from './tog
 export {captureChatFocus,restoreChatFocus,syncRoomChatPortal} from './together-chat.js?v=2.9.4';
 
 export const inActivity=typeof window!=='undefined' && location.origin==='https://1584285450447622186.discordsays.com' && (window.parent!==window||!!window.opener);
-let activitySession,rankInterval;
+let activitySession,rankInterval,heartbeat,lastContact=0;
 function pulseRank(){
  if(!activitySession?.server||activitySession.ranked===false||!together.connected||!together.room)return;
  const session=activitySession;
@@ -15,7 +15,10 @@ function pulseRank(){
 }
 async function openSocial(tab){
  const client=await discordClient();
- if(activitySession)client.openSocial({h,dialog,button,toast},api,tab,activitySession);
+ if(activitySession)client.openSocial({h,dialog,button,toast,state:together,
+  finish:()=>{activitySession=null;together.user=null;clearRoomChats();leaveRoom();},
+  listening:client.listening,listen:()=>client.listen(together.room?.sound)
+ },api,tab,activitySession);
 }
 const discordClient=()=>import(new URL('../discord-activity.js',import.meta.url).href);
 const tokenKey='stillroom-together-session';
@@ -86,6 +89,7 @@ const roomPath=id=>'#together/room/'+id;
 const viewingRoom=()=>!!together.room&&location.hash===roomPath(together.room.id);
 function endSession(){
  clearInterval(rankInterval);
+ if(inActivity)discordClient().then(c=>c.mute()).catch(()=>{});
  document.querySelector('dialog.sr-social')?.close();
  roomRequest++;
  disconnect();
@@ -103,6 +107,7 @@ function leaveRoom(){
  else location.replace('#together');
 }
 function resumeRoom(){
+ if(inActivity&&connection&&Date.now()-lastContact>45000)disconnect();
  if(together.room&&!connection&&!connecting)connect(together.room.id);
 }
 function syncReturn(){
@@ -127,6 +132,7 @@ function updateReturnClock(bar){
 }
 // Incoming packets must never replace an editor or form on another screen.
 function roomChanged(){
+ together.refreshStudio?.();
  refreshPeople?.();
  if(viewingRoom())rerender();
  else syncReturn();
@@ -183,7 +189,7 @@ function discordEntry(message=''){
   h('p',{class:'muted'},activitySession?'One shared timer. Invite friends directly from Discord.':'Study on a shared timer and talk in Discord. Stillroom saves your Discord ID and display name. Your notes and tasks stay on this device.'),
   h('div',{class:'actions wrap'},...(activitySession?[
    button(message?'Retry connection':'Return to room',()=>{if(location.hash===roomPath(activitySession.roomId))rerender();else location.hash=roomPath(activitySession.roomId);},'primary'),
-   button('Leaderboard',()=>openSocial('board'),'soft'),button('Invite friends',inviteDialog,'soft'),button('Leave room',leaveRoom,'soft')
+   button('Leaderboard',()=>openSocial('board'),'soft'),button('Invite friends',inviteDialog,'soft'),button('Privacy & data',()=>openSocial('privacy'),'soft'),button('Leave room',leaveRoom,'soft')
   ]:[join])),status);
 }
 export async function togetherScreen(route){
@@ -322,6 +328,10 @@ h('p',{class:'together-host-hint'},host?"You're the host · One timer for everyo
 function liveRoom(){
  if(inActivity){
   const screen=liveScreen();
+  const peers=together.members.filter(m=>m.online);
+  screen.append(button([peers.slice(0,3).map(m=>h('img',{src:'icon-128.png',class:'pip-'+(m.pip||'classic'),alt:'',title:m.name})),
+    !peers.length&&h('img',{src:'icon-128.png',alt:''}),h('span',{},peers.length>3?'+'+(peers.length-3):'Room')],
+   ()=>openSocial('studio'),'pip-group',{title:'Room controls and Pip','aria-label':'Room controls and Pip','aria-haspopup':'dialog'}));
   screen.append(button([togetherIcon('trophy'),h('span',{},'Leaderboard')],
    ()=>openSocial('board'),'room-rank',{'aria-label':'Leaderboard','aria-haspopup':'dialog',title:'Leaderboard'}));
   return screen;
@@ -329,16 +339,34 @@ function liveRoom(){
  const id=together.room.id;
  return attachRoomChat(liveScreen(),{roomId:id,userId:together.user.id,connected:together.connected,send:message=>api('/rooms/'+id+'/chat',message)});
 }
-function applyPacket(packet){if(!packet.room)return;if(together.room?.id!==packet.room.id||packet.room.version>=together.room.version)together.room=packet.room;together.members=packet.members||together.members;if(!inActivity&&Array.isArray(packet.chat))updateRoomChat(packet.room.id,packet.chat,together.user?.id||'',{history:true});}
-function disconnect(){connecting=false;connectionId++;clearTimeout(retryTimer);if(connection){connection.onclose=null;connection.close();connection=null;}together.connected=false;}
+function applyPacket(packet){if(!packet.room)return;
+ if(inActivity&&packet.room.sound!==together.room?.sound)discordClient().then(client=>client.sound(packet.room.sound));if(together.room?.id!==packet.room.id||packet.room.version>=together.room.version)together.room=packet.room;together.members=packet.members||together.members;if(!inActivity&&Array.isArray(packet.chat))updateRoomChat(packet.room.id,packet.chat,together.user?.id||'',{history:true});}
+function disconnect(){clearInterval(heartbeat);connecting=false;connectionId++;clearTimeout(retryTimer);if(connection){connection.onclose=null;connection.close();connection=null;}together.connected=false;}
 async function connect(id){
  disconnect();connecting=true;const ticketId=connectionId;
  try{const {ticket}=await api('/rooms/'+id+'/socket-ticket',{});if(ticketId!==connectionId||together.room?.id!==id)return;const url=new URL(together.apiBase);url.protocol=url.protocol==='https:'?'wss:':'ws:';url.pathname=(inActivity?'/api/discord/rooms/':'/api/rooms/')+id+'/socket';url.searchParams.set('ticket',ticket);const ws=new WebSocket(url);connection=ws;connecting=false;
  ws.onopen=()=>{if(ticketId!==connectionId)return;together.connected=true;together.error='';retries=0;
+ if(inActivity){
+  lastContact=Date.now();
+  clearInterval(heartbeat);
+  heartbeat=setInterval(()=>{
+   if(ticketId!==connectionId||document.hidden)return;
+   if(Date.now()-lastContact>55000){connect(id);return;}
+   if(ws.readyState===1)ws.send('ping');
+  },20000);
+ }
  if(activitySession?.server){clearInterval(rankInterval);pulseRank();rankInterval=setInterval(pulseRank,30000);}
  roomChanged();};
- ws.onmessage=event=>{if(ticketId!==connectionId)return;try{const packet=JSON.parse(event.data);if(!inActivity&&packet.type==='chat'){if(packet.roomId===id)updateRoomChat(id,[packet.message],together.user?.id||'');}else if(packet.type==='state'){if(packet.room?.id!==id)return;const before=JSON.stringify([together.room?.version,together.members]);if(inActivity&&packet.room.version!==together.room?.version)pulseRank();applyPacket(packet);if(JSON.stringify([together.room?.version,together.members])!==before)roomChanged();else updateTogetherClocks();}}catch{}};
- ws.onclose=()=>{if(ticketId!==connectionId)return;connection=null;together.connected=false;roomChanged();retryTimer=setTimeout(()=>connect(id).catch(()=>{}),Math.min(30000,1000*2**Math.min(5,retries++))+Math.random()*300);};ws.onerror=()=>{if(ticketId!==connectionId)return;together.error='The room connection was interrupted. Reconnecting…';};
+ ws.onmessage=event=>{if(ticketId!==connectionId)return;lastContact=Date.now();if(event.data==='pong')return;
+ try{const packet=JSON.parse(event.data);
+ if(packet.type==='retry'){
+  together.connected=false;together.error='Discord is reconnecting. Your timer is still here.';roomChanged();
+  clearTimeout(retryTimer);
+  retryTimer=setTimeout(()=>{if(ticketId===connectionId)connect(id);},5500+Math.random()*1500);return;
+ }
+ if(packet.type==='state'&&!together.connected){clearTimeout(retryTimer);together.connected=true;together.error='';roomChanged();}
+ if(!inActivity&&packet.type==='chat'){if(packet.roomId===id)updateRoomChat(id,[packet.message],together.user?.id||'');}else if(packet.type==='state'){if(packet.room?.id!==id)return;const before=JSON.stringify([together.room?.version,together.room?.sound,together.room?.counts,together.members]);if(inActivity&&packet.room.version!==together.room?.version)pulseRank();applyPacket(packet);if(JSON.stringify([together.room?.version,together.room?.sound,together.room?.counts,together.members])!==before)roomChanged();else updateTogetherClocks();}}catch{}};
+ ws.onclose=()=>{if(ticketId!==connectionId)return;connection=null;clearInterval(heartbeat);together.connected=false;roomChanged();retryTimer=setTimeout(()=>connect(id).catch(()=>{}),Math.min(30000,1000*2**Math.min(5,retries++))+Math.random()*300);};ws.onerror=()=>{if(ticketId!==connectionId)return;together.error='The room connection was interrupted. Reconnecting…';};
  }catch(error){if(ticketId===connectionId){connecting=false;connection=null;together.connected=false;together.error=error.message;roomChanged();if(error.status!==401&&error.status!==403)retryTimer=setTimeout(()=>connect(id).catch(()=>{}),Math.min(30000,1000*2**Math.min(5,retries++)));}}
 }
 export function updateTogetherClocks(){if(!together.room)return;if(!viewingRoom()){const bar=document.querySelector('.room-return');if(bar)updateReturnClock(bar);return;}const value=sharedSeconds(together.room,offset);document.querySelectorAll('[data-together-clock]').forEach(node=>renderMotionClock(node,formatTime(value,together.room.mode==='stopwatch'),{elapsed:together.room.mode==='stopwatch'}));document.querySelectorAll('[data-together-toggle]').forEach(node=>node.textContent=together.room.running?'Pause together':'Start together');document.title=`${formatTime(value)} · Stillroom Together`;}

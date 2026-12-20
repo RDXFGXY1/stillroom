@@ -1,3 +1,4 @@
+import {limit,roster,roomAction,visibleRoom} from './activity.js';
 import {initRanks,ranks,monday} from './rank.js';
 import {activityOrigin, exchange, identity, participants, authorizeRoom} from './discord.js';
 import {allowedOrigin} from './origin.js';
@@ -7,12 +8,48 @@ import {ApiError,requireValue,text,username,password,json,body,digest,randomToke
 import {initChatTables,readRoomChat,saveRoomChat} from './chat-store.js';
 
 const SESSION_MS=12*60*60*1000;
-function accounts(env){return env.ACCOUNTS.get(env.ACCOUNTS.idFromName('stillroom-accounts-v1'));}
+function accounts(env,key='stillroom-accounts-v1'){return env.ACCOUNTS.get(env.ACCOUNTS.idFromName(key));}
+// Finish the existing UTC leaderboard week in its original database.
+function board(env,guild){
+ return Date.now()<Number(env.BOARD_SHARD_FROM??Date.UTC(2026,11,21))?accounts(env):accounts(env,'board:'+guild);
+}
+async function verified(env,sessionHash){
+ const session=await call(accounts(env),'/session',{sessionHash});
+ if(session.activityRoom){
+  const current=await call(accounts(env,'roster:'+session.activityRoom),'/roster',{instance:session.instance});
+  requireValue(current.ids.includes(session.discordId),401,'You left this Discord Activity.');
+  session.guild=current.guild;
+ }
+ return session;
+}
+async function manage(env,session,action){
+ const uid=session.user.id;
+ const profile=await call(accounts(env),'/profile',{uid,discordId:session.discordId});
+ const scores=[];
+ for(const guild of profile.guilds){
+  const entry=await call(board(env,guild),'/record',{uid,guild,action});
+  if(entry.week)scores.push(entry);
+ }
+ if(action==='export')return {profile:profile.user,discordId:session.discordId,scores};
+ const removed=await call(accounts(env),'/erase',{uid,discordId:session.discordId});
+ for(const id of removed.rooms)await call(roomStub(env,id,true),'/forget',{uid}).catch(()=>console.warn('Room cleanup deferred'));
+ return {deleted:true};
+}
 function roomStub(env,id,activity=false){requireValue(uuidPattern.test(id),400,'Invalid room.');return env.ROOMS.get(env.ROOMS.idFromName(activity?'discord:'+id:id));}
 async function call(stub,path,data={}){const response=await stub.fetch(new Request('https://internal'+path,{method:'POST',body:JSON.stringify(data)}));const result=await response.json();if(!response.ok)throw new ApiError(response.status,result.error||'The server could not complete this request.');return result;}
 function bearer(request){const match=/^Bearer ([a-f0-9]{64})$/.exec(request.headers.get('Authorization')||'');requireValue(match,401,'Please sign in.');return match[1];}
 
 export default {async fetch(request,env){
+ const start=Date.now();
+ const response=await serve(request,env);
+ const action=new URL(request.url).pathname.split('/').pop();
+ if(response.status>=400||Math.random()<.05)console.log(JSON.stringify({
+  event:'together',action:['token','session','socket','control','rank','leave','social','account'].includes(action)?action:'other',
+  status:response.status,ms:Date.now()-start
+ }));
+ return response;
+}};
+async function serve(request,env){
  const origin=request.headers.get('Origin'),url=new URL(request.url),activity=url.pathname.startsWith('/api/discord/'),originEnabled=activity?(!origin||origin===activityOrigin):allowedOrigin(origin,env,{owner:url.pathname.startsWith('/api/admin/')});
  const cors={'Vary':'Origin','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Max-Age':'600','X-Content-Type-Options':'nosniff'};
  if(origin&&originEnabled)cors['Access-Control-Allow-Origin']=origin;
@@ -26,9 +63,11 @@ export default {async fetch(request,env){
    if(url.pathname==='/api/discord/token'||url.pathname==='/api/discord/session'){
     requireValue(request.method==='POST',405,'Use POST.');
     const data=await body(request);
-    await call(accounts(env),'/discord/rate',{ip:await digest(request.headers.get('CF-Connecting-IP')||'local')});
+    const ip=await digest(request.headers.get('CF-Connecting-IP')||'local');
+    await call(accounts(env,'limits:'+ip.slice(0,2)),'/discord/rate',{ip});
     if(url.pathname.endsWith('/token'))return json(await exchange(env,data.code),200,cors);
     const profile=await identity(env,data.accessToken,data.instance);
+    await call(accounts(env,'roster:'+profile.roomId),'/invalidate');
     const session=await call(accounts(env),'/discord/register',profile);
     const actor={id:session.user.id,name:session.user.name};
     await call(roomStub(env,profile.roomId,true),'/activity-join',{id:profile.roomId,actor});
@@ -49,13 +88,27 @@ export default {async fetch(request,env){
    const socketMatch=/^\/api\/rooms\/([^/]+)\/socket$/.exec(url.pathname);
    if(socketMatch){requireValue((activity||origin)&&originEnabled,403,'An approved browser origin is required.');return await roomStub(env,socketMatch[1],activity).fetch(new Request('https://internal/socket?ticket='+encodeURIComponent(url.searchParams.get('ticket')||''),{headers:{Upgrade:request.headers.get('Upgrade')||''}}));}
    const sessionHash=await digest(bearer(request));
-   const session=await call(accounts(env),'/session',{sessionHash});
+   const session=await verified(env,sessionHash);
    authorizeRoom(session,activity,url.pathname);
+   if(activity&&url.pathname.endsWith('/account')){
+    requireValue(request.method==='POST',405,'Use POST.');
+    const {action,confirm}=await body(request);
+    requireValue(action==='export'||(action==='delete'&&confirm==='DELETE'),400,'Confirm deletion first.');
+    return json(await manage(env,session,action),200,cors);
+   }
+   if(activity&&url.pathname.endsWith('/social')){
+    requireValue(request.method==='POST',405,'Use POST.');
+    const {action,choice}=await body(request);
+    const actor={id:session.user.id,sessionHash};
+    return json(await call(roomStub(env,session.activityRoom,true),'/social',{actor,action,choice}),200,cors);
+   }
    if(activity&&url.pathname.endsWith('/rank')){
+    requireValue(session.guild,403,'Join from a Discord server.');
     requireValue(request.method==='POST',405,'Use POST.');
     const {action}=await body(request);
     const {room}=await call(roomStub(env,session.activityRoom,true),'/presence',{actor:{id:session.user.id,sessionHash}});
-    return json(await call(accounts(env),'/discord/rank',{guild:session.guild,user:session.user,action,room}),200,cors);
+    if(action==='join')await call(accounts(env),'/enroll',{uid:session.user.id,guild:session.guild,discordId:session.discordId});
+    return json(await call(board(env,session.guild),'/discord/rank',{guild:session.guild,user:session.user,action,room}),200,cors);
    }
    if(url.pathname==='/api/me'){requireValue(request.method==='GET',405,'Use GET.');result={user:session.user,expiresAt:session.expiresAt};}
    else if(url.pathname==='/api/auth/logout'){requireValue(request.method==='POST',405,'Use POST.');result=await call(accounts(env),'/logout',{sessionHash});}
@@ -84,8 +137,8 @@ export default {async fetch(request,env){
    }
   }
   return json(result,200,cors);
- }catch(error){if(!(error instanceof ApiError))console.error('Together request failed',error.message);return json({error:error instanceof ApiError?error.message:'The server could not complete this request.'},error.status||500,cors);}
-}};
+ }catch(error){if(!(error instanceof ApiError))console.error('Together request failed');return json({error:error instanceof ApiError?error.message:'The server could not complete this request.'},error.status||500,cors);}
+}
 
 export class TogetherAccounts extends DurableObject {
  constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;initRanks(ctx.storage.sql);}
@@ -94,28 +147,61 @@ export class TogetherAccounts extends DurableObject {
  async session(hash){const session=await this.ctx.storage.get('session:'+hash);requireValue(session&&session.expiresAt>Date.now(),401,'Your session has expired. Please sign in again.');if(session.activityRoom){
    const user=await this.ctx.storage.get('discord:'+session.discordId);
    requireValue(user,401,'Sign in again in Discord.');
-   this.rosters??=new Map();
-   let roster=this.rosters.get(session.instance);
-   if(!roster||roster.until<=Date.now()){
-    for(const [key,value] of this.rosters)if(value.until<=Date.now())this.rosters.delete(key);
-    roster={...await participants(this.env,session.instance),until:Date.now()+30000};
-    this.rosters.set(session.instance,roster);
-   }
-   requireValue(roster.ids.includes(session.discordId),401,'You left this Discord Activity.');
-   return {user:{...user,active:true},expiresAt:session.expiresAt,activityRoom:session.activityRoom,guild:roster.guild};
+   return {user:{id:user.id,name:user.name,active:true},expiresAt:session.expiresAt,activityRoom:session.activityRoom,instance:session.instance,discordId:session.discordId};
   }
   const user=await this.ctx.storage.get('user:'+session.userId);requireValue(user,401,'Please sign in again.');const activation=user.activationHash?await this.ctx.storage.get('key:'+user.activationHash):null;return{user:{id:user.id,username:user.username,name:user.name,active:!!activation&&!activation.revoked},expiresAt:session.expiresAt};}
  async newSession(user){const token=randomToken(),expiresAt=Date.now()+SESSION_MS;await this.ctx.storage.put('session:'+await digest(token),{userId:user.id,expiresAt});return {token,...await this.session(await digest(token))};}
  async handle(path,data){
   const store=this.ctx.storage,now=Date.now();
-  if(path==='/discord/rank')return ranks(store.sql,data);
-  if(path==='/discord/rate'){await this.rate('discord:'+data.ip,60,60000);return {ok:true};}
+  if(path==='/batch'){
+   const keys=data.hashes.map(hash=>'session:'+hash);
+   const sessions=await store.get(keys);
+   return keys.map(key=>{const s=sessions.get(key);return s?.activityRoom&&s.expiresAt>now?{activityRoom:s.activityRoom,instance:s.instance,discordId:s.discordId}:null;});
+  }
+  if(path==='/invalidate'){this.cached=null;this.retryAt=0;return {ok:true};}
+  if(path==='/roster')return roster(this,data.instance);
+  if(path==='/discord/rank'){
+   limit(this,data.user.id,60);
+   if(data.action==='join'&&!await store.getAlarm())await store.setAlarm(monday(now)+604800000);
+   return store.transactionSync(()=>ranks(store.sql,data));
+  }
+  if(path==='/record'){
+   const {uid,guild}=data;
+   const item=store.sql.exec('SELECT guild,week,total FROM focus_week WHERE uid=? AND guild=? AND week=?',uid,guild,monday(now)).toArray()[0];
+   if(data.action==='delete'){
+    store.sql.exec('DELETE FROM focus_week WHERE uid=? AND guild=?',uid,guild);
+    store.sql.exec('DELETE FROM focus_day WHERE uid=? AND guild=?',uid,guild);
+   }
+   return {...item,days:store.sql.exec('SELECT day,ms FROM focus_day WHERE uid=? AND guild=?',uid,guild).toArray()};
+  }
+  if(['/profile','/erase','/enroll'].includes(path)){
+   const {uid,discordId}=data,key='discord:'+discordId,user=await store.get(key);
+   requireValue(user&&user.id===uid,401,'Session ended.');
+   if(path==='/enroll'){
+    store.sql.exec('INSERT OR REPLACE INTO enrolled VALUES (?,?,?)',uid,data.guild,monday(now));
+    return {ok:true};
+   }
+   if(path==='/profile'){
+    limit(this,'export:'+uid,10);
+    const guilds=store.sql.exec('SELECT guild FROM enrolled WHERE uid=? AND week=? UNION SELECT guild FROM focus_week WHERE uid=? AND week=?',uid,monday(now),uid,monday(now)).toArray().map(row=>row.guild);
+    return {user,guilds};
+   }
+   const rooms=new Set();
+   for(const [k,v] of await store.list({prefix:'session:'}))if(v.discordId===discordId){
+    rooms.add(v.activityRoom);
+    await store.delete(k);
+   }
+   store.sql.exec('DELETE FROM enrolled WHERE uid=?',uid);
+   await store.delete(key);
+   return {rooms:[...rooms]};
+  }
+  if(path==='/discord/rate'){await this.rate('discord:'+data.ip,180,60000);return {ok:true};}
   if(path==='/discord/register'){
    const key='discord:'+data.discordId,previous=await store.get(key);
    const user={id:previous?.id||crypto.randomUUID(),name:data.name};
    const token=randomToken(),expiresAt=now+SESSION_MS;
    await store.put({[key]:user,['session:'+await digest(token)]:{discordId:data.discordId,activityRoom:data.roomId,instance:data.instance,expiresAt}});
-   this.rosters?.delete(data.instance);
+   if(!await store.getAlarm())await store.setAlarm(now+3600000);
    return {user:{...user,active:true},token,expiresAt,roomId:data.roomId,server:!!data.guild};
   }
   if(path==='/admin/keys'){
@@ -153,7 +239,12 @@ export class TogetherAccounts extends DurableObject {
   if(path==='/rooms/add'||path==='/rooms/remove'){const ids=new Set(await store.get('rooms:'+data.userId)||[]);if(path.endsWith('add'))ids.add(data.id);else ids.delete(data.id);await store.put('rooms:'+data.userId,[...ids]);return{ok:true};}
   throw new ApiError(404,'Not found.');
  }
- async alarm(){const now=Date.now();this.ctx.storage.sql.exec('DELETE FROM focus_week WHERE week<?',monday(now));for(const prefix of ['rate:','session:','admission:']){const list=await this.ctx.storage.list({prefix});for(const[key,value]of list)if((value.end||value.expiresAt)<=now)await this.ctx.storage.delete(key);}await this.ctx.storage.setAlarm(now+3600000);}
+ async alarm(){const now=Date.now();
+  this.ctx.storage.sql.exec('DELETE FROM focus_day WHERE day<?',monday(now)/86400000);
+  this.ctx.storage.sql.exec('DELETE FROM enrolled WHERE week<?',monday(now));
+  this.ctx.storage.sql.exec('DELETE FROM focus_week WHERE week<?',monday(now));for(const prefix of ['rate:','session:','admission:']){const list=await this.ctx.storage.list({prefix});for(const[key,value]of list)if((value.end||value.expiresAt)<=now)await this.ctx.storage.delete(key);}if((await this.ctx.storage.list({limit:1})).size)await this.ctx.storage.setAlarm(now+3600000);
+  else if(this.ctx.storage.sql.exec('SELECT 1 FROM focus_week LIMIT 1').toArray().length)await this.ctx.storage.setAlarm(monday(now)+604800000);
+ }
 }
 
 export class TogetherRoom extends DurableObject {
@@ -165,12 +256,12 @@ export class TogetherRoom extends DurableObject {
  async member(actor){requireValue(actor?.id,401,'Please sign in.');requireValue(await this.ctx.storage.get('member:'+actor.id),403,'Join this room using an invite first.');}
  async members(){const members=await this.ctx.storage.list({prefix:'member:'}),online=new Set(this.ctx.getWebSockets().filter(ws=>ws.readyState===1).map(ws=>ws.deserializeAttachment()?.id));return [...members.values()].map(m=>({...m,online:online.has(m.id)}));}
  history(){return readRoomChat(this.ctx.storage);}
- async packet(includeChat=false){const room=await this.ctx.storage.get('room');return{type:'state',room:roomSnapshot(room),members:await this.members(),...(includeChat&&!room.activity?{chat:this.history()}: {})};}
+ async packet(includeChat=false){const room=await this.ctx.storage.get('room'),members=await this.members();return{type:'state',room:roomSnapshot(visibleRoom(room,members)),members,...(includeChat&&!room.activity?{chat:this.history()}: {})};}
  async handOver(){
   const store=this.ctx.storage,room=await store.get('room');
   if(!room?.activity)return;
   const members=await this.members(),next=members.find(m=>m.online);
-  if(!next||members.some(m=>m.isHost&&m.online))return;
+  if(!next||members.some(m=>m.id===room.hostId&&m.online))return;
   room.hostId=next.id;
   const changes={room};
   for(const {online,...member} of members)changes['member:'+member.id]={...member,isHost:member.id===next.id};
@@ -179,7 +270,29 @@ export class TogetherRoom extends DurableObject {
  async broadcast(payload){
   await this.handOver();
   const sockets=this.ctx.getWebSockets().filter(ws=>ws.readyState===1),authorized=new Map();
-  await Promise.all([...new Set(sockets.map(ws=>ws.deserializeAttachment()?.sessionHash))].map(async hash=>{try{const session=await call(accounts(this.env),'/session',{sessionHash:hash});authorized.set(hash,session.user.active);}catch{authorized.set(hash,false);}}));
+  if(!sockets.length)return;
+  const hashes=[...new Set(sockets.map(ws=>ws.deserializeAttachment()?.sessionHash))];
+  try{
+   if((await this.ctx.storage.get('room'))?.activity){
+    if(Math.random()<.05)console.log(JSON.stringify({event:'room_sample',connections:sockets.length}));
+    const sessions=await call(accounts(this.env),'/batch',{hashes});
+    const first=sessions.find(Boolean);
+    if(first){
+     const roster=await call(accounts(this.env,'roster:'+first.activityRoom),'/roster',{instance:first.instance});
+     sessions.forEach((s,i)=>authorized.set(hashes[i],!!s&&s.activityRoom===first.activityRoom&&roster.ids.includes(s.discordId)));
+    }
+   }else await Promise.all(hashes.map(async hash=>{
+    try{const s=await call(accounts(this.env),'/session',{sessionHash:hash});authorized.set(hash,s.user.active);}
+    catch(error){if(error.status!==401)throw error;}
+   }));
+
+  }catch(error){
+   if(error.status!==403&&error.status!==401){
+    // Never send unverified state. Let existing sockets wait for the next verified snapshot.
+    for(const ws of sockets)try{ws.send(JSON.stringify({type:'retry'}));}catch{}
+    return;
+   }
+  }
   const packet=JSON.stringify(payload||await this.packet());
   for(const ws of sockets)try{if(authorized.get(ws.deserializeAttachment()?.sessionHash))ws.send(packet);else ws.close(1008,'Sign in with an activated account again.');}catch{try{ws.close(1011,'Reconnect to the room.');}catch{}}
  }
@@ -189,10 +302,21 @@ export class TogetherRoom extends DurableObject {
    requireValue(request.headers.get('Upgrade')?.toLowerCase()==='websocket',426,'Use WebSocket.');
    const hash=await digest(url.searchParams.get('ticket')||'');let ticket;
    await store.transaction(async tx=>{ticket=await tx.get('ticket:'+hash);requireValue(ticket&&ticket.ticketExpires>Date.now(),401,'This connection ticket has expired.');await tx.delete('ticket:'+hash);});
-   const session=await call(accounts(this.env),'/session',{sessionHash:ticket.sessionHash});requireValue(session.user.active,403,'Your activation is no longer valid.');await this.member(ticket);
+   const session=await verified(this.env,ticket.sessionHash);requireValue(session.user.active,403,'Your activation is no longer valid.');await this.member(ticket);
    requireValue(this.ctx.getWebSockets().length<90,429,'This room has too many connections.');const pair=new WebSocketPair(),[client,server]=Object.values(pair);this.ctx.acceptWebSocket(server);server.serializeAttachment(ticket);server.send(JSON.stringify(await this.packet(true)));await this.broadcast();return new Response(null,{status:101,webSocket:client});
   }
   const data=await body(request),{actor}=data;
+  if(url.pathname==='/forget'){
+   const existing=await store.get('room');
+   if(!existing?.activity)return json({ok:true});
+   await store.delete('member:'+data.uid);
+   if(existing.votes?.by)delete existing.votes.by[data.uid];
+   if(existing.hostId===data.uid)existing.hostId=null;
+   await store.put('room',existing);
+   for(const ws of this.ctx.getWebSockets())if(ws.deserializeAttachment()?.id===data.uid)ws.close(1008,'Account removed.');
+   await this.broadcast();
+   return json({ok:true});
+  }
   if(url.pathname==='/activity-join'){
    const existing=await store.get('room');
    const room=existing||{id:data.id,name:'Discord study room',activity:true,hostId:actor.id,mode:'focus',focusMinutes:25,breakMinutes:5,remainingMs:1500000,endsAt:null,elapsedMs:0,startedAt:null,version:1,updatedAt:Date.now()};
@@ -202,7 +326,8 @@ export class TogetherRoom extends DurableObject {
    const current=await this.members();
    requireValue(current.length<30||current.some(m=>m.id===actor.id),409,'This room is full.');
    if(!current.some(m=>m.id===room.hostId))room.hostId=actor.id;
-   await store.put({room,['member:'+actor.id]:{id:actor.id,name:actor.name,isHost:actor.id===room.hostId,joined:Date.now()}});
+   const previous=await store.get('member:'+actor.id);
+   await store.put({room,['member:'+actor.id]:{id:actor.id,name:actor.name,isHost:actor.id===room.hostId,pip:previous?.pip||'classic',joined:Date.now()}});
    if(!await store.getAlarm())await store.setAlarm(Date.now()+86400000);
    return json({ok:true});
   }
@@ -213,9 +338,14 @@ export class TogetherRoom extends DurableObject {
   let room=await store.get('room');requireValue(room,404,'Room not found.');
   if(url.pathname==='/join'){
    const invite=await store.get('invite');requireValue(invite&&invite.expiresAt>Date.now()&&safeEqual(invite.hash,await digest(data.secret)),403,'This room invite has expired or was replaced.');
-   const members=await store.list({prefix:'member:'});requireValue(members.has('member:'+actor.id)||members.size<30,409,'This beta room is full (30 people).');await store.put('member:'+actor.id,{id:actor.id,name:actor.name,isHost:actor.id===room.hostId});await this.broadcast();return json({room:roomSnapshot(room)});
+   const members=await store.list({prefix:'member:'});requireValue(members.has('member:'+actor.id)||members.size<30,409,'This beta room is full (30 people).');await store.put('member:'+actor.id,{id:actor.id,name:actor.name,isHost:actor.id===room.hostId});await this.broadcast();return json({room:roomSnapshot(visibleRoom(room,await this.members()))});
   }
   await this.member(actor);
+  if(room.activity){
+   limit(this,actor.id,120);
+   if(url.pathname==='/social'||url.pathname==='/control')limit(this,'changes:'+actor.id,20,10000);
+   if(url.pathname==='/social')return json(await roomAction(this,room,actor,data));
+  }
   if(url.pathname==='/presence'){
    const connected=this.ctx.getWebSockets().some(ws=>ws.readyState===1&&ws.deserializeAttachment()?.sessionHash===actor.sessionHash);
    return json({room:connected&&room.activity?room:null});

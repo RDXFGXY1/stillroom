@@ -2,7 +2,7 @@ import styles from './social.css';
 
 const duration=ms=>ms>=3600000?Math.floor(ms/3600000)+'h '+Math.floor(ms/60000)%60+'m':ms>=60000?Math.floor(ms/60000)+'m':Math.floor(ms/1000)+'s';
 
-export function social(sdk,ui,api,requestFriends,initial,session){
+export function social(sdk,ui,api,initial,session){
  const {h,dialog,button,toast}=ui;
  const rank=action=>api('/rooms/'+session.roomId+'/rank',{action});
  const external=(label,url)=>button(label+' ↗',async()=>{
@@ -11,13 +11,15 @@ export function social(sdk,ui,api,requestFriends,initial,session){
  },'sr-external');
  const panel=h('section',{class:'sr-content'});
  const board=button('Leaderboard',()=>show('board'),'');
- const friends=button('Invite friends',()=>show('friends'),'');
+ const friends=button('Invite',()=>show('friends'),'');
+ const extra=[['progress','Stats'],['studio','Room'],['privacy','Data']].map(([key,title])=>button(title,()=>show(key),'',{'data-tab':key}));
  const box=dialog('Together',node=>{
   node.classList.add('sr-social');
-  node.append(h('style',{},styles),h('div',{class:'sr-switch'},board,friends),panel,
+  node.append(h('style',{},styles),h('div',{class:'sr-switch'},board,friends,...extra),panel,
    h('footer',{},h('span',{},'Made by NullStudio'),external('Community','https://discord.gg/p8ykRRvj8e'),external('Website','https://nullstudio.org'),
     external('Privacy','https://stillroom.nullstudio.org/privacy/'),external('Terms','https://stillroom.nullstudio.org/terms/')));
  });
+ box.addEventListener('close',()=>{ui.state.refreshStudio=null;},{once:true});
  let request=0,page=0;
  const size=innerHeight<620?2:innerHeight<790?3:5;
  const active=id=>box.open&&id===request;
@@ -25,7 +27,13 @@ export function social(sdk,ui,api,requestFriends,initial,session){
   page=0;request++;
   board.setAttribute('aria-pressed',tab==='board');
   friends.setAttribute('aria-pressed',tab==='friends');
-  if(tab==='board')load('read');else invite();
+  ui.state.refreshStudio=null;
+  for(const el of extra)el.setAttribute('aria-pressed',String(el.dataset.tab===tab));
+  if(tab==='board')load('read');
+  else if(tab==='studio')studio();
+  else if(tab==='progress')progress();
+  else if(tab==='privacy')privacy();
+  else invite();
  }
  function list(rows,render){
   const grid=h('div',{class:'sr-rows'}),pager=h('div',{class:'sr-page'});
@@ -63,38 +71,98 @@ export function social(sdk,ui,api,requestFriends,initial,session){
   }catch{if(active(id))panel.replaceChildren(h('p',{role:'alert'},'The board is unavailable. Your room still works.'),button('Try again',()=>load('read'),'soft'));}
  }
  function invite(){
-  const status=h('p',{role:'status'},'Friend search asks Discord for extra permission. Only friends appear here. Stillroom never saves your list.');
-  const results=h('div',{});
+  const status=h('p',{role:'status'},'Pick friends in Discord. They can join this timer directly from your invitation.');
   const native=button('Open Discord invites',async()=>{
-   try{await sdk.commands.openInviteDialog();}catch{toast('Use Invite from the Discord voice channel.');}
+   try{await sdk.commands.openInviteDialog();}catch{status.textContent='In your voice channel, use Invite to Join on the Activity.';}
   },'primary');
-  const connect=button('Show my friends',async()=>{
-   const id=++request;
-   connect.disabled=true;status.textContent='Checking with Discord…';
-   try{
-    const rows=await requestFriends(api);
-    if(!active(id))return;
-    connect.hidden=true;
-    status.textContent=rows.length?'Choose a friend to invite to this room.':'No friends found. You can still use Discord invites.';
-    const search=h('input',{type:'search',placeholder:'Search friends','aria-label':'Search friends'});
-    const matches=h('div',{}),sent=new Set();
-    function paint(){
-     const filtered=rows.filter(row=>(row.name+' '+row.username).toLowerCase().includes(search.value.trim().toLowerCase()));
-     matches.replaceChildren(filtered.length?list(filtered,row=>{
-      const send=button(sent.has(row.id)?'Invited':'Invite',async()=>{
-       send.disabled=true;
-       try{await sdk.commands.inviteUserEmbedded({user_id:row.id});sent.add(row.id);send.textContent='Invited';}
-       catch{send.disabled=false;status.textContent='Direct invites are unavailable. Use Open Discord invites above.';}
-      },'soft',{disabled:sent.has(row.id)});
-      return h('div',{class:'sr-row'},h('span',{class:'sr-place'},Array.from(row.name)[0]),h('div',{class:'sr-name'},h('div',{},row.name),h('small',{},'@'+row.username)),send);
-     }):h('p',{},'No matching friends.'));
-    }
-    search.oninput=()=>{page=0;paint();};paint();
-    if(rows.length){results.append(search,matches);search.focus();}
-   }catch{if(active(id)){connect.disabled=false;status.textContent='Friend access wasn’t granted. Open Discord invites to choose friends instead.';}}
+  panel.replaceChildren(banner('STILLROOM TOGETHER','Bring a study buddy'),status,native);
+ }
+ function banner(label,title){
+  return h('div',{class:'sr-banner'},h('div',{},h('small',{},label),h('strong',{},title)),h('img',{src:'icon-128.png',alt:''}));
+ }
+ function privacy(){
+  const account=(action,confirm)=>api('/rooms/'+session.roomId+'/account',{action,confirm});
+  const result=h('div',{role:'status'});
+  const download=button('Export my data',async()=>{
+   const json=JSON.stringify(await account('export'),null,2);
+   const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+   const link=h('a',{href:url,download:'stillroom-discord.json'},'Save JSON');
+   result.replaceChildren(link,h('p',{},'If downloads are blocked, copy the text below.'),
+    h('textarea',{readonly:true,value:json,'aria-label':'Your exported data',rows:4}));
+   link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   },'soft');
-  panel.replaceChildren(h('div',{class:'sr-banner'},h('div',{},h('small',{},'STILLROOM TOGETHER'),h('strong',{},'Bring a study buddy')),h('img',{src:'icon-128.png',alt:''})),
-   h('div',{class:'actions wrap'},native,connect),status,results);
+  const disconnect=button('Disconnect',async()=>{
+   await api('/rooms/'+session.roomId+'/leave',{});
+   ui.finish();
+  },'soft');
+  const remove=button('Delete my Discord profile',()=>{
+   const input=h('input',{'aria-label':'Type DELETE to confirm',placeholder:'DELETE',autocomplete:'off'});
+   const erase=button('Permanently delete',async()=>{
+    if(input.value!=='DELETE')return;
+    erase.disabled=true;
+    try{await account('delete','DELETE');ui.finish();}
+    catch(error){erase.disabled=false;throw error;}
+   },'soft',{disabled:true});
+   input.oninput=()=>erase.disabled=input.value!=='DELETE';
+   result.replaceChildren(h('p',{},'This removes your Stillroom Discord profile, weekly scores across servers and active sessions. Local study materials and your Discord account stay intact. Type DELETE to confirm.'),input,erase,button('Cancel',privacy,'soft'));
+   input.focus();
+  },'soft');
+  panel.replaceChildren(banner('PRIVACY & DATA',session.user.name),h('p',{},'Export your Discord profile and weekly results. Disconnect ends this session. To revoke access, remove Stillroom in Discord → User Settings → Authorized Apps. Launching again with permission creates a new session.'),
+   h('div',{class:'actions wrap'},download,disconnect),remove,result);
+ }
+ function studio(){
+  const status=h('p',{role:'status'});
+  function paint(){
+   const {members,room,user}=ui.state;
+   if(!room||!user)return;
+   const host=room.hostId===user.id;
+   const online=members.filter(m=>m.online);
+   const me=online.find(m=>m.id===user.id);
+   const action=(type,choice)=>api('/rooms/'+session.roomId+'/social',{action:type,choice});
+   const chips=(items,select,current)=>h('div',{class:'sr-chips'},items.map(([id,label])=>button(label,()=>select(id),'soft',{'aria-pressed':String(id===current)})));
+   const modes=[['focus','Focus'],['short','Short break'],['long','Long break']];
+   const pips=['classic','mint','berry','sky','gold'];
+   const sound=room.sound||'quiet';
+   const parts=[
+    h('div',{class:'sr-line'},h('b',{},'Dress up Pip'),h('small',{},online.length+' here')),
+    chips(pips.map(id=>[id,[h('img',{src:'icon-128.png',class:'pip-'+id,alt:''}),id]]),id=>action('pip',id),me?.pip||'classic'),
+    h('b',{},'Vote on what’s next'),
+    chips(modes.map(([id,label])=>[id,label+' · '+(room.counts?.[id]||0)]),async id=>{
+     await action('vote',id);status.textContent='Vote counted. The host chooses the next timer.';
+    }),
+    h('b',{},'Room sound · '+sound),
+    host?chips([['rain','Rain'],['waves','Waves'],['quiet','Quiet']],id=>action('sound',id),sound):h('p',{},'The host picks the sound. You choose whether to listen.'),
+    button(ui.listening()?'Mute room sound':'Listen to room sound',async()=>{await ui.listen();paint();},'soft'),
+    h('b',{},host?'Pass the timer':'Studying now'),
+    list(online,m=>h('div',{class:'sr-row'},h('img',{class:'pip-'+(m.pip||'classic'),src:'icon-128.png',alt:'',width:24}),
+     h('span',{class:'sr-name'},m.name),m.isHost?h('small',{},'Host'):host?button('Make host',async()=>{
+      await action('host',m.id);status.textContent='Timer passed to '+m.name;
+     },'soft'):null)),status];
+   panel.replaceChildren(...parts);
+  }
+  paint();
+  ui.state.refreshStudio=paint;
+ }
+ async function progress(){
+  if(!session.server){panel.replaceChildren(h('p',{},'Server goals are available in a Discord server.'));return;}
+  const id=++request;
+  panel.replaceChildren(h('p',{},'Loading this week…'));
+  try{
+   const data=await rank('read');
+   if(!active(id))return;
+   const start=data.reset-604800000, personal=data.personal,goal=36000000;
+   const days=Array.from({length:7},(_,i)=>data.days.find(row=>row.day===start/86400000+i)?.mine||0);
+   const max=Math.max(60000,...days);
+   const awards=[['First spark',personal>=60000,'1 minute'],['Deep focus',personal>=3600000,'1 hour'],['On a roll',data.streak>=3,'3 days'],['Team player',personal>0&&data.total>=goal,'10 hours together']];
+   panel.replaceChildren(banner('WEEK OF '+new Date(start).toISOString().slice(0,10),duration(personal)+' of focus'),
+    h('div',{class:'sr-line'},h('strong',{},'Server goal'),h('small',{},duration(data.total)+' / 10h')),
+    h('progress',{max:goal,value:data.total,'aria-label':'Server goal'}),
+    h('div',{class:'sr-line'},h('span',{},data.count+' on the board'),h('span',{},'Server streak · '+data.groupStreak+'d')),
+    h('div',{class:'sr-days'},days.map((ms,i)=>h('div',{},h('small',{},duration(ms)),h('i',{style:'height:'+Math.max(3,55*ms/max)+'px'}),'MTWTFSS'[i]))),
+    h('div',{class:'sr-line'},h('b',{},'Weekly badges'),h('small',{},'Your streak · '+data.streak+'d')),
+    h('div',{class:'sr-awards'},awards.map(([name,earned,detail])=>h('div',{class:earned?'earned':''},h('b',{},(earned?'★ ':'☆ ')+name),h('small',{},detail)))),
+    h('p',{},data.joined?'One minute counts as a streak day. New season every Monday UTC.':'Join the leaderboard to start earning badges.'));
+  }catch{if(active(id))panel.replaceChildren(button('Try again',progress,'soft'));}
  }
  show(initial);
 }

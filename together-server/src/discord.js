@@ -6,6 +6,7 @@ const api='https://discord.com/api/v10';
 
 async function discord(path, options, message) {
  const response=await fetch(api+path,{...options,redirect:'manual',signal:AbortSignal.timeout(7000)});
+ requireValue(response.status<500,503,'Discord is reconnecting.');
  requireValue(response.status!==429,429,'Discord is busy. Try again in a minute.');
  requireValue(response.ok,403,message);
  return response.json();
@@ -17,7 +18,7 @@ export async function exchange(env, code) {
  const result=await discord('/oauth2/token',{method:'POST',body:new URLSearchParams({
   client_id:applicationId,client_secret:env.DISCORD_CLIENT_SECRET,grant_type:'authorization_code',code
  })},'Please launch Stillroom again in Discord.');
- requireValue(result.access_token && result.scope?.split(' ').includes('identify') && result.scope.split(' ').every(s=>['identify','relationships.read'].includes(s)),403,'Unexpected Discord permissions.');
+ requireValue(result.access_token && result.scope?.split(' ').includes('identify') && result.scope.split(' ').every(s=>s==='identify'),403,'Unexpected Discord permissions.');
  return {access_token:result.access_token};
 }
 
@@ -46,7 +47,7 @@ export async function identity(env, token, instance) {
 export function authorizeRoom(session, activity, pathname) {
  requireValue(!!session.activityRoom===activity,403,'This session belongs to a different workspace.');
  if(activity) {
-  const match=/^\/api\/rooms\/([^/]+)(?:\/(control|socket-ticket|leave|rank))?$/.exec(pathname);
+  const match=/^\/api\/rooms\/([^/]+)(?:\/(control|socket-ticket|leave|rank|account|social))?$/.exec(pathname);
   requireValue(match && match[1]===session.activityRoom,403,'Stay in your Discord room.');
  }
 }

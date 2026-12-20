@@ -46,16 +46,16 @@
         <section id="discord">
           <h2>Discord sign-in and rooms</h2>
           <p>When you launch Stillroom in Discord, the Activity tries to join automatically. Discord may ask for authorization. We use the <strong>identify</strong> permission to read your Discord user ID and display name or username. We store the ID, display name and a Stillroom identifier so we can recognize you across visits. The profile has no automatic expiry. You can request deletion below.</p>
-          <p>Discord provides the Activity instance, participant IDs and, for server rooms, the server ID. We check membership to keep rooms separate and use the room state to synchronize the timer. Participants see display names, connection status and who controls the timer. Use Discord itself for voice and text. Stillroom does not read Discord messages or record voice.</p>
+          <p>Discord provides the Activity instance, participant IDs and, for server rooms, the server ID. We check membership to keep rooms separate and use the room state to synchronize the timer. Participants see display names, connection status and who controls the timer. Your Pip color, vote totals and the selected room sound are shared in the room. Sounds play locally when enabled. Use Discord itself for voice and text. Stillroom does not read Discord messages or record voice.</p>
           <p>Discord authorization codes and access tokens are processed during sign-in. We do not save Discord access or refresh tokens in our database. A Stillroom session lasts up to 12 hours. Leaving the room revokes that session when the request succeeds. Empty Discord rooms with no countdown are removed at their next scheduled cleanup, normally within a day.</p>
         </section>
         <section id="friends">
           <h2>Friends and invitations</h2>
-          <p>You can use Discord’s own invitation picker. If you choose <strong>Show my friends</strong> and Discord grants <strong>relationships.read</strong>, Discord can return friends, pending requests and blocked relationships. The Activity filters this response on your device and displays friends only. We do not send the list to Stillroom’s servers or save it in our database. Discord handles invitations to the people you select.</p>
+          <p>Discord handles invitations through its own picker. Stillroom does not request your friends list.</p>
         </section>
         <section id="scores">
           <h2>Weekly leaderboard</h2>
-          <p>Joining the board is optional. We store your Stillroom identifier, display name, server, week, timer state and measured focus time to calculate standings. Participants in that server’s Activity can see the top 50 names and scores, the participant count and combined time. Private calls have no leaderboard.</p>
+          <p>Joining the board is optional. We store your Stillroom identifier, display name, server, week, timer state and daily and weekly focus time for scores, streaks, badges and the shared goal to calculate standings. Participants in that server’s Activity can see the top 50 names and scores, the participant count and combined time. Private calls have no leaderboard.</p>
           <p>Select <strong>Leaderboard → Remove my score</strong> to delete your current entry. The board resets on Monday at 00:00 UTC. The next scheduled account cleanup removes expired entries.</p>
         </section>
         <section id="beta">
@@ -76,6 +76,8 @@
         </section>
         <section id="requests">
           <h2>Access, correction and deletion</h2>
+          <p>In a Discord room, open <strong>Together → Data</strong> to export your profile and weekly scores or delete your Stillroom Discord profile, scores and sessions. Your local study materials stay on your device. Rejoining creates a new profile after deletion.</p>
+          <p>We use Cloudflare logs for operational diagnostics including failed requests, sampled response times and room connection counts. Our diagnostic events omit names, account IDs and study content.</p>
           <p>You can request access to, correction of or deletion of your server records. You may also ask about portability, restrictions or objections under applicable law. To disconnect Discord, remove Stillroom in <strong>User Settings → Authorized Apps</strong>. Revoking access does not erase an existing server profile.</p>
           <p>Email <a href="mailto:contact@nullstudio.org">contact@nullstudio.org</a>. Include your Discord user ID or beta username and the action you want. We may ask you to confirm ownership. Never send passwords, tokens, API keys or private study materials. We will remove data we no longer need unless retention is required by law.</p>
           <p>We use support messages to handle your request and may share information where legally required. If you believe a child under the applicable minimum age has provided personal information, contact us for removal. We will update the date above when this policy changes.</p>

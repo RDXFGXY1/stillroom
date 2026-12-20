@@ -33,3 +33,19 @@ dialog.modal.org-modal.sr-social>*{flex-shrink:0}
  .sr-social .sr-row{padding:6px}
  .sr-banner img{width:50px}
 }
+
+.sr-social .sr-switch{flex-wrap:wrap}
+.sr-social .sr-switch button{padding:9px;font-size:13px}
+.sr-social .sr-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sr-social .sr-chips button{display:flex;align-items:center;gap:5px;padding:8px;text-transform:capitalize;font-size:13px}
+.sr-social .sr-chips img{width:20px}
+.sr-social .sr-chips button[aria-pressed=true]{background:#ffe2cc;color:#28191a}
+.sr-social progress{width:100%;height:10px;accent-color:#91e0cc}
+.sr-days{display:flex;justify-content:space-around;padding:12px 0;gap:4px;background:#ffffff08;border-radius:14px}
+.sr-days div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font-size:12px}
+.sr-days small{font-size:10px}
+.sr-days i{width:19px;background:linear-gradient(#fbd8b9,#df8cae);border-radius:5px}
+.sr-awards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sr-awards div{display:grid;color:#c5bcca;padding:10px 14px;background:#ffffff0a;border-radius:12px}
+.sr-awards .earned{color:#ffdda5;background:#ffc99917}
+.sr-social textarea{width:100%;min-height:110px}

@@ -209,3 +209,16 @@ body.immersive #screen .discord-live .timer-hero:has(.mode-tabs button:last-chil
  #screen .discord-live .timer-hero .together-company-button {display:none}
  #screen .discord-live .timer-hero .timer-actions button {min-height:38px}
 }
+
+.pip-mint{filter:hue-rotate(135deg)}
+.pip-berry{filter:hue-rotate(290deg)}
+.pip-sky{filter:hue-rotate(195deg)}
+.pip-gold{filter:hue-rotate(30deg) saturate(1.7)}
+#screen .discord-live .pip-group{display:flex;align-items:center;gap:6px;position:absolute;left:clamp(8px,1.4vw,26px);top:calc(50% + 50px);padding:9px 13px;border:1px solid #fff2;border-radius:16px;background:#221b29dc;color:#ffe0c9;z-index:3}
+.pip-group img{width:25px;margin-right:-8px;animation:pip-peer 3s ease-in-out infinite alternate}
+.pip-group img:nth-child(even){animation-delay:-2s}
+.pip-group span{font-size:12px;margin-left:7px}
+@keyframes pip-peer{to{translate:0 -4px}}
+@media(prefers-reduced-motion:reduce){.pip-group img{animation:none}}
+@media(max-width:760px){#screen .discord-live .pip-group img:not(:first-child),.pip-group span{display:none}}
+@media(max-width:560px){#screen .discord-live .pip-group{top:8px;right:5px;left:auto;padding:9px 13px 9px 6px}}

@@ -24,13 +24,41 @@ async function authorize(api,scope){
 }
 
 import {social} from './social.js';
-async function requestFriends(api){
- await authorize(api,['identify','relationships.read']);
- const {relationships}=await sdk.commands.getRelationships();
- return relationships.filter(r=>r.type===1&&!r.user.bot).map(({user})=>({
-  id:user.id,name:user.global_name||user.username,username:user.username
- })).sort((a,b)=>a.name.localeCompare(b.name));
-}
 export function openSocial(ui,api,initial,session){
- social(sdk,ui,api,requestFriends,initial,session);
+ social(sdk,ui,api,initial,session);
+}
+
+// Local, opt-in ambience. The host only shares a preset name.
+let audio,filter,swell,volume;
+export function sound(preset){
+ if(!audio)return;
+ const t=audio.currentTime;
+ filter.frequency.setTargetAtTime(preset==='rain'?2800:560,t,.25);
+ swell.gain.setTargetAtTime(preset==='waves'?.09:0,t,.3);
+ volume.gain.setTargetAtTime(preset==='rain'?.055:preset==='waves'?.15:0,t,.18);
+}
+export function mute(){
+ audio?.close().catch(()=>{});
+ audio=null;
+}
+export function listening(){return !!audio;}
+export async function listen(preset){
+ if(audio){mute();return;}
+ audio=new AudioContext();
+ try{
+  await audio.resume();
+  const buffer=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  const source=audio.createBufferSource();
+  source.buffer=buffer;source.loop=true;
+  filter=audio.createBiquadFilter();
+  const wave=audio.createOscillator();
+  volume=audio.createGain();volume.gain.value=0;
+  swell=audio.createGain();swell.gain.value=0;
+  wave.frequency.value=.12;
+  wave.connect(swell).connect(volume.gain);
+  source.connect(filter).connect(volume).connect(audio.destination);
+  source.start();wave.start();sound(preset);
+ }catch(error){mute();throw error;}
 }
