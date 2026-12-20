@@ -147,7 +147,25 @@ body.together-mode .together-live .together-room-label>button:first-child {max-w
 #screen .discord-live .activity-toolbar .room-exit:hover {background:#ff928520}
 .activity-toolbar svg.together-icon {width:16px;height:16px;flex:none}
 .activity-toolbar .room-menu svg {width:13px;opacity:.75}
-.activity-toolbar .room-rank svg {color:#ffd096}
+/* Keep the weekly board within reach without crowding the timer. */
+#screen .discord-live .room-rank {
+ position:absolute;left:clamp(8px,1.4vw,26px);top:50%;transform:translateY(-50%);
+ display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3;
+ padding:14px 12px;border:1px solid #fff1db38;border-radius:17px;
+ color:#fff2e5;background:#1a151fda;backdrop-filter:blur(18px);
+ box-shadow:0 5px 20px #10081230;font-size:12px;font-weight:500;
+ transition:background-color .18s,border-color .18s
+}
+#screen .discord-live .room-rank:is(:hover,:focus-visible) {background:#392c30ef;border-color:#ffd09699}
+#screen .discord-live .room-rank svg {color:#ffd096;width:23px;height:23px}
+@media(max-width:760px){
+ #screen .discord-live .room-rank {padding:11px;border-radius:14px}
+ #screen .discord-live .room-rank span {display:none}
+}
+@media(max-width:560px){
+ #screen .discord-live .room-rank {top:8px;left:5px;transform:none;padding:9px}
+ #screen .discord-live .room-rank svg {width:19px;height:19px}
+}
 .activity-dot {width:7px;height:7px;background:#ffd190;border-radius:50%;box-shadow:0 0 0 3px #ffd1901a}
 .activity-dot[data-online=true] {background:#8ae0c5;box-shadow:0 0 0 3px #8ae0c51a}
 #screen .discord-live .timer-hero .timer-actions {

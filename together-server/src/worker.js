@@ -165,7 +165,7 @@ export class TogetherRoom extends DurableObject {
  async member(actor){requireValue(actor?.id,401,'Please sign in.');requireValue(await this.ctx.storage.get('member:'+actor.id),403,'Join this room using an invite first.');}
  async members(){const members=await this.ctx.storage.list({prefix:'member:'}),online=new Set(this.ctx.getWebSockets().filter(ws=>ws.readyState===1).map(ws=>ws.deserializeAttachment()?.id));return [...members.values()].map(m=>({...m,online:online.has(m.id)}));}
  history(){return readRoomChat(this.ctx.storage);}
- async packet(includeChat=false){const room=await this.ctx.storage.get('room');return{type:'state',room:roomSnapshot(room),members:await this.members(),...(includeChat?{chat:this.history()}: {})};}
+ async packet(includeChat=false){const room=await this.ctx.storage.get('room');return{type:'state',room:roomSnapshot(room),members:await this.members(),...(includeChat&&!room.activity?{chat:this.history()}: {})};}
  async handOver(){
   const store=this.ctx.storage,room=await store.get('room');
   if(!room?.activity)return;
@@ -222,6 +222,7 @@ export class TogetherRoom extends DurableObject {
   }
   if(url.pathname==='/state')return json(await this.packet(true));
   if(url.pathname==='/chat'){
+   requireValue(!room.activity,403,'Use Discord chat in this Activity.');
    const {message,created}=saveRoomChat(store,data,actor);
    if(created)await this.broadcast({type:'chat',roomId:room.id,message});return json({message});
   }

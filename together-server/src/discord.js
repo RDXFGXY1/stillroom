@@ -46,7 +46,7 @@ export async function identity(env, token, instance) {
 export function authorizeRoom(session, activity, pathname) {
  requireValue(!!session.activityRoom===activity,403,'This session belongs to a different workspace.');
  if(activity) {
-  const match=/^\/api\/rooms\/([^/]+)(?:\/(control|chat|socket-ticket|leave|rank))?$/.exec(pathname);
+  const match=/^\/api\/rooms\/([^/]+)(?:\/(control|socket-ticket|leave|rank))?$/.exec(pathname);
   requireValue(match && match[1]===session.activityRoom,403,'Stay in your Discord room.');
  }
 }

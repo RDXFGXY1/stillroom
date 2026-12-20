@@ -47,11 +47,13 @@ try{
  await request(room+'/control',command,guest.token,403);
  await request(room+'/control',command,host.token);
  assert.equal((await request(room,undefined,guest.token)).room.running,true);
- await request(room+'/chat',{id:crypto.randomUUID(),text:'Hello'},host.token);
- assert.equal((await request(room,undefined,guest.token)).chat[0].text,'Hello');
+ await request(room+'/chat',{id:crypto.randomUUID(),text:'Hello'},host.token,403);
+ assert.ok(!('chat' in state));
  const {ticket}=await request(room+'/socket-ticket',{},guest.token);
  const ws=(await mf.dispatchFetch(base+room+'/socket?ticket='+ticket,{headers:{Upgrade:'websocket',Origin:activityOrigin}})).webSocket;
+ const firstPacket=new Promise(resolve=>ws.addEventListener('message',e=>resolve(JSON.parse(e.data)),{once:true}));
  ws.accept();
+ assert.ok(!('chat' in await firstPacket));
  const board=action=>request(room+'/rank',{action,total:99999999,guild:users[1]},guest.token);
  assert.equal((await board('read')).joined,false);
  assert.equal((await board('join')).total,0);
@@ -67,5 +69,5 @@ try{
  await request(room,undefined,host.token,401);
  assert.equal((await request(room,undefined,guest.token)).room.hostId,guest.user.id);
  ws.close();
- console.log('Discord sign-in, isolation, shared timer, chat, socket and handover passed.');
+ console.log('Discord sign-in, isolation, shared timer, chat exclusion, socket and handover passed.');
 }finally{await mf.dispose();}

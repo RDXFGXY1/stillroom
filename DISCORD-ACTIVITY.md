@@ -37,14 +37,14 @@ Publish the updated `docs` directory through the existing Stillroom Cloudflare P
 
 ## Test with a friend
 
-Launch Stillroom from Discord, select **Join with Discord**, then **Invite**. Use a second authorized tester until the app is available more broadly. Start the timer, send a message and switch to Modules. Return using the room timer. Leave as host and check that the remaining participant can control the timer. Open a separate Activity and check that its messages are separate. The ordinary website should still ask for beta access.
+Launch Stillroom from Discord, wait for automatic room entry, then select **Invite**. Use a second authorized tester until the app is available more broadly. Start the timer, open the trophy on the left and switch to Modules. Return using the room timer. Leave as host and check that the remaining participant can control the timer. Open a separate Activity and check that its timer is separate. The ordinary website should still ask for beta access.
 
 ## Data and access
 
 - The server verifies the OAuth application and checks the Discord instance roster before issuing a room session. It rechecks membership during requests and broadcasts with a 30-second roster cache.
 - The account database stores the Discord ID, display name and a random Stillroom ID. It saves no Discord access or refresh token. The room session expires after 12 hours. Leaving revokes that session on a successful request.
-- Room members see display names, a shared timer and up to 100 chat messages. An idle room is deleted on its cleanup alarm when empty and without a countdown. Notes, tasks and study history stay in browser storage. Discord and the regular site have separate storage.
-- Discord room access cannot create beta invites or access beta rooms. No microphone access, message history permission, friend list or email scope is requested.
+- Room members see display names and a shared timer. Use Discord for voice and text. Activity rooms reject Stillroom chat requests and omit chat history. An idle room is deleted on its cleanup alarm when empty and without a countdown. Notes, tasks and study history stay in browser storage. Discord and the regular site have separate storage.
+- Discord room access cannot create beta invites or access beta rooms. Joining needs no microphone access, message history, friend list or email scope.
 
 See Discord’s [Activity setup](https://docs.discord.com/developers/activities/building-an-activity) and [multiplayer verification guide](https://docs.discord.com/developers/activities/development-guides/multiplayer-experience).
 

@@ -180,7 +180,7 @@ function discordEntry(message=''){
  return h('section',{class:'together-entry glass'},
   h('span',{class:'eyebrow'},'STILLROOM TOGETHER · DISCORD'),
   h('h1',{},activitySession?'Your Discord study room':'Study with your friends'),
-  h('p',{class:'muted'},activitySession?'One shared timer. Invite friends directly from Discord.':'Join this Activity to share a timer and chat. Stillroom saves your Discord ID and display name. Your notes and tasks stay on this device.'),
+  h('p',{class:'muted'},activitySession?'One shared timer. Invite friends directly from Discord.':'Study on a shared timer and talk in Discord. Stillroom saves your Discord ID and display name. Your notes and tasks stay on this device.'),
   h('div',{class:'actions wrap'},...(activitySession?[
    button(message?'Retry connection':'Return to room',()=>{if(location.hash===roomPath(activitySession.roomId))rerender();else location.hash=roomPath(activitySession.roomId);},'primary'),
    button('Leaderboard',()=>openSocial('board'),'soft'),button('Invite friends',inviteDialog,'soft'),button('Leave room',leaveRoom,'soft')
@@ -202,7 +202,7 @@ export async function togetherScreen(route){
   }
   if(route.id==='room'&&route.detail){
    if(together.room?.id!==route.detail){const ticket=++roomRequest;const result=await api('/rooms/'+encodeURIComponent(route.detail));if(ticket!==roomRequest||location.hash!==requested)return loading('Opening your room…');together.members=[];together.error='';retries=0;applyPacket(result);connect(route.detail);}
-   return liveWithChat();
+   return liveRoom();
   }
   together.rooms=(await api('/rooms')).rooms;return roomsScreen();
  }catch(error){return inActivity?discordEntry(error.message):gateScreen(error.message,true);}
@@ -309,7 +309,6 @@ function activityToolbar(){
   button([h('span',{class:'activity-dot','data-online':String(together.connected),'aria-label':status,role:'img'}),
    h('span',{},together.connected?'Study room':status),togetherIcon('down')],
    ()=>location.hash='#together','room-menu',{title:'Discord study room · '+status}),
-  button([togetherIcon('trophy'),h('span',{},'Leaderboard')],()=>openSocial('board'),'room-rank',{'aria-label':'Leaderboard',title:'Leaderboard'}),
   button([togetherIcon('exit'),h('span',{},'Leave')],leaveRoom,'room-exit',{'aria-label':'Leave room',title:'Leave room'}));
 }
 function liveScreen(){
@@ -320,11 +319,17 @@ function liveScreen(){
    h('span',{},online.length+' online · View members')),peopleDialog,'together-company-button'),
 h('p',{class:'together-host-hint'},host?"You're the host · One timer for everyone":'The host controls the timer. Settle in.'),together.error?h('p',{class:'together-error',role:'status'},together.error):null));
 }
-function liveWithChat(){
+function liveRoom(){
+ if(inActivity){
+  const screen=liveScreen();
+  screen.append(button([togetherIcon('trophy'),h('span',{},'Leaderboard')],
+   ()=>openSocial('board'),'room-rank',{'aria-label':'Leaderboard','aria-haspopup':'dialog',title:'Leaderboard'}));
+  return screen;
+ }
  const id=together.room.id;
  return attachRoomChat(liveScreen(),{roomId:id,userId:together.user.id,connected:together.connected,send:message=>api('/rooms/'+id+'/chat',message)});
 }
-function applyPacket(packet){if(!packet.room)return;if(together.room?.id!==packet.room.id||packet.room.version>=together.room.version)together.room=packet.room;together.members=packet.members||together.members;if(Array.isArray(packet.chat))updateRoomChat(packet.room.id,packet.chat,together.user?.id||'',{history:true});}
+function applyPacket(packet){if(!packet.room)return;if(together.room?.id!==packet.room.id||packet.room.version>=together.room.version)together.room=packet.room;together.members=packet.members||together.members;if(!inActivity&&Array.isArray(packet.chat))updateRoomChat(packet.room.id,packet.chat,together.user?.id||'',{history:true});}
 function disconnect(){connecting=false;connectionId++;clearTimeout(retryTimer);if(connection){connection.onclose=null;connection.close();connection=null;}together.connected=false;}
 async function connect(id){
  disconnect();connecting=true;const ticketId=connectionId;
@@ -332,7 +337,7 @@ async function connect(id){
  ws.onopen=()=>{if(ticketId!==connectionId)return;together.connected=true;together.error='';retries=0;
  if(activitySession?.server){clearInterval(rankInterval);pulseRank();rankInterval=setInterval(pulseRank,30000);}
  roomChanged();};
- ws.onmessage=event=>{if(ticketId!==connectionId)return;try{const packet=JSON.parse(event.data);if(packet.type==='chat'){if(packet.roomId===id)updateRoomChat(id,[packet.message],together.user?.id||'');}else if(packet.type==='state'){if(packet.room?.id!==id)return;const before=JSON.stringify([together.room?.version,together.members]);if(inActivity&&packet.room.version!==together.room?.version)pulseRank();applyPacket(packet);if(JSON.stringify([together.room?.version,together.members])!==before)roomChanged();else updateTogetherClocks();}}catch{}};
+ ws.onmessage=event=>{if(ticketId!==connectionId)return;try{const packet=JSON.parse(event.data);if(!inActivity&&packet.type==='chat'){if(packet.roomId===id)updateRoomChat(id,[packet.message],together.user?.id||'');}else if(packet.type==='state'){if(packet.room?.id!==id)return;const before=JSON.stringify([together.room?.version,together.members]);if(inActivity&&packet.room.version!==together.room?.version)pulseRank();applyPacket(packet);if(JSON.stringify([together.room?.version,together.members])!==before)roomChanged();else updateTogetherClocks();}}catch{}};
  ws.onclose=()=>{if(ticketId!==connectionId)return;connection=null;together.connected=false;roomChanged();retryTimer=setTimeout(()=>connect(id).catch(()=>{}),Math.min(30000,1000*2**Math.min(5,retries++))+Math.random()*300);};ws.onerror=()=>{if(ticketId!==connectionId)return;together.error='The room connection was interrupted. Reconnecting…';};
  }catch(error){if(ticketId===connectionId){connecting=false;connection=null;together.connected=false;together.error=error.message;roomChanged();if(error.status!==401&&error.status!==403)retryTimer=setTimeout(()=>connect(id).catch(()=>{}),Math.min(30000,1000*2**Math.min(5,retries++)));}}
 }
