@@ -15,7 +15,8 @@ export function social(sdk,ui,api,requestFriends,initial,session){
  const box=dialog('Together',node=>{
   node.classList.add('sr-social');
   node.append(h('style',{},styles),h('div',{class:'sr-switch'},board,friends),panel,
-   h('footer',{},h('span',{},'Made by NullStudio'),external('Community','https://discord.gg/p8ykRRvj8e'),external('Website','https://nullstudio.org')));
+   h('footer',{},h('span',{},'Made by NullStudio'),external('Community','https://discord.gg/p8ykRRvj8e'),external('Website','https://nullstudio.org'),
+    external('Privacy','https://stillroom.nullstudio.org/privacy/'),external('Terms','https://stillroom.nullstudio.org/terms/')));
  });
  let request=0,page=0;
  const size=innerHeight<620?2:innerHeight<790?3:5;

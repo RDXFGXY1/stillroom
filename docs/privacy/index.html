@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121217">
+  <title>Privacy Policy · Stillroom</title>
+  <meta name="description" content="Your solo workspace stays on your device. Here’s what changes when you join a room, share a score or connect a service.">
+  <link rel="canonical" href="https://stillroom.nullstudio.org/privacy/">
+  <link rel="icon" href="../assets/icon.png">
+  <link rel="stylesheet" href="../legal.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="../"><img src="../assets/icon.png" width="32" height="32" alt="">stillroom</a>
+    <nav aria-label="Policies">
+      <a href="../privacy/" aria-current="page">Privacy Policy</a>
+      <a href="../terms/">Terms of Service</a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <span>Effective <time datetime="2026-12-20">December 20, 2026</time></span>
+      <h1>Privacy Policy</h1>
+      <p>Your solo workspace stays on your device. Here’s what changes when you join a room, share a score or connect a service.</p>
+    </div>
+    <div class="layout">
+      <aside aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#workspace">Your private workspace</a>
+        <a href="#discord">Discord sign-in and rooms</a>
+        <a href="#friends">Friends and invitations</a>
+        <a href="#scores">Weekly leaderboard</a>
+        <a href="#beta">Private Together beta</a>
+        <a href="#services">Hosting and optional features</a>
+        <a href="#ads">Advertising and cookies</a>
+        <a href="#requests">Access, correction and deletion</a>
+      </aside>
+      <article aria-label="Privacy Policy">
+        <section id="workspace">
+          <h2>Your private workspace</h2>
+          <p>Stillroom is a study app from NullStudio. You can use the solo timer, planner, notes and journal without a Stillroom account. This policy covers our website, Windows launcher, browser extension, Together rooms and Discord Activity.</p>
+          <p><strong>On your device.</strong> We use browser storage, including IndexedDB and local storage, for your study materials, settings, files, listening preferences and focus history. Your personal workspace does not automatically sync to your Discord account or to other devices. The Windows app can also keep a local recovery copy.</p>
+          <p>You control how long these copies stay. Export a backup before clearing site data or removing the extension. To erase local copies, clear the relevant browser or extension storage and remove any local backups and recovery files. Clearing browser data alone does not delete records on our servers.</p>
+        </section>
+        <section id="discord">
+          <h2>Discord sign-in and rooms</h2>
+          <p>When you launch Stillroom in Discord, the Activity tries to join automatically. Discord may ask for authorization. We use the <strong>identify</strong> permission to read your Discord user ID and display name or username. We store the ID, display name and a Stillroom identifier so we can recognize you across visits. The profile has no automatic expiry. You can request deletion below.</p>
+          <p>Discord provides the Activity instance, participant IDs and, for server rooms, the server ID. We check membership to keep rooms separate and use the room state to synchronize the timer. Participants see display names, connection status and who controls the timer. Use Discord itself for voice and text. Stillroom does not read Discord messages or record voice.</p>
+          <p>Discord authorization codes and access tokens are processed during sign-in. We do not save Discord access or refresh tokens in our database. A Stillroom session lasts up to 12 hours. Leaving the room revokes that session when the request succeeds. Empty Discord rooms with no countdown are removed at their next scheduled cleanup, normally within a day.</p>
+        </section>
+        <section id="friends">
+          <h2>Friends and invitations</h2>
+          <p>You can use Discord’s own invitation picker. If you choose <strong>Show my friends</strong> and Discord grants <strong>relationships.read</strong>, Discord can return friends, pending requests and blocked relationships. The Activity filters this response on your device and displays friends only. We do not send the list to Stillroom’s servers or save it in our database. Discord handles invitations to the people you select.</p>
+        </section>
+        <section id="scores">
+          <h2>Weekly leaderboard</h2>
+          <p>Joining the board is optional. We store your Stillroom identifier, display name, server, week, timer state and measured focus time to calculate standings. Participants in that server’s Activity can see the top 50 names and scores, the participant count and combined time. Private calls have no leaderboard.</p>
+          <p>Select <strong>Leaderboard → Remove my score</strong> to delete your current entry. The board resets on Monday at 00:00 UTC. The next scheduled account cleanup removes expired entries.</p>
+        </section>
+        <section id="beta">
+          <h2>Private Together beta</h2>
+          <p>The invitation-only beta outside Discord uses separate accounts. We store usernames, display names, password hashes, invitation and activation records, room membership, timer state and messages you send. Room members can see the shared timer, other participants and the latest 100 messages per room. Older messages are removed as new ones arrive. Beta profiles and rooms do not have a fixed expiry. Contact us to request deletion.</p>
+        </section>
+        <section id="services">
+          <h2>Hosting and optional features</h2>
+          <p><strong>Cloudflare</strong> hosts our website and processes Together requests and database records. Network requests can expose IP addresses, browser details, requested paths and timestamps to hosting providers. We use hashed IP addresses and short-lived counters on sign-in routes to limit abuse. GitHub handles release downloads and update checks.</p>
+          <p><strong>Discord status on Windows.</strong> If the launcher has no saved preference, timer sharing starts enabled. You can turn it off in Stillroom’s Discord settings. Discord controls who can see your status.</p>
+          <p><strong>Music and AI.</strong> Online searches, artwork, playback and radio can send requests to YouTube, streaming providers and radio stations. If you use Pip’s optional AI features, the selected provider, Google Gemini or Groq, receives the submitted text and any study context included in the request. Your API key is used to authenticate requests and kept in memory for the session. Avoid including sensitive material.</p>
+          <p>These providers process requests under their own policies. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://discord.com/privacy">Discord</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://policies.google.com/privacy">Google</a> and <a href="https://groq.com/privacy-policy/">Groq</a>.</p>
+        </section>
+        <section id="ads">
+          <h2>Advertising and cookies</h2>
+          <p>The public landing page loads Google AdSense. Google and third-party advertising partners may use cookies, device information and your IP address to deliver and measure ads, including personalized ads based on previous visits to this or other websites. The workspace, Discord Activity and these policy pages do not load AdSense. We do not sell your personal data or use Discord data to target ads.</p>
+          <p>You can manage cookies in your browser, adjust personalized ads in <a href="https://myadcenter.google.com/">My Ad Center</a> or visit <a href="https://optout.aboutads.info/">AdChoices</a>. Learn <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from partner sites</a>.</p>
+        </section>
+        <section id="requests">
+          <h2>Access, correction and deletion</h2>
+          <p>You can request access to, correction of or deletion of your server records. You may also ask about portability, restrictions or objections under applicable law. To disconnect Discord, remove Stillroom in <strong>User Settings → Authorized Apps</strong>. Revoking access does not erase an existing server profile.</p>
+          <p>Email <a href="mailto:contact@nullstudio.org">contact@nullstudio.org</a>. Include your Discord user ID or beta username and the action you want. We may ask you to confirm ownership. Never send passwords, tokens, API keys or private study materials. We will remove data we no longer need unless retention is required by law.</p>
+          <p>We use support messages to handle your request and may share information where legally required. If you believe a child under the applicable minimum age has provided personal information, contact us for removal. We will update the date above when this policy changes.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer><span>Stillroom by NullStudio</span><a href="../">Back to Stillroom ↑</a></footer>
+</body>
+</html>
