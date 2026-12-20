@@ -59,7 +59,7 @@ var discordTabID = regexp.MustCompile(`^[a-zA-Z0-9-]{1,64}$`)
 
 // Public application ID for the desktop app.
 // It is an identifier, never a Discord bot token or client secret.
-var discordApplicationID = "1580231939720486964"
+var discordApplicationID = "1584285450447622186"
 
 const discordWebsiteURL = "https://stillroom.nullstudio.org/"
 

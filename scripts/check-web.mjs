@@ -4,7 +4,8 @@ const output=path.resolve('docs/app'),version=JSON.parse(fs.readFileSync('togeth
 const read=file=>fs.readFileSync(file,'utf8');
 const html=read(path.join(output,'index.html'));
 if(!html.includes('name="stillroom-edition" content="web"')||!html.includes(`name="stillroom-version" content="${version}"`))throw new Error('Online edition metadata is stale. Run scripts/build-web.ps1.');
-const expected=new Set(['index.html','manifest.json','update-config.json','together-config.json','icon-16.png','icon-48.png','icon-128.png']);
+if(!read(path.join(output,'discord-activity.js')).includes('1584285450447622186'))throw new Error('Missing Discord Activity client.');
+const expected=new Set(['discord-activity.js','index.html','manifest.json','update-config.json','together-config.json','icon-16.png','icon-48.png','icon-128.png']);
 if(read('together-config.json').replaceAll('\r\n','\n')!==read(path.join(output,'together-config.json')).replaceAll('\r\n','\n'))throw new Error('Together configuration is stale.');
 for(const directory of ['js','css','assets','fonts','vendor'])for(const name of fs.readdirSync(directory,{recursive:true})){
   const relative=path.join(directory,name);if(!fs.statSync(relative).isFile())continue;

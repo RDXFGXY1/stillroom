@@ -38,7 +38,7 @@ import {initUpdates} from './updates.js?v=2.9.4';
 import {initDiscord} from './discord.js?v=2.9.4';
 import {initWorkspace} from './workspace.js?v=2.9.4';
 import {isWebEdition,initWebEdition} from './web-edition.js?v=2.9.4';
-import {initTogether,togetherScreen,syncTogetherChrome,syncRoomChatPortal,captureChatFocus,restoreChatFocus} from './together.js?v=2.9.4';
+import {inActivity,initTogether,togetherScreen,syncTogetherChrome,syncRoomChatPortal,captureChatFocus,restoreChatFocus} from './together.js?v=2.9.4';
 const screen=document.getElementById('screen');
 let renderId=0,stopWatchingPages;
 async function render(){
@@ -108,4 +108,4 @@ window.addEventListener('hashchange',()=>{if(!['timer','together'].includes(curr
 window.addEventListener('render-screen',render);events.addEventListener('change',render);
 events.addEventListener('tick',()=>{updateClocks();if(currentRoute().name!=='together')document.title=`${formatTime(seconds(),timer.mode==='stopwatch')} · Stillroom`;});
 window.addEventListener('unhandledrejection',event=>{toast(event.reason?.message||'A change could not be saved.',true);});
-try{await migrateLegacy();if(!isWebEdition)await initWorkspace();await Promise.all([refresh(),initTimer(),initVideo(),initAudio()]);await initWindowsMusic();await initListening();await initMusicMini();initAssistant();await render();initGuide(render);if(isWebEdition)initWebEdition();else{initUpdates().catch(()=>{});initDiscord().catch(()=>{});}}catch(error){console.error(error);screen.replaceChildren(h('section',{class:'glass startup-error'},h('h1',{},'Your space needs a moment.'),h('p',{},error.message),h('p',{class:'muted'},'Reload Stillroom to try again. Your previous local data is still kept.')));}
+try{await migrateLegacy();if(!isWebEdition)await initWorkspace();await Promise.all([refresh(),initTimer(),initVideo(),initAudio()]);await initWindowsMusic();await initListening();await initMusicMini();initAssistant();await render();if(!inActivity)initGuide(render);if(isWebEdition)initWebEdition();else{initUpdates().catch(()=>{});initDiscord().catch(()=>{});}}catch(error){console.error(error);screen.replaceChildren(h('section',{class:'glass startup-error'},h('h1',{},'Your space needs a moment.'),h('p',{},error.message),h('p',{class:'muted'},'Reload Stillroom to try again. Your previous local data is still kept.')));}

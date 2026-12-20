@@ -1,0 +1,56 @@
+# Stillroom Together in Discord
+
+The Windows presence and embedded Activity use application `1584285450447622186`. The regular website, Windows launcher and extension still require beta access for Together. A Discord account only works in the Activity that the user joined.
+
+## Configure the app
+
+1. Open [Stillroom in the Discord Developer Portal](https://discord.com/developers/applications/1584285450447622186/information). Upload [the Pip icon](icon-128.png) under General Information.
+2. Under OAuth2, add `https://127.0.0.1` as the Activity placeholder redirect. Joining uses only `identify`. The optional **Show my friends** button asks separately for `relationships.read`, which requires Discord approval. Use **Open Discord invites** when access is unavailable. The friend list stays in the Activity and is never written to the database.
+3. Under Activities, add the URL mappings below. Keep the paths in the targets. Enable Activities and keep the default launch command. Start with a private test in a voice channel.
+
+| Prefix | Target |
+| --- | --- |
+| `/api/discord` | `stillroom-together.stillroom-together-server.workers.dev/api/discord` |
+| `/` | `stillroom.nullstudio.org/app` |
+
+## Prepare the servers
+
+Start in the **stillroom** repository folder containing this guide. If you have both `pomodoro\together-server` and `pomodoro\stillroom\together-server`, only the second contains the Discord Worker. Use it for testing, secrets and deployment.
+
+Use the **same application** for both secrets. Enter them only at the private Wrangler prompts. Never add credentials to the website, repository or chat. Coordinate any token reset with existing bot deployments.
+
+```powershell
+npm ci
+./scripts/build-web.ps1 -SkipVideos
+node scripts/check-web.mjs
+Set-Location together-server
+if (!(Test-Path .\test\discord.mjs)) { throw 'Open the together-server folder inside stillroom.' }
+npm ci
+npm run test:discord
+npx wrangler secret put DISCORD_CLIENT_SECRET
+npx wrangler secret put DISCORD_BOT_TOKEN
+npm run deploy
+Set-Location ..
+```
+
+Publish the updated `docs` directory through the existing Stillroom Cloudflare Pages project. Test the deployed version before enabling broader Discord distribution. The Activity needs both the web bundle and Worker.
+
+## Test with a friend
+
+Launch Stillroom from Discord, select **Join with Discord**, then **Invite**. Use a second authorized tester until the app is available more broadly. Start the timer, send a message and switch to Modules. Return using the room timer. Leave as host and check that the remaining participant can control the timer. Open a separate Activity and check that its messages are separate. The ordinary website should still ask for beta access.
+
+## Data and access
+
+- The server verifies the OAuth application and checks the Discord instance roster before issuing a room session. It rechecks membership during requests and broadcasts with a 30-second roster cache.
+- The account database stores the Discord ID, display name and a random Stillroom ID. It saves no Discord access or refresh token. The room session expires after 12 hours. Leaving revokes that session on a successful request.
+- Room members see display names, a shared timer and up to 100 chat messages. An idle room is deleted on its cleanup alarm when empty and without a countdown. Notes, tasks and study history stay in browser storage. Discord and the regular site have separate storage.
+- Discord room access cannot create beta invites or access beta rooms. No microphone access, message history permission, friend list or email scope is requested.
+
+See Discord’s [Activity setup](https://docs.discord.com/developers/activities/building-an-activity) and [multiplayer verification guide](https://docs.discord.com/developers/activities/development-guides/multiplayer-experience).
+
+
+## Weekly leaderboard
+
+Select **Leaderboard** in a server room, then **Join this week’s board**. Everyone in this server’s Activity can see the top 50 participants. Ranking uses the server ID returned by Discord, the shared focus timer or stopwatch, and a connected room socket. Time is sampled about every 30 seconds. Disconnects and rapid timer changes can lose partial intervals. The board resets Monday at 00:00 UTC and expired entries are cleared on the next account cleanup. Removing your score deletes the entry immediately. Private calls have no leaderboard.
+
+Test in two servers to verify isolation. Try friend invites both with and without [Discord friend access](https://docs.discord.com/developers/topics/oauth2). Community links use Discord’s external link prompt and send no friend or leaderboard data.

@@ -8,6 +8,10 @@
     "check": "node scripts/check.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.4"
+  },
+  "dependencies": {
+    "@discord/embedded-app-sdk": "2.5.0"
   }
 }

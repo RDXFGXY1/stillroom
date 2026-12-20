@@ -116,7 +116,7 @@ Keep the **Discord desktop app** open and enable activity sharing in Discord's *
 
 Your tasks, notes, files, and their names are never sent to Discord. Settings are stored per Windows user in `%LOCALAPPDATA%\Stillroom\discord.json` and survive updates. The connection retries automatically if Discord closes or restarts. The browser extension alone does not provide this feature.
 
-For maintainers: the shared public Application ID is **1580231939720486964**, configured as `discordApplicationID` in `launcher/discord.go`. Every installation uses this single identity, and local settings cannot override it. Manage the app at the [Discord Developer Portal](https://discord.com/developers/applications). The implementation follows [Discord's IPC protocol](https://docs.discord.com/developers/topics/rpc) and uses only the local desktop connection.
+For maintainers: the shared public Application ID is **1584285450447622186**, configured as `discordApplicationID` in `launcher/discord.go`. Every installation uses this single identity, and local settings cannot override it. Manage the app at the [Discord Developer Portal](https://discord.com/developers/applications). The implementation follows [Discord's IPC protocol](https://docs.discord.com/developers/topics/rpc) and uses only the local desktop connection.
 
 ## Update
 

@@ -4,6 +4,8 @@ $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
 $output=Join-Path $project 'docs/app'
 New-Item -ItemType Directory -Path $output -Force | Out-Null
+& node (Join-Path $project 'scripts/build-activity.mjs')
+if($LASTEXITCODE -ne 0){throw 'Discord Activity build failed. Run npm ci first.'}
 foreach($folder in @('js','css','assets','fonts','vendor')){
     $destination=Join-Path $output $folder
     New-Item -ItemType Directory -Path $destination -Force | Out-Null

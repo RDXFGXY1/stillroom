@@ -1,0 +1,35 @@
+dialog.modal.org-modal.sr-social{width:min(510px,94vw);max-height:92dvh;overflow:auto;background:linear-gradient(150deg,#302634,#19171e);color:#fff1e6;border:1px solid #ffffff25;border-radius:22px;padding:18px;gap:12px}
+.sr-social .sr-switch{display:flex;gap:4px;padding:4px;background:#100e155c;border-radius:14px}
+.sr-social .sr-switch button{flex:1;background:transparent;color:#d7cad8;border:0;border-radius:11px;padding:10px}
+.sr-social .sr-switch [aria-pressed=true]{background:#ffdeca;color:#342326}
+.sr-social .sr-content{display:grid;gap:12px;min-width:0}
+.sr-social .sr-banner,.sr-social .sr-line,.sr-social footer,.sr-social .sr-row,.sr-social .sr-page{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sr-social .sr-banner{padding:18px;background:linear-gradient(100deg,#24172ff7,#502a5270),url('assets/lanterns.webp') center 60%/cover;border-radius:16px}
+.sr-banner img{width:64px;transform:rotate(8deg)}
+.sr-banner small{letter-spacing:.12em;color:#ffd4bb}
+.sr-banner strong{display:block;font-size:clamp(21px,4vw,28px);line-height:1.4}
+.sr-social .sr-row{padding:9px;border-bottom:1px solid #ffffff13}
+.sr-row.mine{background:#8ce1c812;border-radius:10px;color:#9ce3d2}
+.sr-social .sr-place{width:36px;color:#ffcda8;text-align:center}
+.sr-name{min-width:0;flex:1}
+.sr-name>div,.sr-name small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-track{margin-top:6px;background:#ffffff14;border-radius:5px}
+.sr-track i{display:block;height:4px;background:linear-gradient(90deg,#ffcaa2,#ef92ba)}
+.mine .sr-track i{background:#89ddca}
+.sr-social .sr-page{justify-content:center;margin-top:6px}
+.sr-social p,.sr-social footer,.sr-social small,.sr-banner span{font-size:13px;line-height:1.5;color:#d2c3ce;margin:0}
+.sr-social footer{border-top:1px solid #ffffff20;padding-top:10px;flex-wrap:wrap}
+.sr-social .sr-external{border:0;background:transparent;padding:4px;color:#ffd4bb;font-size:13px;min-height:30px}
+.sr-social .sr-external:hover{text-decoration:underline}
+.sr-social input{width:100%}
+
+dialog.modal.org-modal.sr-social>.panel-heading{margin:0;padding:0 0 8px}
+dialog.modal.org-modal.sr-social[open]{display:flex;flex-direction:column}
+dialog.modal.org-modal.sr-social>*{flex-shrink:0}
+@media(max-height:790px){
+ dialog.modal.org-modal.sr-social{gap:8px;padding:14px;max-height:96dvh}
+ .sr-social .sr-content{gap:8px}
+ .sr-social .sr-banner{padding:10px 14px}
+ .sr-social .sr-row{padding:6px}
+ .sr-banner img{width:50px}
+}

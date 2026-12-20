@@ -6,15 +6,28 @@ import {BetaUnlock,sharedSeconds,inviteFromHash} from './together-core.js?v=2.9.
 import {attachRoomChat,updateRoomChat,clearRoomChats,detachRoomChat} from './together-chat.js?v=2.9.4';
 export {captureChatFocus,restoreChatFocus,syncRoomChatPortal} from './together-chat.js?v=2.9.4';
 
+export const inActivity=typeof window!=='undefined' && location.origin==='https://1584285450447622186.discordsays.com' && (window.parent!==window||!!window.opener);
+let activitySession,rankInterval;
+function pulseRank(){
+ if(!activitySession?.server||activitySession.ranked===false||!together.connected||!together.room)return;
+ const session=activitySession;
+ api('/rooms/'+activitySession.roomId+'/rank',{action:'pulse'}).then(data=>{if(!data.joined)session.ranked=false;}).catch(()=>{});
+}
+async function openSocial(tab){
+ const client=await discordClient();
+ if(activitySession)client.openSocial({h,dialog,button,toast},api,tab,activitySession);
+}
+const discordClient=()=>import(new URL('../discord-activity.js',import.meta.url).href);
 const tokenKey='stillroom-together-session';
 const unlock=new BetaUnlock();
 let refreshPeople,connecting=false;
 export const together={user:null,rooms:[],room:null,members:[],connected:false,loading:false,error:'',apiBase:'',admission:'',register:false,keyOpen:false,authReady:false};
 let configPromise,initialized=false,connection,connectionId=0,retryTimer,retries=0,roomRequest=0,offset=0,holdingTimer,holdPointer=null;
 const rerender=()=>window.dispatchEvent(new Event('render-screen'));
-const token=()=>sessionStorage.getItem(tokenKey)||'';
+const token=()=>inActivity?activitySession?.token:sessionStorage.getItem(tokenKey)||'';
 function configured(){if(!together.apiBase)throw new Error('The private beta server is not connected yet. The owner needs to configure Together.');}
 async function config(){
+ if(inActivity){together.apiBase=location.origin+'/api/discord';return;}
  if(!configPromise)configPromise=(async()=>{
   const configUrl=new URL('../update-config.json',import.meta.url),build=document.querySelector('meta[name="stillroom-version"]')?.content;
   if(build)configUrl.searchParams.set('v',build);
@@ -26,9 +39,9 @@ async function config(){
  })();return configPromise;
 }
 async function api(path,data,authenticated=true){
- await config();configured();const headers={'Content-Type':'application/json'};if(authenticated&&token())headers.Authorization='Bearer '+token();
- const start=Date.now();const response=await fetch(together.apiBase+'/api'+path,{method:data===undefined?'GET':'POST',headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)});
- const result=await response.json();if(!response.ok){if(response.status===401&&authenticated){sessionStorage.removeItem(tokenKey);together.user=null;together.authReady=false;endSession();clearRoomChats();queueMicrotask(rerender);}const error=new Error(result.error||'Together could not connect.');error.status=response.status;throw error;}
+ const sessionToken=token();await config();configured();const headers={'Content-Type':'application/json'};if(authenticated&&sessionToken)headers.Authorization='Bearer '+sessionToken;
+ const start=Date.now();const response=await fetch(together.apiBase+(inActivity?'':'/api')+path,{method:data===undefined?'GET':'POST',headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)});
+ const result=await response.json();if(!response.ok){if(response.status===401&&authenticated&&sessionToken===token()){if(inActivity)activitySession=null;else sessionStorage.removeItem(tokenKey);together.user=null;together.authReady=false;endSession();clearRoomChats();queueMicrotask(rerender);}const error=new Error(result.error||'Together could not connect.');error.status=response.status;throw error;}
  if(result.room?.serverNow)offset=result.room.serverNow-(start+Date.now())/2;return result;
 }
 function transition(action){
@@ -48,6 +61,10 @@ function cancelHold(){clearTimeout(holdingTimer);holdPointer=null;document.body.
 function finishHold(){if(unlock.release(performance.now())){cancelHold();syncUnlock();enter().catch(error=>toast(error.message,true));}else{cancelHold();syncUnlock();}}
 export function initTogether(){
  if(initialized)return;initialized=true;
+ if(inActivity){
+  history.replaceState(null,'',location.pathname+location.search+'#together');
+  discordClient().catch(()=>{});
+ }
  const brand=document.querySelector('.brand');brand.addEventListener('click',event=>{
   if(document.body.classList.contains('together-mode')){event.preventDefault();location.hash='#together';return;}
   if(unlock.click(performance.now())){event.preventDefault();location.hash='#timer';}syncUnlock();
@@ -68,6 +85,8 @@ export function initTogether(){
 const roomPath=id=>'#together/room/'+id;
 const viewingRoom=()=>!!together.room&&location.hash===roomPath(together.room.id);
 function endSession(){
+ clearInterval(rankInterval);
+ document.querySelector('dialog.sr-social')?.close();
  roomRequest++;
  disconnect();
  detachRoomChat();
@@ -75,6 +94,10 @@ function endSession(){
  document.querySelector('.room-return')?.remove();
 }
 function leaveRoom(){
+ if(inActivity&&activitySession){
+  api('/rooms/'+activitySession.roomId+'/leave',{}).catch(()=>toast('Disconnected locally.'));
+  activitySession=null;together.user=null;clearRoomChats();
+ }
  endSession();
  if(location.hash==='#together')rerender();
  else location.replace('#together');
@@ -113,12 +136,12 @@ export function syncTogetherChrome(active){
  document.getElementById('fullscreen-toggle').disabled=active&&!together.room;
  document.body.classList.toggle('together-mode',active);
  let badge=document.querySelector('.together-brand');if(!badge){badge=h('span',{class:'together-brand',hidden:true},'together');document.querySelector('.brand').append(badge);}badge.hidden=!active;
- let roomsLink=document.getElementById('together-dock');if(!roomsLink){roomsLink=h('a',{id:'together-dock',href:'#together',hidden:true},togetherIcon('people'),h('span',{},'Rooms'));document.querySelector('.dock').prepend(roomsLink,h('span',{class:'together-dock-divider','aria-hidden':'true'}));}roomsLink.hidden=!active&&!together.user?.active;
- let access=document.getElementById('together-access');if(!access){access=button('Access',accessDialog,'together-access',{id:'together-access'});document.querySelector('.header-actions').prepend(access);}access.hidden=!active;
+ let roomsLink=document.getElementById('together-dock');if(!roomsLink){roomsLink=h('a',{id:'together-dock',href:'#together',hidden:true},togetherIcon('people'),h('span',{},'Rooms'));document.querySelector('.dock').prepend(roomsLink,h('span',{class:'together-dock-divider','aria-hidden':'true'}));}roomsLink.hidden=!inActivity&&!active&&!together.user?.active;
+ let access=document.getElementById('together-access');if(!access){access=button('Access',accessDialog,'together-access',{id:'together-access'});document.querySelector('.header-actions').prepend(access);}access.hidden=inActivity||!active;
  let people=document.getElementById('together-people');if(!people){people=button([togetherIcon('people'),h('span',{})],peopleDialog,'together-header-control',{id:'together-people'});document.querySelector('.header-pill').prepend(people);}
  const online=together.members.filter(member=>member.online).length;
  people.hidden=!viewingRoom();people.querySelector('span').textContent=together.connected?`${online} ${together.room?.running?(together.room.mode==='focus'||together.room.mode==='stopwatch'?'studying':'on break'):'in room'}`:'Connecting…';people.setAttribute('aria-label',`People in this room, ${online} online`);
- let invite=document.getElementById('together-invite');if(!invite){invite=button([togetherIcon('link'),h('span',{},'Invite')],async event=>{const target=event.currentTarget;target.disabled=true;try{await inviteDialog();}finally{target.disabled=false;}},'together-header-control',{id:'together-invite'});people.after(invite);}invite.hidden=!viewingRoom()||together.room.hostId!==together.user?.id;
+ let invite=document.getElementById('together-invite');if(!invite){invite=button([togetherIcon('link'),h('span',{},'Invite')],async event=>{const target=event.currentTarget;target.disabled=true;try{await inviteDialog();}finally{target.disabled=false;}},'together-header-control',{id:'together-invite'});people.after(invite);}invite.hidden=!viewingRoom()||(!inActivity&&together.room.hostId!==together.user?.id);
  const timerLink=document.getElementById('solo-timer-dock');timerLink.href=together.room&&location.hash!=='#timer'?roomPath(together.room.id):'#timer';
  if(active){document.querySelectorAll('.dock a').forEach(a=>{a.classList.remove('active');a.removeAttribute('aria-current');});const selected=viewingRoom()?timerLink:roomsLink;selected.classList.add('active');selected.setAttribute('aria-current','page');}
 }
@@ -131,9 +154,37 @@ function accessDialog(){
   h('div',{class:'actions'},button(together.room?'Open workspace':'Solo study',()=>{close();transition(()=>location.hash='#timer');},'soft'),button('Sign out',async()=>{close();await logout();},'soft'))));
 }
 async function loadIdentity(){if(together.authReady)return;together.authReady=true;if(token()){try{together.user=(await api('/me')).user;}catch(error){together.authReady=false;throw error;}}}
+function discordEntry(message=''){
+ const status=h('p',{role:'status',class:'muted'},message);
+ const join=button('Join with Discord',async()=>{
+  join.disabled=true;status.textContent='Connecting to Discord…';
+  try{
+   const client=await discordClient();
+   activitySession=await client.join(api);
+   together.user=activitySession.user;
+   together.authReady=true;
+   if(location.hash===roomPath(activitySession.roomId))rerender();
+   else location.replace(roomPath(activitySession.roomId));
+  }catch(error){
+   status.textContent=error.status?error.message:'Could not connect. Reopen Stillroom inside Discord and try again.';
+   join.disabled=false;
+  }
+ },'primary');
+ return h('section',{class:'together-entry glass'},
+  h('span',{class:'eyebrow'},'STILLROOM TOGETHER · DISCORD'),
+  h('h1',{},activitySession?'Your Discord study room':'Study with your friends'),
+  h('p',{class:'muted'},activitySession?'One shared timer. Invite friends directly from Discord.':'Join this Activity to share a timer and chat. Stillroom saves your Discord ID and display name. Your notes and tasks stay on this device.'),
+  h('div',{class:'actions wrap'},...(activitySession?[
+   button(message?'Retry connection':'Return to room',()=>{if(location.hash===roomPath(activitySession.roomId))rerender();else location.hash=roomPath(activitySession.roomId);},'primary'),
+   button('Leaderboard',()=>openSocial('board'),'soft'),button('Invite friends',inviteDialog,'soft'),button('Leave room',leaveRoom,'soft')
+  ]:[join])),status);
+}
 export async function togetherScreen(route){
  try{
-  const requested=location.hash;await config();await loadIdentity();if(location.hash!==requested)return loading('Opening Rooms…');
+  const requested=location.hash;await config();
+  if(inActivity){
+   if(!activitySession||route.id!=='room'||route.detail!==activitySession.roomId)return discordEntry();
+  }else await loadIdentity();if(location.hash!==requested)return loading('Opening Rooms…');
   if(!together.apiBase)return gateScreen('Together is still being prepared. Please ask the beta owner when your invitation will be ready.');
   if(!together.user)return authScreen();
   if(!together.user.active)return activationScreen();
@@ -145,7 +196,7 @@ export async function togetherScreen(route){
    return liveWithChat();
   }
   together.rooms=(await api('/rooms')).rooms;return roomsScreen();
- }catch(error){return gateScreen(error.message,true);}
+ }catch(error){return inActivity?discordEntry(error.message):gateScreen(error.message,true);}
 }
 function loading(message){return h('section',{class:'together-entry glass'},h('p',{role:'status'},message));}
 function gateScreen(message,retry=false){return h('section',{class:'together-entry glass'},h('span',{class:'eyebrow'},'STILLROOM TOGETHER · PRIVATE BETA'),h('h1',{},'A little room for your people.'),h('p',{class:'muted',role:retry?'alert':'status'},message),h('div',{class:'actions'},retry?button('Try again',()=>{together.authReady=false;rerender();},'primary'):null,button('Back to solo',()=>location.hash='#timer','soft')));}
@@ -207,7 +258,12 @@ function joinDialog(){
   }));
  });
 }
-async function inviteDialog(){const result=await api('/rooms/'+together.room.id+'/invite',{});const base=new URL(together.webUrl);base.hash='#together/join/'+result.invite;dialog('Invite friends',box=>{box.classList.add('room-dialog');const input=h('input',{value:base.href,readonly:true,'aria-label':'Invite link'});box.append(h('p',{class:'muted'},'This link lasts seven days. Generating a new link replaces the previous one. Friends need an activated beta account.'),field('Room invite link',input),button('Copy link',async()=>{await navigator.clipboard.writeText(base.href);toast('Invite link copied.');},'primary'),h('p',{class:'muted small-text'},'Your activation key stays private.'));});}
+async function inviteDialog(){
+ if(inActivity){
+  try{await openSocial('friends');}catch{toast('Use Discord’s Activity invite button to bring a friend.');}
+  return;
+ }
+ const result=await api('/rooms/'+together.room.id+'/invite',{});const base=new URL(together.webUrl);base.hash='#together/join/'+result.invite;dialog('Invite friends',box=>{box.classList.add('room-dialog');const input=h('input',{value:base.href,readonly:true,'aria-label':'Invite link'});box.append(h('p',{class:'muted'},'This link lasts seven days. Generating a new link replaces the previous one. Friends need an activated beta account.'),field('Room invite link',input),button('Copy link',async()=>{await navigator.clipboard.writeText(base.href);toast('Invite link copied.');},'primary'),h('p',{class:'muted small-text'},'Your activation key stays private.'));});}
 function avatar(member){
  return h('span',{class:'together-avatar'+(member.online?' is-online':''),'aria-hidden':'true'},Array.from(member.name)[0]?.toUpperCase());
 }
@@ -229,7 +285,7 @@ function peopleDialog(){
   refresh();
   box.append(h('div',{class:'room-summary'},h('strong',{},room.name),count),list,
    h('div',{class:'actions'},button('Leave room',()=>{close();leaveRoom();},'room-leave'),
-    room.hostId===together.user.id&&button([togetherIcon('link'),'Invite friends'],()=>{close();return inviteDialog();},'room-primary')));
+    (inActivity||room.hostId===together.user.id)&&button([togetherIcon('link'),'Invite friends'],()=>{close();return inviteDialog();},'room-primary')));
  });
 }
 async function control(action,extra={}){
@@ -240,7 +296,7 @@ async function control(action,extra={}){
 }
 function liveScreen(){
  const room=together.room,host=room.hostId===together.user.id,online=together.members.filter(m=>m.online),modeName={focus:'Focus',short:'Short break',long:'Long break',stopwatch:'Stopwatch'}[room.mode];
- return h('div',{class:'timer-layout together-live'},h('section',{class:'timer-hero','aria-label':'Shared study timer'},h('div',{class:'together-room-label'},button(room.name+' ⌄',()=>location.hash='#together','small soft',{title:'Browse rooms'}),h('span',{class:'together-connection',role:'status'},together.connected?'Shared timer':'Reconnecting…'),button('Leave room',leaveRoom,'room-leave')),h('div',{class:'mode-tabs',role:'group','aria-label':'Shared timer modes'},[['focus','Focus'],['short','Short break'],['long','Long break'],['stopwatch','Stopwatch']].map(([mode,label])=>button(label,()=>control('mode',{mode}),room.mode===mode?'active':'',{'aria-pressed':String(room.mode===mode),disabled:!host||!together.connected}))),h('p',{class:'fullscreen-session'},`${room.name} · ${modeName}`),h('div',{class:'clock',role:'timer','data-together-clock':true,'aria-label':'Shared time remaining'},formatTime(sharedSeconds(room,offset),room.mode==='stopwatch')),h('div',{class:'current-task'},h('span',{class:'current-task-title'},room.mode==='focus'||room.mode==='stopwatch'?'A little focus. A little company.':'A little room to breathe.')),h('div',{class:'timer-actions'},button('Reset',()=>control('reset'),'soft',{disabled:!host||!together.connected}),button(room.running?'Pause together':'Start together',()=>control(together.room.running?'pause':'start'),'primary timer-toggle',{'data-together-toggle':true,disabled:!host||!together.connected}),button('Skip',()=>control('mode',{mode:room.mode==='focus'?'short':'focus'}),'soft',{disabled:!host||!together.connected})),h('div',{class:'room-plan',role:'group','aria-label':'Shared study plan'},
+ return h('div',{class:'timer-layout together-live'},h('section',{class:'timer-hero','aria-label':'Shared study timer'},h('div',{class:'together-room-label'},button(room.name+' ⌄',()=>location.hash='#together','small soft',{title:'Browse rooms'}),h('span',{class:'together-connection',role:'status'},together.connected?'Shared timer':'Reconnecting…'),inActivity&&button('Leaderboard',()=>openSocial('board'),'small soft'),button('Leave room',leaveRoom,'room-leave')),h('div',{class:'mode-tabs',role:'group','aria-label':'Shared timer modes'},[['focus','Focus'],['short','Short break'],['long','Long break'],['stopwatch','Stopwatch']].map(([mode,label])=>button(label,()=>control('mode',{mode}),room.mode===mode?'active':'',{'aria-pressed':String(room.mode===mode),disabled:!host||!together.connected}))),h('p',{class:'fullscreen-session'},`${room.name} · ${modeName}`),h('div',{class:'clock',role:'timer','data-together-clock':true,'aria-label':'Shared time remaining'},formatTime(sharedSeconds(room,offset),room.mode==='stopwatch')),h('div',{class:'current-task'},h('span',{class:'current-task-title'},room.mode==='focus'||room.mode==='stopwatch'?'A little focus. A little company.':'A little room to breathe.')),h('div',{class:'timer-actions'},button('Reset',()=>control('reset'),'soft',{disabled:!host||!together.connected}),button(room.running?'Pause together':'Start together',()=>control(together.room.running?'pause':'start'),'primary timer-toggle',{'data-together-toggle':true,disabled:!host||!together.connected}),button('Skip',()=>control('mode',{mode:room.mode==='focus'?'short':'focus'}),'soft',{disabled:!host||!together.connected})),h('div',{class:'room-plan',role:'group','aria-label':'Shared study plan'},
   [25,50].map(minutes=>button(minutes+' / '+minutes/5+' min',()=>control('plan',{minutes}),'',{'aria-pressed':String(room.focusMinutes===minutes),disabled:!host||!together.connected||room.focusMinutes===minutes}))),
   button(h('span',{class:'together-company'},h('span',{class:'together-avatar-stack'},[...together.members].sort((a,b)=>Number(b.online)-Number(a.online)).slice(0,5).map(avatar)),
    h('span',{},online.length+' online · View members')),peopleDialog,'together-company-button'),
@@ -254,9 +310,11 @@ function applyPacket(packet){if(!packet.room)return;if(together.room?.id!==packe
 function disconnect(){connecting=false;connectionId++;clearTimeout(retryTimer);if(connection){connection.onclose=null;connection.close();connection=null;}together.connected=false;}
 async function connect(id){
  disconnect();connecting=true;const ticketId=connectionId;
- try{const {ticket}=await api('/rooms/'+id+'/socket-ticket',{});if(ticketId!==connectionId||together.room?.id!==id)return;const url=new URL(together.apiBase);url.protocol=url.protocol==='https:'?'wss:':'ws:';url.pathname='/api/rooms/'+id+'/socket';url.searchParams.set('ticket',ticket);const ws=new WebSocket(url);connection=ws;connecting=false;
- ws.onopen=()=>{if(ticketId!==connectionId)return;together.connected=true;together.error='';retries=0;roomChanged();};
- ws.onmessage=event=>{if(ticketId!==connectionId)return;try{const packet=JSON.parse(event.data);if(packet.type==='chat'){if(packet.roomId===id)updateRoomChat(id,[packet.message],together.user?.id||'');}else if(packet.type==='state'){if(packet.room?.id!==id)return;const before=JSON.stringify([together.room?.version,together.members]);applyPacket(packet);if(JSON.stringify([together.room?.version,together.members])!==before)roomChanged();else updateTogetherClocks();}}catch{}};
+ try{const {ticket}=await api('/rooms/'+id+'/socket-ticket',{});if(ticketId!==connectionId||together.room?.id!==id)return;const url=new URL(together.apiBase);url.protocol=url.protocol==='https:'?'wss:':'ws:';url.pathname=(inActivity?'/api/discord/rooms/':'/api/rooms/')+id+'/socket';url.searchParams.set('ticket',ticket);const ws=new WebSocket(url);connection=ws;connecting=false;
+ ws.onopen=()=>{if(ticketId!==connectionId)return;together.connected=true;together.error='';retries=0;
+ if(activitySession?.server){clearInterval(rankInterval);pulseRank();rankInterval=setInterval(pulseRank,30000);}
+ roomChanged();};
+ ws.onmessage=event=>{if(ticketId!==connectionId)return;try{const packet=JSON.parse(event.data);if(packet.type==='chat'){if(packet.roomId===id)updateRoomChat(id,[packet.message],together.user?.id||'');}else if(packet.type==='state'){if(packet.room?.id!==id)return;const before=JSON.stringify([together.room?.version,together.members]);if(inActivity&&packet.room.version!==together.room?.version)pulseRank();applyPacket(packet);if(JSON.stringify([together.room?.version,together.members])!==before)roomChanged();else updateTogetherClocks();}}catch{}};
  ws.onclose=()=>{if(ticketId!==connectionId)return;connection=null;together.connected=false;roomChanged();retryTimer=setTimeout(()=>connect(id).catch(()=>{}),Math.min(30000,1000*2**Math.min(5,retries++))+Math.random()*300);};ws.onerror=()=>{if(ticketId!==connectionId)return;together.error='The room connection was interrupted. Reconnecting…';};
  }catch(error){if(ticketId===connectionId){connecting=false;connection=null;together.connected=false;together.error=error.message;roomChanged();if(error.status!==401&&error.status!==403)retryTimer=setTimeout(()=>connect(id).catch(()=>{}),Math.min(30000,1000*2**Math.min(5,retries++)));}}
 }
