@@ -1,6 +1,6 @@
 # Stillroom website
 
-The public landing page is a static website in `docs/`. It uses local fonts, Stillroom's bundled illustration, and a preview timer that does not access the real app's browser database.
+The public landing page is a static website in `docs/`. It uses local fonts, bundled scenes, optional ambient audio and a world clock. The clock shows city times without collecting visitor locations. The feature illustrations do not access the app’s browser database.
 
 Public URL: **https://stillroom.nullstudio.org/**
 

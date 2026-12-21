@@ -3,13 +3,12 @@
   const canvas = document.querySelector('#atmosphere');
   const hero = canvas.parentElement;
   const panorama = document.querySelector('#panorama');
-  const toggle = document.querySelector('#motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const scenes = ['moonlight', 'lanterns', 'ivy', 'pixel-lofi'];
   const vertex = `#version 300 es
     precision highp float;
     uniform vec2 size;
-    uniform vec3 pointer;
+    uniform vec3 pointer, burst;
     uniform float time;
     uniform int scene;
     out vec2 uv;
@@ -75,7 +74,21 @@
         center=mod(center+radius,size+2.*radius)-radius;
         vec2 delta=center-pointer.xy;
         float nearPointer=pointer.z*exp(-dot(delta,delta)/22000.);
-        center+=nearPointer*(delta*.65+vec2(-delta.y,delta.x)*.48);
+        center+=nearPointer*(-delta*.46+vec2(-delta.y,delta.x)*.36);
+        // A small group trails the cursor, then fans out on press.
+        if(gl_InstanceID>=2 && gl_InstanceID<16){
+          float orbit=phase+id*1.6;
+          vec2 drift=vec2(cos(orbit),sin(orbit))*(12.+depth*55.);
+          center=pointer.xy+drift;
+          radius=vec2(7.+depth*7.);
+          shape=0;
+          opacity=pointer.z*(.55+.4*pulse);
+        }
+        vec2 away=center-burst.xy;
+        float age=time-burst.z;
+        float shock=age*8.*exp(-age*3.6)*exp(-dot(away,away)/44000.);
+        center+=away/max(1.,length(away))*shock*(55.+110.*depth);
+        opacity+=.35*shock;
         opacity*=1.+1.6*nearPointer;
         // Leave the copy and navigation quiet.
         opacity*=mix(.20,1.,smoothstep(.32,.64,center.x/size.x));
@@ -103,7 +116,7 @@
       pixel=vec4(tint.rgb*alpha,alpha);
     }`;
 
-  let gl, program, uniforms, frame, last=0, time=0, visible=false, paused=false;
+  let gl, program, uniforms, frame, last=0, time=0, visible=false;
   let x=0, y=0, targetX=0, targetY=0, energy=0, current=0, fade=1;
   function init(){
     gl=canvas.getContext('webgl2',{antialias:false,depth:false,powerPreference:'low-power'});
@@ -126,10 +139,10 @@
     gl.useProgram(program);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    uniforms=Object.fromEntries(['size','time','pointer','scene','fade'].map(k=>[k,gl.getUniformLocation(program,k)]));
+    uniforms=Object.fromEntries(['size','time','pointer','scene','fade','burst'].map(k=>[k,gl.getUniformLocation(program,k)]));
     return true;
   }
-  let width,height;
+  let width,height,burstX=0,burstY=0,burstTime=-10;
   function resize(){
     width=hero.clientWidth;
     height=hero.clientHeight;
@@ -153,6 +166,7 @@
     energy*=Math.exp(-dt*1.15);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(uniforms.time,time);
+    gl.uniform3f(uniforms.burst,burstX,burstY,burstTime);
     gl.uniform1f(uniforms.fade,fade);
     gl.uniform1i(uniforms.scene,current);
     gl.uniform3f(uniforms.pointer,x,y,energy);
@@ -163,15 +177,20 @@
     cancelAnimationFrame(frame);
     frame=0;
     canvas.hidden=true;
-    toggle.hidden=true;
     if(reduced.matches||!visible||document.hidden||gl?.isContextLost())return;
-    toggle.hidden=false;
-    if(paused||(!program&&!init()))return;
+    if(!program&&!init())return;
     canvas.hidden=false;
     resize();
     last=performance.now();
     frame=requestAnimationFrame(draw);
   }
+  hero.addEventListener('pointerdown',event=>{
+    if(!frame)return;
+    burstTime=time;
+    burstX=x=targetX=event.clientX;
+    burstY=y=targetY=event.clientY-hero.getBoundingClientRect().top;
+    energy=1;
+  });
   hero.addEventListener('pointermove',event=>{
     if(!frame||event.pointerType==='touch')return;
     targetX=event.clientX;
@@ -179,13 +198,6 @@
     if(energy<.04){x=targetX;y=targetY;}
     energy=1;
   });
-  toggle.onclick=()=>{
-    paused=!paused;
-    toggle.setAttribute('aria-pressed',String(!paused));
-    toggle.title=paused?'Resume page effects':'Pause page effects';
-    document.body.classList.toggle("effects-paused",paused);
-    sync();
-  };
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();program=null;sync();});
   canvas.addEventListener('webglcontextrestored',sync);
   document.addEventListener('visibilitychange',sync);

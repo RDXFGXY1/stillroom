@@ -1,7 +1,7 @@
 // Soft folds of light behind the page below the wallpaper.
 (() => {
   const canvas = document.querySelector('#currents');
-  const hero = document.querySelector('.hero');
+  const hero = document.querySelector('.journey');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   // Three tones per scene, balanced for equal brightness behind the text.
   const palettes = {
@@ -106,7 +106,7 @@
     cancelAnimationFrame(frame);
     frame=0;
     canvas.hidden=true;
-    if(!below||document.hidden||motion.matches||document.body.classList.contains('effects-paused')||gl?.isContextLost())return;
+    if(!below||document.hidden||motion.matches||gl?.isContextLost())return;
     if(!program&&!init())return;
     resize();
     palette.set(goal);
@@ -133,10 +133,5 @@
   canvas.addEventListener('webglcontextrestored',sync);
   document.addEventListener('visibilitychange',sync);
   motion.addEventListener('change',sync);
-  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
-  const watch=new IntersectionObserver(entries=>{
-    for(const entry of entries)entry.target.classList.toggle('in-view',entry.isIntersecting);
-  });
-  document.querySelectorAll('.tools a,.friends,.download-options').forEach(el=>watch.observe(el));
   measure();
 })();
