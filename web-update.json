@@ -1,0 +1,10 @@
+{
+  "version": "2.9.4",
+  "minimumLauncher": "2.9.4",
+  "changes": [
+    "The page updates when you are free. You choose when to install a launcher update.",
+    "Open Discord in Stillroom to control timer sharing."
+  ],
+  "size": 1524781,
+  "sha256": "c70c6025eeb774da23aef68cd6d68fec65763f562164602cfe523ebf3c0735f2"
+}
