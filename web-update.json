@@ -1,10 +1,11 @@
 {
-  "version": "2.9.4",
+  "version": "2.9.5",
   "minimumLauncher": "2.9.4",
   "changes": [
-    "The page updates when you are free. You choose when to install a launcher update.",
-    "Open Discord in Stillroom to control timer sharing."
+    "Switch workspaces while your timer and music keep going.",
+    "Sketch ideas with Brainstorm and preview saved boards.",
+    "Keep your Together room connected while working on tasks and modules."
   ],
-  "size": 1524781,
-  "sha256": "c70c6025eeb774da23aef68cd6d68fec65763f562164602cfe523ebf3c0735f2"
+  "size": 17341892,
+  "sha256": "738c35e057e13fa2be189b8727c6af1e5623d62d332762d9c988b4dea13b07f4"
 }
