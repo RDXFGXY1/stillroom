@@ -1,20 +1,21 @@
 {
   "schema_version": 1,
-  "version": "2.9.5",
-  "title": "Workspaces, Brainstorm and saved Discord timers",
-  "published_at": "2026-12-27",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.5",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.5/stillroom.zip",
+  "version": "2.9.6",
+  "title": "Pip Rescue, smart planning and wallpaper colors",
+  "published_at": "2026-12-28",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.6",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.6/stillroom.zip",
   "changes": [
-    "Switch workspaces while music plays and your timer keeps counting.",
-    "Open Brainstorm to sketch ideas and preview saved boards.",
-    "In the Discord Activity, supported voice channels now save the shared timer and stopwatch when everyone leaves."
+    "Plan study time with four calendar views, exam prep, spaced reviews and Pip Rescue.",
+    "Organize notes and tasks in module trees with smart folders and drag and drop.",
+    "Choose from 68 scenes with matching colors. Install the full package for all new videos.",
+    "Save a Gemini or Groq key on this device or use it for one tab."
   ],
   "windows": {
-    "version": "2.9.5",
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.5/Stillroom-Update-x64.zip",
     "format": 1,
-    "sha256": "e49f553f9b91d6d98839fce9445936bd359430116a90ddf0cc05d28605693978",
-    "size": 20773241
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.6/Stillroom-Update-x64.zip",
+    "version": "2.9.6",
+    "sha256": "0b74d2390424a5cffe8147b8d96bbf001916c79cc24019eed267c530254e6f26",
+    "size": 28475335
   }
 }

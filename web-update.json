@@ -1,11 +1,11 @@
 {
-  "version": "2.9.5",
+  "version": "2.9.6",
   "minimumLauncher": "2.9.4",
   "changes": [
-    "Switch workspaces while your timer and music keep going.",
-    "Sketch ideas with Brainstorm and preview saved boards.",
-    "Keep your Together room connected while working on tasks and modules."
+    "Try the new Planner, exam prep and Pip Rescue.",
+    "Organize tasks and notes by module. Save your Pip key locally.",
+    "Wallpaper colors now follow you across the app. Install the full 2.9.6 package for the new videos."
   ],
-  "size": 17341892,
-  "sha256": "738c35e057e13fa2be189b8727c6af1e5623d62d332762d9c988b4dea13b07f4"
+  "size": 25043882,
+  "sha256": "237f8a74d0dca5324c2e4a1a3058dd9de034e4c69c13d395d2913565fe2668b3"
 }

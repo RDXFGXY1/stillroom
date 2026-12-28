@@ -6,7 +6,7 @@ A quiet workspace for studying on your own or with friends.
 
 ## Downloads
 
-- **Stillroom-Setup-x64.exe** installs Stillroom offline on Windows with all 15 scenes.
+- **Stillroom-Setup-x64.exe** installs Stillroom offline on Windows with 68 scenes, including 62 videos.
 - **Stillroom-Windows-x64.zip** contains the complete Windows app.
 - **Stillroom-Launcher-x64.zip** contains the launcher.
 - **stillroom.zip** contains the browser extension.
@@ -14,7 +14,7 @@ A quiet workspace for studying on your own or with friends.
 
 ## Updating Stillroom
 
-On Windows, open the launcher, choose **Check for updates**, then **Install and restart**. Starting with 2.9.4, the workspace page updates separately when automatic page updates are enabled. Finish any active session and save your work before restarting. If an older launcher cannot update, close it and run the latest installer in the same folder.
+On Windows, open the launcher, choose **Check for updates**, then **Install and restart**. Starting with 2.9.4, the workspace page updates separately when automatic page updates are enabled. Page and launcher updates preserve existing videos. Run the full installer for the complete video collection. Finish any active session and save your work before restarting. If an older launcher cannot update, close it and run the latest installer in the same folder.
 
 For the browser extension, extract **stillroom.zip** into your existing extension folder and reload it from your browser’s extensions page.
 
