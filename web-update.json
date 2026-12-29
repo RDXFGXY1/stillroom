@@ -1,11 +1,11 @@
 {
-  "version": "2.9.6",
+  "version": "2.9.7",
   "minimumLauncher": "2.9.4",
   "changes": [
-    "Try the new Planner, exam prep and Pip Rescue.",
-    "Organize tasks and notes by module. Save your Pip key locally.",
-    "Wallpaper colors now follow you across the app. Install the full 2.9.6 package for the new videos."
+    "Open the online count under Stillroom to explore the live Universe.",
+    "Light up a star, share a broad region if you like and send quiet encouragement.",
+    "Explore the redesigned Stats, Today, Habits and scene tools."
   ],
-  "size": 25043882,
-  "sha256": "237f8a74d0dca5324c2e4a1a3058dd9de034e4c69c13d395d2913565fe2668b3"
+  "size": 25105800,
+  "sha256": "e74987da3fc433abb0c7ed70e65689efbb01792be666fc89f818738ce4fd7b3b"
 }
