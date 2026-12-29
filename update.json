@@ -1,21 +1,20 @@
 {
   "schema_version": 1,
-  "version": "2.9.6",
-  "title": "Pip Rescue, smart planning and wallpaper colors",
-  "published_at": "2026-12-28",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.6",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.6/stillroom.zip",
+  "version": "2.9.7",
+  "title": "Stillroom Universe",
+  "published_at": "2026-12-29",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.7",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.7/stillroom.zip",
   "changes": [
-    "Plan study time with four calendar views, exam prep, spaced reviews and Pip Rescue.",
-    "Organize notes and tasks in module trees with smart folders and drag and drop.",
-    "Choose from 68 scenes with matching colors. Install the full package for all new videos.",
-    "Save a Gemini or Groq key on this device or use it for one tab."
+    "Open the online count under Stillroom to explore the live Universe.",
+    "Light up a star, share a broad region if you like and send quiet encouragement.",
+    "Explore the redesigned Stats, Today, Habits and scene tools."
   ],
   "windows": {
+    "version": "2.9.7",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.7/Stillroom-Update-x64.zip",
+    "sha256": "bb60384bb29768ca1c2050daf902e9b0a4e8cf60b1b4a9f98d85bca58b1f6747",
     "format": 1,
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.6/Stillroom-Update-x64.zip",
-    "version": "2.9.6",
-    "sha256": "0b74d2390424a5cffe8147b8d96bbf001916c79cc24019eed267c530254e6f26",
-    "size": 28475335
+    "size": 28556535
   }
 }
