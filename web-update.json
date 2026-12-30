@@ -1,11 +1,10 @@
 {
-  "version": "2.9.7",
+  "version": "2.9.8",
   "minimumLauncher": "2.9.4",
   "changes": [
-    "Open the online count under Stillroom to explore the live Universe.",
-    "Light up a star, share a broad region if you like and send quiet encouragement.",
-    "Explore the redesigned Stats, Today, Habits and scene tools."
+    "Universe can sleep between updates while staying connected.",
+    "The online count now shows when disconnected and retries automatically."
   ],
-  "size": 25105800,
-  "sha256": "e74987da3fc433abb0c7ed70e65689efbb01792be666fc89f818738ce4fd7b3b"
+  "size": 25106188,
+  "sha256": "ef66c358a154c4c06b5b794dcdda284a691e3f1a4063668d5b606a62cf85dc5e"
 }
