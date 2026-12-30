@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "version": "2.9.7",
-  "title": "Stillroom Universe",
-  "published_at": "2026-12-29",
-  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.7",
-  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.7/stillroom.zip",
+  "version": "2.9.9",
+  "title": "A lighter start",
+  "published_at": "2026-12-30",
+  "release_url": "https://github.com/RDXFGXY1/stillroom/releases/tag/v2.9.9",
+  "download_url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.9/stillroom.zip",
   "changes": [
-    "Open the online count under Stillroom to explore the live Universe.",
-    "Light up a star, share a broad region if you like and send quiet encouragement.",
-    "Explore the redesigned Stats, Today, Habits and scene tools."
+    "See the live online count under Stillroom without opening a panel.",
+    "Install Windows offline with a smaller setup and choose videos in Scenes.",
+    "Download the optional wallpaper pack to get all 62 videos at once."
   ],
   "windows": {
-    "version": "2.9.7",
-    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.7/Stillroom-Update-x64.zip",
-    "sha256": "bb60384bb29768ca1c2050daf902e9b0a4e8cf60b1b4a9f98d85bca58b1f6747",
-    "format": 1,
-    "size": 28556535
+    "version": "2.9.9",
+    "sha256": "cb571ff56409f250e4b435b5434ad26d41660f1570471504e665e9de6a2e6655",
+    "url": "https://github.com/RDXFGXY1/stillroom/releases/download/v2.9.9/Stillroom-Update-x64.zip",
+    "size": 28548928,
+    "format": 1
   }
 }

@@ -1,10 +1,10 @@
 {
-  "version": "2.9.8",
+  "version": "2.9.9",
   "minimumLauncher": "2.9.4",
   "changes": [
-    "Universe can sleep between updates while staying connected.",
-    "The online count now shows when disconnected and retries automatically."
+    "A simple live count under Stillroom replaces the Universe panel.",
+    "The count hides while disconnected and returns automatically."
   ],
-  "size": 25106188,
-  "sha256": "ef66c358a154c4c06b5b794dcdda284a691e3f1a4063668d5b606a62cf85dc5e"
+  "size": 25098275,
+  "sha256": "9c4ee823a70b9a98afc36863644d95f3586647d8d72c8a127121d68933cdc7c9"
 }
